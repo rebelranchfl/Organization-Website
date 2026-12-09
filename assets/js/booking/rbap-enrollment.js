@@ -8,6 +8,7 @@ import { callBooking, createSlotPicker, el, formatWhen } from './booking-common.
 import { applyCatalog, loadCatalog, money } from './rbap-catalog.js';
 
 const timezone = 'America/New_York';
+const REVIEW_LINE = 'Review and confirm: https://rebelranchministries.org/booking-admin.html (RBAP Requests tab)';
 let cat = null;
 try {
   cat = await loadCatalog();
@@ -95,7 +96,7 @@ function renderSelections() {
     const total = Number(option.dataset.price) * (Number(students.value) || 1) + (addonBox?.checked ? cat.settings.addon_price_cents : 0);
     lines.push(`Quoted total: ${money(total)}`);
   }
-  message.value = lines.join('\n');
+  message.value = [...lines, REVIEW_LINE].join('\n');
   submit.disabled = preferred.size === 0;
   selections.replaceChildren();
   if (!preferred.size) return;
@@ -263,7 +264,7 @@ function setUpPicnic() {
   function render() {
     totalEl.textContent = `Total for ${Number(guests.value) || 1} guest${Number(guests.value) === 1 ? '' : 's'}: ${money(total())}`;
     const lines = [...chosen.keys()].sort().map((k) => chosen.get(k));
-    picnicForm.elements.message.value = [...lines, `Guests: ${guests.value}`, `Quoted total: ${money(total())}`].join('\n');
+    picnicForm.elements.message.value = [...lines, `Guests: ${guests.value}`, `Quoted total: ${money(total())}`, REVIEW_LINE].join('\n');
     button.disabled = chosen.size === 0;
     list.replaceChildren();
     if (!chosen.size) return;
