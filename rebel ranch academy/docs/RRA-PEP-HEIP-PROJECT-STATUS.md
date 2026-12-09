@@ -1,6 +1,6 @@
 # Rebel Ranch Academy — PEP / HEIP Project Status & AI Handoff
 
-**Status date:** September 5, 2026  
+**Status date:** September 5, 2026 — **updated December 9, 2026** (see sections 15–18)  
 **Project:** Register Rebel Ranch Academy (RRA) as a Home Education Instructional Program (HEIP) for Florida PEP / applicable FES-UA use and EMA payment processing.  
 **Primary objective:** Make RRA education accessible to scholarship families without requiring parents to front the full cost when Direct Pay is available, while keeping the provider/payment relationship at the business/program level rather than unnecessarily registering the director personally.
 
@@ -15,6 +15,8 @@
 - **Payment objective:** EMA business/provider payment to the organization/program, not personal payment to an individual
 
 RRA should not be reduced to a single solar course. RRA is the Academy/provider umbrella. Individual subjects are courses, activities, labs, projects, and programs offered through RRA.
+
+**Owner decision — December 9, 2026 (Option A):** RRA is the **single** HEIP. Roots, Boots & Animal Poops (RBAP) keeps its own brand, website card, and page, and its courses are offered **through RRA's Agriculture & Sustainability area**. On PEP paperwork, RBAP courses are named as RRA courses (example: "Rebel Ranch Academy – Roots, Boots & Animal Poops: Animal Care & Husbandry"). Families may reach the same courses through the RRA card or the RBAP card; the paperwork name is the same either way. Future ag/sustainability offerings (solar, hydroponics, aquaponics, water storage and purification, farm to table, baking, canning/preserving) go under RRA's Agriculture & Sustainability area.
 
 ---
 
@@ -54,6 +56,8 @@ Older Step Up pages/guides may still display superseded language. Do not silentl
 ### Important unresolved source inconsistency
 
 As of September 5, 2026, some Step Up web content/search indexing still displays older HEIP language stating that a tuition schedule must be publicly published and that the program may not be online. This conflicts with the July 2026 Summary of Changes identified during this project. Treat this as a source-version inconsistency requiring careful reconciliation, not as permission to guess.
+
+**Resolved December 9, 2026:** The 2026-27 Summary of Changes (item 10, PEP and UA only) confirms both requirements were removed, and the 2026-27 web PEP Purchasing Guide HEIP section no longer lists them. The older text appears only in the **2025-26** PDF guide/handbook, which is superseded for the 2026-27 school year. Do not cite the 2025-26 PDFs for current rules. See section 16.
 
 ### Fee schedule distinction
 
@@ -167,6 +171,19 @@ Earlier planning ranges and arbitrary four-session structures are **not approved
 
 The fee schedule should not be a generic `$X–$Y` range when submitted as the actual provider schedule. Planning ranges are acceptable internally; final offerings should have exact prices.
 
+**Owner decision — December 9, 2026:** The RBAP prices published on `roots-boots-animal-poops.html` are **approved final retail prices** (one introductory workshop / four-session course, per student, materials included):
+
+| Course | Introductory workshop | Four-session course |
+|---|---|---|
+| Animal Care & Husbandry | $89 | $250 |
+| Growing Food: Soil, Seeds & Plants | $89 | $250 |
+| Soil, Water & Natural Systems | $89 | $250 |
+| Farm to Table | $89 | $250 |
+| Hydroponics | $189 | $350 |
+| Aquaponics (live fish excluded) | $239 | $400 |
+
+The September note that "arbitrary four-session structures are not approved" does not apply to these RBAP courses. Every other future offering still needs an exact price on the fee schedule before it is offered.
+
 ---
 
 ## 9. DOCUMENTS / WORK PRODUCTS CREATED
@@ -263,3 +280,142 @@ When researching PEP/EMA requirements, use current official Step Up for Students
 - source conflict;
 - working assumption; and
 - unresolved question.
+
+---
+
+## 15. DECEMBER 2026 OWNER DECISIONS
+
+Recorded December 7–9, 2026. Source: owner instructions in a Claude chat session.
+
+1. **Route:** RRA/RBAP courses are offered as **Home Education Instructional Program (HEIP) tuition and fees**, not Electives & Enrichment.
+2. **Wording rule — no deviations:** every website page, fee schedule, invoice, Zoho item, and document uses the phrase **"Home Education Instructional Program tuition"** for course tuition.
+3. **FFN supplies documents only.** FFN does **not** tell families how to submit or process PEP requests. That is between the parent and Step Up For Students. Do not publish "how to submit" instructions.
+4. **Badge:** a small badge (not a full section) on the programs page(s), in RRM's own brand style. Never use Step Up For Students or PEP logos or marks. Do not claim "PEP approved," "PEP eligible," or "Step Up provider" unless and until that is true and verified.
+5. **Invoices:** line items per course. Every invoice shows the parent's name, the student's first and last name, the course, the time period of service, the amount, and "Classes held at: 6159 SE 85th Loop, Trenton, FL 32693" (the owner's choice, not a 2026-27 PEP requirement).
+6. **Zoho Books:** 12 service items were created December 7, 2026 in the Faith Family & Nature Church organization (each of the 6 courses above × introductory workshop / four-session course). Descriptions begin "Home Education Instructional Program tuition, per student. Materials included." followed by the course description from the live page. Older items stay active; "Agriculture Programs" is reserved for future ag programs.
+7. **Partner instructors:** baking, canning/preserving, solar, and other sustainability classes may be taught by contracted partners. Families pay FFN; FFN pays the partner under a written agreement. The course is offered as an RRA program.
+8. **Lab fees:** solar, hydroponics, and similar classes may carry a separately listed lab fee (see sections 16–18).
+9. **Order of work:** build the documentation (fee schedule, course descriptions, invoice template) first; then register for EMA Direct Pay using that same documentation.
+10. **Source rule:** every PEP claim must cite the **current school-year** Step Up document (or Florida statute) by name and section, with a direct quote the owner can check. No rules may be added that are not in those sources. Advice, preferences, or outside standards (IRS, general business practice) must be labeled as such and never presented as PEP rules.
+
+---
+
+## 16. PEP RULES REFERENCE — CURRENT SOURCES (2026-27)
+
+### Which documents control (checked December 9, 2026)
+
+| Source | Link | Notes |
+|---|---|---|
+| 2026-27 PEP Purchasing Guide (web) | https://www.stepupforstudents.org/handbook-web/pep-purchasing-guide/ | Current. The PDF at go.stepupforstudents.org/hubfs/GUIDES/PEP-Purchasing-Guide.pdf is the **2025-26** edition. Do not cite it for current rules. |
+| 2026-27 PEP Family Handbook (web) | https://www.stepupforstudents.org/?p=67751 | Current. The PDF at .../PEP-Family-Handbook.pdf is the **2025-26** edition. |
+| 2026-27 Summary of Changes | https://sufs.org/handbook-web/program-handbooks-and-purchasing-guides-summary-of-changes/ | Lists what changed for 2026-27. |
+| Step Up policy changelog | https://www.stepupforstudents.org/policy-changelog/ | Step Up says this page overrides the handbook/guide where they differ. As of Dec 9, 2026 it held no newer entry affecting HEIP, lab fees, or electives. Re-check before relying on any rule. |
+| Florida Statutes s. 1002.395 (PEP is part of this scholarship) | https://m.flsenate.gov/Statutes/1002.395 | 2026 Florida Statutes. |
+| Florida Statutes s. 1002.01 and s. 1002.41 | https://m.flsenate.gov/Statutes/1002.01 · https://m.flsenate.gov/Statutes/1002.41 | Definitions; home education. |
+
+**How quotes below were gathered:** through a web-reading tool on December 9, 2026. Handbook quotes are kept short. **Before relying on any quote for a submission, open the link and confirm the exact wording.** Statute text is public law and is quoted more fully.
+
+### HEIP tuition and fees
+
+- **Statute — authorized use:** s. 1002.395(6)(d)4.d. — "Tuition and fees associated with full-time or part-time enrollment in a home education instructional program;"
+- **Statute — tutoring is a separate use with credentials attached:** s. 1002.395(6)(d)4.g. — "Tuition and fees for part-time tutoring services or fees for services provided by a choice navigator." … "Such services must be provided by a person who holds a valid Florida educator's certificate pursuant to s. 1012.56," (other listed qualifications follow). **No credential language is attached to item d (HEIP).**
+- **Statute — PEP is parent-directed:** s. 1002.01(2) — "the sequentially progressive instruction of a student directed by his or her parent" … "while registered with an eligible nonprofit scholarship-funding organization pursuant to s. 1002.395."
+- **Statute — no teaching certificate for the parent:** s. 1002.41(1) — "The parent is not required to hold a valid regular Florida teaching certificate."
+- **Purchasing Guide 2026-27, "Tuition & Fees For Home Education Instructional Programs":**
+  - funds may pay "tuition and fees for programs, courses, or classes offered to FTC-PEP students"
+  - "These services must be part of the student's sequential instruction"
+  - program must be selected by the parent and provide courses/activities that enhance or enrich learning
+  - "Be a business organization" (fees not payable to an individual, with stated exceptions)
+  - "All other live instruction, whether in-person or via remote access online" must meet part-time tutoring requirements. "Other" means live instruction that is **not** an HEIP.
+- **Summary of Changes 2026-27, item 10 (PEP and UA only):** removed the requirements for a "published tuition and fee schedule" and to "be operated in a physical location."
+- **Family Handbook 2026-27 — HEIP reimbursement documentation (every request):**
+  - "Scholarship student's first and last name"
+  - "Name of the institution or course provider"
+  - "Course description"
+  - "Time period of service rendered (e.g., date range of services, or Semester 1, or Winter 1 Session, or Fall Semester)"
+  - "Amount of tuition and fees"
+  - proof of payment, on institutional letterhead if applicable
+- **Family Handbook 2026-27 — first-time HEIP providers not previously vetted, also:** "Tuition and fees schedule" and "Descriptions of courses or activities."
+- **No instructor credential requirement** appears in the 2026-27 HEIP section or the HEIP documentation list.
+- **Parents may not be paid:** s. 1002.395(11)(h)1.a. requires the scholarship account to be closed if the student or parent accepts "any payment, refund, or rebate, in any manner, from a provider of any services." The director serves unpaid; keep it that way for any of the director's own children enrolled through FFN/RRA.
+
+### Lab fees and materials
+
+- **Purchasing Guide 2026-27, "Lab Fees & Materials":** "lab fees and equipment, including lab safety equipment, are eligible expenses" (the category covers science, math, and computer labs). "Lab equipment should be safe for student use and provide opportunities for instruction." Lab equipment that poses a threat to the student or others is ineligible.
+
+### Electives & Enrichment (for comparison — NOT the RRA route)
+
+- **Purchasing Guide 2026-27, Instructional Materials / electives:** "Lessons, equipment, and consumables generally associated with electives or enrichment." Named lesson areas include cooking, gardening, animal husbandry, mechanical training, programming, woodworking, sewing, photography, art, music, drama, foreign language, and club fees.
+- Elective equipment: "Two years for elective equipment" purchase frequency (earlier replacement needs pre-authorization).
+- Elective **providers** must hold one listed qualification, such as subject certification/accreditation, a subject degree, current enrollment in the subject, part-time tutoring eligibility, a "Minimum of three years of experience in the relevant subject area as demonstrated by employment records," or a "Valid or expired Florida educator's certificate."
+
+### Pre-authorization
+
+- **Purchasing Guide 2026-27, General Purchasing Provisions:** "Items or services not listed as eligible in this Purchasing Guide require pre-authorization approval" before purchase. Step Up "will not consider or approve pre-authorization requests for items that are prohibited."
+- **2026-27 deadline:** pre-authorization requests must be submitted by May 28, 2027 (Summary of Changes).
+
+---
+
+## 17. MATERIALS / OFFERINGS CROSS-REFERENCE TABLE
+
+Use this table every time a lab, course, kit, or material is created or priced. Status meanings:
+
+- **ALLOWED** — named as eligible in the 2026-27 Purchasing Guide.
+- **PRE-AUTH** — not named; a family must get pre-authorization before purchasing it themselves.
+- **PROHIBITED** — on the 2026-27 prohibited list. Cannot be pre-authorized.
+
+| Item / activity | Status | 2026-27 source (Purchasing Guide section) | Notes |
+|---|---|---|---|
+| HEIP course tuition and fees | ALLOWED | Tuition & Fees For Home Education Instructional Programs | RRA's primary route |
+| Science lab fees and lab equipment, including lab safety equipment | ALLOWED | Lab Fees & Materials | Equipment must be safe and instructional |
+| Math and computer lab fees | ALLOWED | Lab Fees & Materials | |
+| Cooking, gardening, animal husbandry, mechanical, woodworking, sewing, programming lessons | ALLOWED (as electives) | Instructional Materials — electives | Elective route requires instructor qualifications; RRA uses the HEIP route instead |
+| Elective supplies: cooking, gardening, sewing, woodworking, safety consumables | ALLOWED | Instructional Materials — elective course supplies | |
+| Elective equipment: cooking appliances, gardening structures, power tools, cameras, sewing machines | ALLOWED, once per two years | Instructional Materials — elective course equipment | |
+| Live animals (including fish and worms) | **PROHIBITED** | Appendix A — Prohibited Items | Keep animals on site; never send home or bill for them |
+| Housing or food for live animals; pet beds and cushions | **PROHIBITED** | Appendix A | Includes feed, chicken coops |
+| Live mature or ornamental plants in containers over one gallon | **PROHIBITED** | Appendix A | Fruit trees and shrubs: up to seven-gallon containers |
+| Gas or electric-powered gardening tools | **PROHIBITED** | Appendix A | |
+| Commercial-grade tools and equipment, including commercial-grade cooking equipment | **PROHIBITED** | Appendix A | |
+| Household items and home improvements, including irrigation systems; chicken coops; large irrigation systems; large appliances | **PROHIBITED** | Appendix A | A take-home system that improves the home (for example, a solar setup powering the house) risks this category |
+| Digital devices (phones, computers, e-readers, laptops, smart watches) and digital peripherals (monitors, keyboards, mice, printers, speakers) | **PROHIBITED** | Appendix A | Watch for controllers, tablets, or displays bundled into kits |
+| Solar panels, batteries, charge controllers, inverters bought by a family | PRE-AUTH | Not named | Inside an FFN lab fee, describe the instructional lab activity truthfully (section 18) |
+| Hydroponic / aquaponic systems bought by a family | PRE-AUTH | Not named | Pumps are not "gardening tools," but get pre-authorization before telling families they qualify |
+| Water testing kits, filtration/purification lab materials | Lab-fee fit if used in a science lab; otherwise PRE-AUTH | Lab Fees & Materials | |
+| Canning / preserving / baking supplies | ALLOWED (cooking supplies) | Instructional Materials — elective course supplies | Commercial-grade equipment prohibited |
+
+**Pending:** the owner's actual materials list has not yet been checked against this table. Add each real item as a row with its status and source before selling or bundling it.
+
+---
+
+## 18. WORDING AND PRICING STRATEGY — WITH THE INTEGRITY BOUNDARY
+
+**Goal (owner):** structure and word RRA offerings to use PEP categories to their full potential and maximize what families can be reimbursed, using RRA's freedom to set prices.
+
+### Allowed — use freely
+
+- **Describe each offering in the Purchasing Guide's own terms when that describes it truthfully.** Examples:
+  - Hydroponics → "Plant Science Lab" (nutrient solutions, pH testing, system monitoring)
+  - Solar → "Energy & Electricity Science Lab" (generation, storage, conversion, loads, per the RRA solar method in section 7)
+  - Water storage and purification → "Water Science Lab" (testing, filtration, treatment)
+  - Baking, canning/preserving, farm to table → cooking instruction
+  - Animal care → animal husbandry instruction
+- **Separate lab fees** listed on the fee schedule and invoice (for example "Hydroponics – Plant Science Lab Fee"), priced to recover equipment, consumables, wear, prep time, and instruction.
+- **Set any price.** Some items can be free and others priced higher to balance total cost, **as long as the same published price applies to every family**, scholarship or not (section 4: full bona fide retail pricing, no special "PEP price").
+
+### Not allowed — never do this
+
+- Folding the cost of a **prohibited** item (live animals/fish/worms, animal feed or housing, plants over the size limit, home improvements, digital devices) into an eligible fee or tuition and labeling it as something else. That misrepresents the expense to a state scholarship program and puts the family's scholarship at risk.
+- Charging scholarship families a different price than other families for the same offering.
+- Describing an activity as something it is not, to fit a category.
+
+**Test before publishing any wording:** if a Step Up reviewer watched the class and read the invoice, would the description match what happened and what the family received? If not, rewrite it.
+
+### Next actions (December 2026)
+
+1. Build the RRA fee schedule document (RBAP courses above, plus lab fees once priced).
+2. Build the course descriptions document (from the live RBAP page wording).
+3. Set up the Zoho invoice template: parent name, student name, time period, labeled class address.
+4. Check the owner's materials list against section 17.
+5. Add the badge (RRM brand style) to the programs page(s), following `/AGENTS.md` visual rules.
+6. Then complete the HEIP Participation Agreement and register for EMA Direct Pay.
