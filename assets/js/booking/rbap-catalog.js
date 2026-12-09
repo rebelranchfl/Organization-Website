@@ -37,6 +37,31 @@ export function applyCatalog(cat) {
     const value = cat.copy[node.dataset.rbapCopy];
     if (value != null && value !== '') node.textContent = value;
   }
+  for (const list of document.querySelectorAll('[data-rbap-list]')) {
+    const lines = String(cat.copy[list.dataset.rbapList] || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (lines.length) list.replaceChildren(...lines.map((line) => el('li', {}, line)));
+  }
+
+  const intro = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 1)).map((o) => o.price_cents);
+  if (intro.length) for (const node of document.querySelectorAll('[data-rbap-from-price]')) node.textContent = money(Math.min(...intro));
+
+  const st = cat.settings;
+  if (st.picnic_active) {
+    const price = `${money(st.picnic_base_cents)} per group (up to ${st.picnic_included_guests} guests)`
+      + (st.picnic_max_guests > st.picnic_included_guests ? ` · ${money(st.picnic_extra_guest_cents)} each additional guest, up to ${st.picnic_max_guests}` : '');
+    for (const node of document.querySelectorAll('[data-rbap-picnic-price]')) node.textContent = price;
+  }
+
+  const cards = document.querySelector('#rb-course-cards');
+  cards?.replaceChildren(...cat.subjects.map((s) => {
+    const from = Math.min(...s.offerings.map((o) => o.price_cents));
+    const unit = s.offerings.find((o) => o.price_cents === from)?.price_unit || 'per student';
+    return el('article', { class: 'rb-course-card' },
+      el('h3', {}, s.name),
+      paragraphs(s.description)[0] ? el('p', {}, paragraphs(s.description)[0]) : null,
+      el('p', { class: 'rb-course-price' }, 'From ', el('strong', {}, money(from)), ' ' + unit),
+      el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, 'Choose Dates ', el('span', { 'aria-hidden': 'true' }, '→')));
+  }));
 
   const links = (name) => el('div', { class: 'rb-learning-links' },
     el('a', { href: '#rb-tuition', 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.tuition_heading || 'Tuition & Fee Schedule'),

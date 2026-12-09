@@ -227,6 +227,19 @@ form.addEventListener('submit', (event) => {
     preferred_starts: [...preferred.keys()],
   }, () => picker?.refresh());
 });
+// "Choose Dates" on a course card: open enrollment with that course already chosen.
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-rb-enroll]');
+  if (!trigger) return;
+  const subject = trigger.dataset.rbEnroll;
+  const dialog = document.querySelector('#rb-enrollment');
+  if (!subjects.has(subject) || !dialog) return;
+  if (!dialog.open) {
+    dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }), { once: true });
+    dialog.showModal();
+  }
+  showFormats(subject, subjects.get(subject));
+});
 for (const button of steps.querySelectorAll('[data-rb-subject]')) {
   const subject = button.textContent;
   button.addEventListener('click', () => showFormats(subject, subjects.get(subject)));

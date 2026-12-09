@@ -152,3 +152,51 @@
 .rb-enrollment-form .rb-addon { display: flex; align-items: flex-start; gap: .5rem; padding: .65rem .8rem; border-left: 4px solid var(--rb-green); background: var(--rb-paper-deep); font-weight: 600; }
 .rb-enrollment-form .rb-addon input { width: auto; flex: none; margin-top: .25rem; }
 #rb-picnic-price, #rb-picnic-total { font-weight: 700; color: var(--rb-deep); }
+
+/* "Come to the ranch" layout (2026-12-09): classes, why us, private picnic, grow-your-own teaser.
+   Built only from the existing RBAP tokens, buttons, card and section treatments above. */
+.rb-hero .rb-button{display:inline-flex;margin-top:24px}
+.rb-hero-alt{margin:16px 0 0!important;font-size:.98rem!important}
+.rb-hero-alt a{color:var(--rb-rust-dark);font-weight:800;text-underline-offset:4px}
+.rb-classes h2,.rb-why h2,.rb-picnic-band h2,.rb-grow h2,.rb-course-card h3,.rb-course-heading{font-family:Georgia,"Times New Roman",serif}
+.rb-classes,.rb-why,.rb-picnic-band,.rb-grow{padding:64px 0}
+.rb-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:44px;align-items:center}
+.rb-split-reverse>.rb-split-img{order:2}
+.rb-split-img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;box-shadow:var(--rb-shadow)}
+.rb-split h2{margin:0 0 14px;font-size:clamp(2.1rem,3.6vw,3.2rem);line-height:1.02}
+.rb-split p{margin:0 0 16px;font-size:1.05rem}
+.rb-facts{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:9px}
+.rb-facts li{position:relative;padding-left:26px;font-weight:600}
+.rb-facts li:before{content:"";position:absolute;left:0;top:.45em;width:12px;height:12px;border-radius:2px;background:var(--rb-rust);transform:rotate(45deg)}
+.rb-from{font-size:1.1rem!important;color:var(--rb-deep)}
+.rb-from strong{color:var(--rb-rust-dark);font-size:1.25em}
+.rb-pep{display:grid;gap:2px;margin:0 0 14px;padding:12px 16px;border:1px solid var(--rb-line);border-left:5px solid var(--rb-green);border-radius:4px;background:rgba(255,250,240,.9)}
+.rb-pep strong{color:var(--rb-deep);text-transform:uppercase;letter-spacing:.06em;font-size:.86rem}
+.rb-pep span{font-size:.95rem}
+.rb-academy{font-size:.92rem!important;color:#4a4a3f}
+.rb-course-heading{margin:48px 0 18px;font-size:clamp(1.6rem,2.6vw,2.2rem);text-align:center}
+.rb-course-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rb-course-card{display:flex;flex-direction:column;padding:24px;border:1px solid var(--rb-line);border-top:5px solid var(--rb-green);border-radius:12px;background:rgba(255,250,240,.96);box-shadow:var(--rb-shadow)}
+.rb-course-card h3{margin:0 0 10px;font-size:1.45rem;line-height:1.1}
+.rb-course-card p{margin:0 0 14px;font-size:.95rem}
+.rb-course-price{margin-top:auto!important;color:var(--rb-deep)}
+.rb-course-price strong{color:var(--rb-rust-dark);font-size:1.25rem}
+.rb-course-card .rb-button{width:100%;font:inherit;font-weight:900;text-transform:uppercase;letter-spacing:.045em;font-size:.85rem;cursor:pointer}
+.rb-why{border-top:1px solid var(--rb-line)}
+.rb-picnic-band{background:var(--rb-deep);color:#fff}
+.rb-picnic-band .rb-kicker{color:var(--rb-gold)}
+.rb-picnic-band p{color:#f4ead6}
+.rb-picnic-band .rb-from{color:#fff}
+.rb-picnic-band .rb-facts li:before{background:var(--rb-gold)}
+.rb-grow{padding:56px 0}
+.rb-grow-inner{max-width:760px;text-align:center}
+.rb-grow h2{margin:0 0 12px;font-size:clamp(2rem,3.4vw,3rem);line-height:1.02}
+.rb-grow p{margin:0 0 22px;font-size:1.05rem}
+.rb-grow-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.rb-button-quiet{background:transparent;color:var(--rb-rust-dark);box-shadow:none}
+.rb-waitlist{margin-top:14px;border-top:1px solid var(--rb-line);padding-top:10px}
+.rb-waitlist form{margin-top:10px}
+.rb-learning-dialog .rb-waitlist-button{justify-self:start}
+@media(max-width:960px){.rb-course-grid{grid-template-columns:1fr 1fr}.rb-split{gap:28px}}
+@media(max-width:700px){.rb-hero .rb-button{margin-top:0}.rb-classes,.rb-why,.rb-picnic-band,.rb-grow{padding:42px 0}.rb-split{grid-template-columns:1fr;gap:22px}.rb-split-reverse>.rb-split-img{order:0}.rb-course-grid{grid-template-columns:1fr;gap:14px}.rb-course-heading{margin-top:34px;text-align:left}.rb-grow-inner{text-align:left}.rb-grow-actions{justify-content:stretch}.rb-grow-actions .rb-button{width:100%}}
+.rb-hero h1,.rb-split h2,.rb-grow h2{text-wrap:balance}
