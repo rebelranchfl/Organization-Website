@@ -1,0 +1,333 @@
+// AI-Agent: Claude (Opus 5.5) · Session: RBAP back-office booking & Private Picnic (2026-12-09)
+// Back-office tabs for Roots, Boots & Animal Poops: Courses & Prices, Picnic & Groups,
+// Page Wording, and Requests. Loaded by admin.js. Database RLS (private.is_admin()) is the
+// security boundary; these screens only present the data.
+
+import { supabase } from '../supabase-client.js';
+import { el, formatWhen } from './booking-common.js';
+
+const dollars = (cents) => (cents == null ? '' : (cents / 100).toFixed(2));
+const toCents = (value) => Math.round(Number(String(value).replace(/[$,\s]/g, '')) * 100);
+const money = (cents) => '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0);
+
+/** Converts a date + time typed in the ranch time zone to an ISO instant. */
+function zonedIso(date, time, tz) {
+  const guess = new Date(`${date}T${time}:00Z`);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(guess).map((p) => [p.type, p.value]));
+  const seen = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  return new Date(guess.getTime() + (guess.getTime() - seen)).toISOString();
+}
+
+export function registerRbapAdmin(ctx) {
+  const { renderers, $, msg, fail, field, input, checkbox, db, tz } = ctx;
+  const rb = { subjects: [], offerings: [], settings: null, copy: [], requests: [] };
+
+  async function load() {
+    const results = await Promise.all([
+      supabase.from('rbap_subjects').select('*').order('sort_order').order('name'),
+      supabase.from('rbap_offerings').select('*').order('sort_order'),
+      supabase.from('rbap_settings').select('*').eq('id', true).maybeSingle(),
+      supabase.from('rbap_copy').select('*').order('sort_order'),
+      supabase.from('rbap_requests').select('*').order('created_at', { ascending: false }).limit(200),
+    ]);
+    const err = results.find((r) => r.error)?.error;
+    if (err) throw err;
+    [rb.subjects, rb.offerings, rb.settings, rb.copy, rb.requests] = results.map((r) => r.data);
+  }
+
+  const notReady = (panel, error) => panel.replaceChildren(
+    el('h2', {}, 'Not set up yet'),
+    el('p', { class: 'muted' }, 'These settings need the 2026-12-09 database update (rbap_back_office_catalog_and_day_blocks). Once it is applied, this tab works.'),
+    el('p', { class: 'muted' }, error?.message || ''));
+
+  function withData(panelId, render) {
+    return async () => {
+      const panel = $(panelId);
+      panel.replaceChildren(el('p', { class: 'muted' }, 'Loading…'));
+      try {
+        await load();
+        if (!rb.settings) return notReady(panel);
+        render(panel);
+      } catch (e) {
+        notReady(panel, e);
+      }
+    };
+  }
+  async function save(promise, okText, rerender) {
+    const { error } = await promise;
+    if (error) return fail(error);
+    await rerender();
+    msg(okText, 'success');
+  }
+
+  const typeSelect = (value, blankLabel = 'Choose a booking type') => {
+    const select = el('select', {}, el('option', { value: '' }, blankLabel));
+    for (const t of db.types) select.append(el('option', { value: t.id }, t.name + (t.active ? '' : ' (direct booking off)')));
+    select.value = value || '';
+    return select;
+  };
+
+  // -------------------------------------------------------------------------
+  // Courses & Prices
+  // -------------------------------------------------------------------------
+  function offeringRow(o, subject) {
+    const v = o || { format: '', short_label: '', price_cents: 0, price_unit: 'per student', sessions: 1, sort_order: 10, active: true };
+    const f = {
+      format: input({ type: 'text', value: v.format, maxlength: '120' }),
+      short_label: input({ type: 'text', value: v.short_label || '', maxlength: '60', placeholder: 'Shown in the tuition table' }),
+      price: input({ type: 'text', inputmode: 'decimal', value: dollars(v.price_cents) }),
+      unit: input({ type: 'text', value: v.price_unit, maxlength: '40' }),
+      sessions: input({ type: 'number', min: '1', max: '52', value: v.sessions }),
+      sort: input({ type: 'number', value: v.sort_order }),
+    };
+    const active = checkbox('Shown', v.active);
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, o ? 'Save' : 'Add format');
+    saveBtn.addEventListener('click', () => {
+      if (!f.format.value.trim()) return msg('Please enter the format name.', 'error');
+      const cents = toCents(f.price.value);
+      if (!Number.isFinite(cents) || cents < 0) return msg('Please enter a price like 75 or 75.00.', 'error');
+      const row = {
+        subject_id: subject.id, format: f.format.value.trim(), short_label: f.short_label.value.trim() || null,
+        price_cents: cents, price_unit: f.unit.value.trim() || 'per student', sessions: Number(f.sessions.value) || 1,
+        sort_order: Number(f.sort.value) || 0, active: active.box.checked,
+      };
+      save(o ? supabase.from('rbap_offerings').update(row).eq('id', o.id) : supabase.from('rbap_offerings').insert(row),
+        o ? 'Format saved.' : 'Format added.', renderers.rbcourses);
+    });
+    const controls = [active.label, saveBtn];
+    if (o) {
+      controls.push(el('button', {
+        class: 'btn danger', type: 'button',
+        onclick: () => { if (confirm(`Delete "${o.format}" from ${subject.name}?`)) save(supabase.from('rbap_offerings').delete().eq('id', o.id), 'Format deleted.', renderers.rbcourses); },
+      }, 'Delete'));
+    }
+    return el('div', { class: 'detail' },
+      el('div', { class: 'form-grid' },
+        field('Format', f.format), field('Short label', f.short_label), field('Price ($)', f.price),
+        field('Price unit', f.unit), field('Sessions', f.sessions), field('Display order', f.sort)),
+      el('div', { class: 'actions' }, ...controls));
+  }
+
+  function subjectBlock(s) {
+    const v = s || { name: '', description: '', instructor_name: '', instructor_bio: '', event_type_id: null, sort_order: (rb.subjects.at(-1)?.sort_order ?? 0) + 10, active: true };
+    const f = {
+      name: input({ type: 'text', value: v.name, maxlength: '120' }),
+      description: el('textarea', {}, v.description || ''),
+      instructor: input({ type: 'text', value: v.instructor_name || '', maxlength: '120' }),
+      bio: el('textarea', { rows: '8' }, v.instructor_bio || ''),
+      type: typeSelect(v.event_type_id),
+      sort: input({ type: 'number', value: v.sort_order }),
+    };
+    const active = checkbox('Shown on the website', v.active);
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, s ? 'Save course' : 'Add course');
+    saveBtn.addEventListener('click', () => {
+      if (!f.name.value.trim()) return msg('Please enter the course name.', 'error');
+      const row = {
+        name: f.name.value.trim(), description: f.description.value.trim() || null,
+        instructor_name: f.instructor.value.trim() || null, instructor_bio: f.bio.value.trim() || null,
+        event_type_id: f.type.value || null, sort_order: Number(f.sort.value) || 0, active: active.box.checked,
+      };
+      save(s ? supabase.from('rbap_subjects').update(row).eq('id', s.id) : supabase.from('rbap_subjects').insert(row),
+        s ? 'Course saved.' : 'Course added. Now add its formats and prices.', renderers.rbcourses);
+    });
+    const parts = [
+      el('h3', {}, s ? s.name + (s.active ? '' : ' — hidden') : 'New course'),
+      el('div', { class: 'form-grid' },
+        field('Course name', f.name),
+        field('Booking type (its Weekly Hours set this course’s times)', f.type),
+        field('Display order (lower first)', f.sort),
+        field('Course description (shown on the website)', f.description, 'wide'),
+        field('Instructor name', f.instructor),
+        field('Instructor bio (leave a blank line between paragraphs)', f.bio, 'wide')),
+      el('div', { class: 'actions' }, active.label, saveBtn,
+        s ? el('button', {
+          class: 'btn danger', type: 'button',
+          onclick: () => { if (confirm(`Delete "${s.name}" and its prices? To keep it for later, untick "Shown on the website" instead.`)) save(supabase.from('rbap_subjects').delete().eq('id', s.id), 'Course deleted.', renderers.rbcourses); },
+        }, 'Delete course') : null),
+    ];
+    if (s) {
+      parts.push(el('h3', {}, 'Formats & prices'));
+      for (const o of rb.offerings.filter((x) => x.subject_id === s.id)) parts.push(offeringRow(o, s));
+      const slot = el('div', {});
+      parts.push(el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => slot.replaceChildren(offeringRow(null, s)) }, 'Add a format')), slot);
+    }
+    return el('div', { class: 'panel' }, ...parts);
+  }
+
+  renderers.rbcourses = withData('panel-rbcourses', (panel) => {
+    const addSlot = el('div', {});
+    panel.replaceChildren(
+      el('h2', {}, 'Courses & Prices'),
+      el('p', { class: 'muted' }, 'Everything here appears on the Roots, Boots & Animal Poops page: course names, descriptions, instructor bios, formats, and prices. Class times come from each course’s booking type in Weekly Hours. Remember to update the matching Zoho item and the PEP Tuition & Fee Schedule when you change a price.'),
+      ...rb.subjects.map(subjectBlock),
+      el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => addSlot.replaceChildren(subjectBlock(null)) }, 'Add a course')),
+      addSlot);
+  });
+
+  // -------------------------------------------------------------------------
+  // Picnic & Groups
+  // -------------------------------------------------------------------------
+  renderers.rbpicnic = withData('panel-rbpicnic', (panel) => {
+    const s = rb.settings;
+    const f = {
+      groups: input({ type: 'number', min: '1', max: '50', value: s.max_groups_per_day ?? '', placeholder: 'No limit' }),
+      students: input({ type: 'number', min: '1', max: '50', value: s.max_students }),
+      picnicType: typeSelect(s.picnic_event_type_id),
+      base: input({ type: 'text', inputmode: 'decimal', value: dollars(s.picnic_base_cents) }),
+      included: input({ type: 'number', min: '1', max: '100', value: s.picnic_included_guests }),
+      extra: input({ type: 'text', inputmode: 'decimal', value: dollars(s.picnic_extra_guest_cents) }),
+      maxGuests: input({ type: 'number', min: '1', max: '100', value: s.picnic_max_guests }),
+      addon: input({ type: 'text', inputmode: 'decimal', value: dollars(s.addon_price_cents) }),
+    };
+    const picnicOn = checkbox('Private Picnic is offered', s.picnic_active);
+    const addonOn = checkbox('Offer the picnic add-on to morning class families', s.addon_active);
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save');
+    saveBtn.addEventListener('click', () => {
+      const row = {
+        max_groups_per_day: f.groups.value === '' ? null : Number(f.groups.value),
+        max_students: Number(f.students.value) || 4,
+        picnic_active: picnicOn.box.checked,
+        picnic_event_type_id: f.picnicType.value || null,
+        picnic_base_cents: toCents(f.base.value),
+        picnic_included_guests: Number(f.included.value) || 1,
+        picnic_extra_guest_cents: toCents(f.extra.value),
+        picnic_max_guests: Number(f.maxGuests.value) || 1,
+        addon_active: addonOn.box.checked,
+        addon_price_cents: toCents(f.addon.value),
+      };
+      if ([row.picnic_base_cents, row.picnic_extra_guest_cents, row.addon_price_cents].some((c) => !Number.isFinite(c) || c < 0)) {
+        return msg('Please enter prices like 70 or 70.00.', 'error');
+      }
+      if (row.picnic_max_guests < row.picnic_included_guests) return msg('Most guests must be at least the guests included in the base price.', 'error');
+      save(supabase.from('rbap_settings').update(row).eq('id', true), 'Saved.', renderers.rbpicnic);
+    });
+    const example = `Example: ${money(s.picnic_base_cents)} covers ${s.picnic_included_guests}; a group of ${s.picnic_max_guests} pays ${money(s.picnic_base_cents + Math.max(0, s.picnic_max_guests - s.picnic_included_guests) * s.picnic_extra_guest_cents)}.`;
+    panel.replaceChildren(
+      el('h2', {}, 'Picnic & Groups'),
+      el('p', { class: 'muted' }, 'Picnic times and days come from the picnic booking type in Weekly Hours (for example, weekdays and weekends 12:00–1:30). Turn days off there or in Blocked Dates.'),
+      el('h3', {}, 'Groups'),
+      el('div', { class: 'form-grid' },
+        field('Groups per day (after this many confirmed groups, the whole day shows “Booked”; empty = no limit)', f.groups),
+        field('Most students per class group', f.students)),
+      el('h3', {}, 'Private Picnic on the Farm'),
+      el('div', { class: 'actions' }, picnicOn.label),
+      el('div', { class: 'form-grid' },
+        field('Picnic booking type', f.picnicType),
+        field('Price per group ($)', f.base),
+        field('Guests included in that price', f.included),
+        field('Each additional guest ($)', f.extra),
+        field('Most guests per picnic', f.maxGuests)),
+      el('p', { class: 'muted' }, example),
+      el('h3', {}, 'Picnic add-on for class families'),
+      el('div', { class: 'actions' }, addonOn.label),
+      el('div', { class: 'form-grid' }, field('Add-on price for the whole group ($)', f.addon)),
+      el('div', { class: 'actions' }, saveBtn));
+  });
+
+  // -------------------------------------------------------------------------
+  // Page Wording
+  // -------------------------------------------------------------------------
+  renderers.rbwording = withData('panel-rbwording', (panel) => {
+    const boxes = rb.copy.map((c) => ({ c, box: el('textarea', { rows: c.value.length > 120 ? '4' : '2' }, c.value) }));
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save all wording');
+    saveBtn.addEventListener('click', async () => {
+      const changed = boxes.filter(({ c, box }) => box.value.trim() !== c.value);
+      if (!changed.length) return msg('No changes to save.');
+      saveBtn.disabled = true;
+      for (const { c, box } of changed) {
+        const { error } = await supabase.from('rbap_copy').update({ value: box.value.trim() }).eq('key', c.key);
+        if (error) { saveBtn.disabled = false; return fail(error); }
+      }
+      await renderers.rbwording();
+      msg(`Saved ${changed.length} change${changed.length === 1 ? '' : 's'}. Reload the public page to see them.`, 'success');
+    });
+    panel.replaceChildren(
+      el('h2', {}, 'Page Wording'),
+      el('p', { class: 'muted' }, 'Every sentence around enrollment and the Private Picnic on rebelranchministries.org/roots-boots-animal-poops.html. Leaving a box empty keeps the page’s built-in wording.'),
+      el('div', { class: 'form-grid' }, ...boxes.map(({ c, box }) => field(c.label, box, 'wide'))),
+      el('div', { class: 'actions' }, saveBtn));
+  });
+
+  // -------------------------------------------------------------------------
+  // Requests
+  // -------------------------------------------------------------------------
+  let requestFilter = 'requested';
+  function requestCard(r) {
+    const when = (iso) => formatWhen(iso, iso, tz()).replace(/ – .*$/, '');
+    const boxes = r.preferred_starts.map((iso) => {
+      const c = checkbox(when(iso), r.status === 'requested');
+      c.iso = iso;
+      return c;
+    });
+    const extraDate = input({ type: 'date' });
+    const extraTime = input({ type: 'time', value: '10:00' });
+    const extras = [];
+    const extraList = el('ul', {});
+    const addExtra = el('button', { class: 'btn', type: 'button' }, 'Add this date/time');
+    addExtra.addEventListener('click', () => {
+      if (!extraDate.value || !extraTime.value) return msg('Choose a date and time first.', 'error');
+      const iso = zonedIso(extraDate.value, extraTime.value, tz());
+      extras.push(iso);
+      extraList.append(el('li', {}, when(iso)));
+    });
+    const confirmBtn = el('button', { class: 'btn primary', type: 'button' }, 'Confirm selected times');
+    confirmBtn.addEventListener('click', async () => {
+      const starts = [...boxes.filter((b) => b.box.checked).map((b) => b.iso), ...extras];
+      if (!starts.length) return msg('Tick at least one time to confirm.', 'error');
+      if (!confirm(`Confirm ${r.name} for ${starts.length} time${starts.length === 1 ? '' : 's'}? The day${starts.length === 1 ? '' : 's'} will show "Booked" on the website.`)) return;
+      confirmBtn.disabled = true;
+      const { error } = await supabase.rpc('rbap_request_confirm', { p_request_id: r.id, p_starts: starts });
+      confirmBtn.disabled = false;
+      if (error) {
+        if (/rbap:conflict/.test(error.message)) return msg('One of those times overlaps a booking that is already confirmed. Choose a different time.', 'error');
+        return fail(error, 'Could not confirm');
+      }
+      await renderers.rbrequests();
+      msg('Confirmed. Send the family their PayPal link and confirmation as usual.', 'success');
+    });
+    const declineBtn = el('button', { class: 'btn danger', type: 'button' }, 'Decline');
+    declineBtn.addEventListener('click', () => {
+      if (!confirm(`Mark the request from ${r.name} as declined?`)) return;
+      save(supabase.from('rbap_requests').update({ status: 'declined', decided_at: new Date().toISOString() }).eq('id', r.id), 'Request declined.', renderers.rbrequests);
+    });
+    const info = el('dl', {},
+      el('dt', {}, 'Requested'), el('dd', {}, r.offering_label),
+      el('dt', {}, 'From'), el('dd', {}, `${r.name} · ${r.email}`),
+      el('dt', {}, r.kind === 'picnic' ? 'Guests' : 'Students'), el('dd', {}, String(r.party_size)),
+      el('dt', {}, 'Picnic add-on'), el('dd', {}, r.picnic_addon ? 'Yes' : 'No'),
+      el('dt', {}, 'Quoted total'), el('dd', {}, r.quoted_total_cents == null ? '—' : money(r.quoted_total_cents)),
+      el('dt', {}, 'Received'), el('dd', {}, new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.created_at))),
+      el('dt', {}, 'Status'), el('dd', {}, r.status));
+    const parts = [el('h3', {}, `${r.name} — ${r.offering_label}`), info];
+    if (r.status === 'requested') {
+      parts.push(
+        el('h3', {}, 'Preferred times (tick the ones to confirm)'),
+        el('div', { class: 'actions' }, ...boxes.map((b) => b.label)),
+        el('p', { class: 'muted' }, 'Need a different or extra date (for example the rest of a four-session course)? Add it here:'),
+        el('div', { class: 'form-grid' }, field('Date', extraDate), field(`Start time (${tz()})`, extraTime)),
+        el('div', { class: 'actions' }, addExtra), extraList,
+        el('div', { class: 'actions' }, confirmBtn, declineBtn));
+    } else {
+      parts.push(el('p', { class: 'muted' }, 'Preferred: ' + r.preferred_starts.map(when).join('; ')));
+    }
+    return el('div', { class: 'detail' }, ...parts);
+  }
+
+  renderers.rbrequests = withData('panel-rbrequests', (panel) => {
+    const filter = el('select', {},
+      el('option', { value: 'requested' }, 'Waiting for you'),
+      el('option', { value: 'confirmed' }, 'Confirmed'),
+      el('option', { value: 'declined' }, 'Declined'),
+      el('option', { value: 'all' }, 'All'));
+    filter.value = requestFilter;
+    filter.addEventListener('change', () => { requestFilter = filter.value; renderers.rbrequests(); });
+    const shown = rb.requests.filter((r) => requestFilter === 'all' || r.status === requestFilter);
+    panel.replaceChildren(
+      el('h2', {}, 'Requests'),
+      el('p', { class: 'muted' }, 'Enrollment and Private Picnic requests from the Roots, Boots & Animal Poops page (you also still get the email). Confirm after the family agrees to the schedule; confirmed days show “Booked” on the website. To undo a confirmation, cancel the booking in the Bookings tab.'),
+      el('div', { class: 'actions' }, field('Show', filter)),
+      shown.length ? el('div', { class: 'rows' }, ...shown.map(requestCard)) : el('p', { class: 'muted' }, 'No requests to show.'));
+  });
+}

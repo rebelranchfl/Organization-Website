@@ -79,8 +79,10 @@ const pad = (n) => String(n).padStart(2, '0');
 /**
  * Month calendar + time list. `loadSlots(fromKey, toKey)` must resolve to an array of
  * {start_at, end_at}. `onPick(slot)` fires when a time is chosen.
+ * When a slot also has `status: 'booked'`, it is shown as "Booked" and cannot be chosen;
+ * dates with no slots at all are labeled "Unavailable".
  */
-export function createSlotPicker({ mount, tz, loadSlots, onPick, heading = 'Choose a date' }) {
+export function createSlotPicker({ mount, tz, loadSlots, onPick, heading = 'Choose a date', isPicked = null }) {
   const today = todayKey(tz);
   let { y, m } = monthKeyParts(today);
   const minMonth = y * 12 + m;
@@ -116,15 +118,21 @@ export function createSlotPicker({ mount, tz, loadSlots, onPick, heading = 'Choo
     timesHeading.textContent = '';
     if (!selectedDay) return;
     const list = slotsByDay.get(selectedDay) ?? [];
-    timesHeading.textContent = `Open times on ${formatLongDate(selectedDay)}`;
+    const withStatus = list.some((s) => s.status);
+    timesHeading.textContent = `${withStatus ? 'Times' : 'Open times'} on ${formatLongDate(selectedDay)}`;
     for (const slot of list) {
-      const pressed = selectedSlot?.start_at === slot.start_at;
+      if (slot.status === 'booked') {
+        times.append(el('button', { type: 'button', class: 'btn supporting time-btn is-booked', disabled: true },
+          `${formatTime(slot.start_at, tz)} – ${formatTime(slot.end_at, tz)} · Booked`));
+        continue;
+      }
+      const pressed = isPicked ? isPicked(slot) : selectedSlot?.start_at === slot.start_at;
       times.append(el('button', {
         type: 'button',
         class: 'btn supporting time-btn',
         'aria-pressed': String(pressed),
-        onclick: () => { selectedSlot = slot; renderTimes(); onPick(slot); },
-      }, formatTime(slot.start_at, tz)));
+        onclick: () => { selectedSlot = slot; onPick(slot); renderTimes(); },
+      }, withStatus ? `${formatTime(slot.start_at, tz)} – ${formatTime(slot.end_at, tz)}` : formatTime(slot.start_at, tz)));
     }
   }
 
@@ -161,12 +169,20 @@ export function createSlotPicker({ mount, tz, loadSlots, onPick, heading = 'Choo
         slotsByDay.get(key).push(s);
       }
       let openDays = 0;
+      const withStatus = slots.some((s) => s.status);
       for (const btn of dayButtons) {
         const key = btn.dataset.key;
-        const count = slotsByDay.get(key)?.length ?? 0;
-        btn.disabled = count === 0;
+        const all = slotsByDay.get(key) ?? [];
+        const count = all.filter((s) => s.status !== 'booked').length;
+        btn.disabled = all.length === 0;
+        btn.classList.toggle('is-booked', all.length > 0 && count === 0);
+        btn.classList.toggle('is-unavailable', withStatus && all.length === 0);
         if (count) openDays++;
-        btn.setAttribute('aria-label', `${formatLongDate(key)}, ${count ? `${count} open time${count === 1 ? '' : 's'}` : 'no open times'}`);
+        const state = count
+          ? `${count} open time${count === 1 ? '' : 's'}`
+          : (all.length ? 'Booked' : (withStatus ? 'Unavailable' : 'no open times'));
+        btn.setAttribute('aria-label', `${formatLongDate(key)}, ${state}`);
+        btn.title = count ? '' : state;
         btn.setAttribute('aria-pressed', String(key === selectedDay));
         btn.onclick = () => {
           selectedDay = key;
@@ -177,7 +193,7 @@ export function createSlotPicker({ mount, tz, loadSlots, onPick, heading = 'Choo
         };
       }
       status.textContent = openDays
-        ? 'Dates with open times can be selected.'
+        ? (withStatus ? 'Open dates can be selected. Booked dates are full. Unavailable dates are closed.' : 'Dates with open times can be selected.')
         : 'No open times this month. Try the next month.';
       if (selectedDay && !slotsByDay.has(selectedDay)) { selectedDay = null; selectedSlot = null; }
       renderTimes();

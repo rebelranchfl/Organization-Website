@@ -1,0 +1,82 @@
+// AI-Agent: Claude (Opus 5.5) · Session: RBAP back-office booking & Private Picnic (2026-12-09)
+// Loads the Roots, Boots & Animal Poops courses, prices, picnic settings and page wording that
+// the owner edits in booking-admin.html, and applies them to the page. The HTML already holds
+// the same content, so if the database cannot be reached the page still works as written.
+
+import { supabase } from '../supabase-client.js';
+import { el } from './booking-common.js';
+
+export const money = (cents) => '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0);
+
+export async function loadCatalog() {
+  const [subjects, offerings, settings, copy] = await Promise.all([
+    supabase.from('rbap_subjects').select('*').eq('active', true).order('sort_order').order('name'),
+    supabase.from('rbap_offerings').select('*').eq('active', true).order('sort_order'),
+    supabase.from('rbap_settings').select('*').eq('id', true).maybeSingle(),
+    supabase.from('rbap_copy').select('key,value'),
+  ]);
+  const err = [subjects, offerings, settings, copy].find((r) => r.error)?.error;
+  if (err || !settings.data || !subjects.data?.length) return null;
+  return {
+    subjects: subjects.data.map((s) => ({ ...s, offerings: offerings.data.filter((o) => o.subject_id === s.id) }))
+      .filter((s) => s.offerings.length),
+    settings: settings.data,
+    copy: Object.fromEntries(copy.data.map((c) => [c.key, c.value])),
+  };
+}
+
+const paragraphs = (text) => String(text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+export function optionLabel(subject, offering) {
+  return `${subject.name} · ${offering.format} (${money(offering.price_cents)} ${offering.price_unit})`;
+}
+
+/** Writes the database content into the page. */
+export function applyCatalog(cat) {
+  for (const node of document.querySelectorAll('[data-rbap-copy]')) {
+    const value = cat.copy[node.dataset.rbapCopy];
+    if (value != null && value !== '') node.textContent = value;
+  }
+
+  const links = (name) => el('div', { class: 'rb-learning-links' },
+    el('a', { href: '#rb-tuition', 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.tuition_heading || 'Tuition & Fee Schedule'),
+    el('a', { href: '#rb-bios', 'data-rb-subject': name, 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.bios_heading || 'Instructor Bios'));
+
+  const courses = document.querySelector('#rb-courses-list');
+  courses?.replaceChildren(...cat.subjects.map((s) => el('details', { name: 'rb-course' },
+    el('summary', {}, s.name), ...paragraphs(s.description).map((p) => el('p', {}, p)), links(s.name))));
+
+  const tuition = document.querySelector('#rb-tuition-list');
+  tuition?.replaceChildren(...cat.subjects.map((s) => el('article', {}, el('h3', {}, s.name),
+    el('dl', {}, ...s.offerings.map((o) => el('div', {}, el('dt', {}, o.short_label || o.format), el('dd', {}, money(o.price_cents))))))));
+
+  const bios = document.querySelector('#rb-bios-list');
+  bios?.replaceChildren(...cat.subjects.filter((s) => s.instructor_bio || s.instructor_name).map((s) => el('details', { name: 'rb-instructor' },
+    el('summary', {}, s.name),
+    s.instructor_name ? el('p', {}, el('strong', {}, s.instructor_name)) : null,
+    ...paragraphs(s.instructor_bio).map((p) => el('p', {}, p)))));
+
+  const select = document.querySelector('#rb-enrollment select[name="offering"]');
+  if (select) {
+    select.replaceChildren(el('option', { value: '' }, 'Select an offering'));
+    for (const s of cat.subjects) {
+      for (const o of s.offerings) {
+        const label = optionLabel(s, o);
+        select.append(el('option', {
+          value: label,
+          'data-event': s.event_type_id || '',
+          'data-offering': o.id,
+          'data-price': String(o.price_cents),
+          'data-sessions': String(o.sessions),
+        }, label));
+      }
+    }
+  }
+
+  const grid = document.querySelector('#rb-offering-steps .rb-offering-grid');
+  grid?.replaceChildren(...cat.subjects.map((s) => el('article', { class: 'rb-offering-card' },
+    el('button', { type: 'button', 'data-rb-subject': '' }, s.name))));
+
+  const students = document.querySelector('#rb-enrollment input[name="students"]');
+  if (students) students.max = String(cat.settings.max_students);
+}

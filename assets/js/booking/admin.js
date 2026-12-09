@@ -6,6 +6,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { el, formatWhen } from './booking-common.js';
+import { registerRbapAdmin } from './rbap-admin.js';
 
 const $ = (id) => document.getElementById(id);
 const noticeEl = $('notice');
@@ -696,6 +697,9 @@ renderers.bookings = async () => {
     db.bookings.length ? el('div', { class: 'table-wrap' }, table) : el('p', { class: 'muted' }, 'No bookings to show.'),
     detail);
 };
+
+// Roots, Boots & Animal Poops tabs (Courses & Prices, Picnic & Groups, Page Wording, Requests)
+registerRbapAdmin({ renderers, $, msg, fail, field, input, checkbox, db, tz });
 
 // ---------------------------------------------------------------------------
 // Start: same admin check as store-manager.html

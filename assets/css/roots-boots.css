@@ -68,16 +68,16 @@
 .rb-enrollment-form button { justify-self: start; }
 
 #rb-enrollment .rb-learning-links { margin-bottom: 1rem; }
-#rb-enrollment-calendar .cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-#rb-enrollment-calendar .cal-title { margin: 0; }
-#rb-enrollment-calendar :is(.cal-weekdays, .cal-grid) {
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-title { margin: 0; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) :is(.cal-weekdays, .cal-grid) {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: .25rem;
   text-align: center;
   margin-top: .35rem;
 }
-#rb-enrollment-calendar .cal-day {
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day {
   justify-self: stretch;
   width: 100%;
   min-height: 44px;
@@ -89,29 +89,29 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-#rb-enrollment-calendar .cal-day:disabled {
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day:disabled {
   opacity: 1;
   background: transparent;
   border-color: var(--rb-line);
   color: #67645b;
   font-weight: 400;
 }
-#rb-enrollment-calendar .cal-day:not(:disabled):hover { background: var(--rb-paper-deep); }
-#rb-enrollment-calendar .cal-day[aria-pressed="true"]:not(:disabled) {
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day:not(:disabled):hover { background: var(--rb-paper-deep); }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day[aria-pressed="true"]:not(:disabled) {
   color: #fff;
   background: var(--rb-rust-dark);
   border-color: var(--rb-rust-dark);
 }
-#rb-enrollment-calendar button:focus-visible {
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) button:focus-visible {
   outline: 2px solid var(--rb-rust-dark);
   outline-offset: 2px;
 }
-#rb-enrollment-calendar .cal-nav { min-width: 44px; min-height: 44px; }
-#rb-enrollment-calendar .cal-weekdays { font-size: .82rem; font-weight: 700; }
-#rb-enrollment-calendar .cal-nav:disabled,
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-nav { min-width: 44px; min-height: 44px; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-weekdays { font-size: .82rem; font-weight: 700; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-nav:disabled,
 .rb-enrollment-form button:disabled { opacity: .5; cursor: default; }
-#rb-enrollment-calendar button[aria-pressed="true"] { background: var(--rb-rust-dark); }
-#rb-enrollment-calendar .time-list { display: flex; flex-wrap: wrap; gap: .35rem; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) button[aria-pressed="true"] { background: var(--rb-rust-dark); }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .time-list { display: flex; flex-wrap: wrap; gap: .35rem; }
 
 .rb-enrollment-form label[hidden] { display: none; }
 .rb-offering-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: .65rem; }
@@ -133,3 +133,22 @@
 }
 #rb-offering-steps .rb-offering-grid button:hover,
 #rb-offering-steps .rb-offering-grid button:focus-visible { background: var(--rb-rust-dark); }
+
+/* Back-office booking (2026-12-09): booked / unavailable days, picnic add-on, picnic form */
+.rb-picnic-form[hidden], #rb-picnic-fallback[hidden], .rb-enrollment-form .rb-addon[hidden] { display: none; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day.is-booked {
+  background: var(--rb-paper-deep);
+  border-color: var(--rb-line);
+  color: #67645b;
+  text-decoration: line-through;
+}
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .cal-day.is-unavailable { color: #9a968b; }
+:is(#rb-enrollment-calendar, #rb-picnic-calendar) .time-btn.is-booked {
+  background: transparent;
+  color: #67645b;
+  border-color: var(--rb-line);
+  text-decoration: line-through;
+}
+.rb-enrollment-form .rb-addon { display: flex; align-items: flex-start; gap: .5rem; padding: .65rem .8rem; border-left: 4px solid var(--rb-green); background: var(--rb-paper-deep); font-weight: 600; }
+.rb-enrollment-form .rb-addon input { width: auto; flex: none; margin-top: .25rem; }
+#rb-picnic-price, #rb-picnic-total { font-weight: 700; color: var(--rb-deep); }
