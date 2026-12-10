@@ -5,7 +5,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { callBooking, createSlotPicker, el, formatWhen } from './booking-common.js';
-import { applyCatalog, loadCatalog, money } from './rbap-catalog.js';
+import { applyCatalog, copyText, loadCatalog, money } from './rbap-catalog.js';
 
 const timezone = 'America/New_York';
 const REVIEW_LINE = 'Review and confirm: https://rebelranchministries.org/booking-admin.html (RBAP Requests tab)';
@@ -163,7 +163,7 @@ function resetOffering() {
 
 function showSubjects(moveFocus = false) {
   resetOffering();
-  const heading = el('h3', { tabindex: '-1' }, 'Choose a subject');
+  const heading = el('h3', { tabindex: '-1' }, copyText(cat, 'step_subject', 'Choose a subject'));
   const grid = el('div', { class: 'rb-offering-grid' });
   for (const [subject, formats] of subjects) {
     grid.append(el('article', { class: 'rb-offering-card' },
@@ -181,7 +181,7 @@ function priceOf({ option, format }) {
 
 function showFormats(subject, formats) {
   resetOffering();
-  const heading = el('h3', { tabindex: '-1' }, 'Choose a format');
+  const heading = el('h3', { tabindex: '-1' }, copyText(cat, 'step_format', 'Choose a format'));
   const prices = formats.map(priceOf);
   const sessions = formats.map(({ option }) => Number(option.dataset.sessions) || (/four/i.test(option.textContent) ? 4 : 1));
   const difference = formats.length === 2 ? prices[0] * sessions[1] - prices[1] : 0;
@@ -198,13 +198,13 @@ function showFormats(subject, formats) {
       summary.scrollIntoView({ block: 'nearest' });
     },
   }, format, index === 1 && difference > 0
-    ? el('strong', { style: 'display:block;margin-top:.35rem' }, '$' + difference + ' less per student than four individual workshops')
+    ? el('strong', { style: 'display:block;margin-top:.35rem' }, copyText(cat, 'savings_note', '{amount} less per student than four individual workshops').replace('{amount}', '$' + difference))
     : null));
   steps.replaceChildren(el('p', { class: 'rb-selected-offering' }, '✓ Selected subject: ' + subject),
     heading, el('div', { class: 'rb-offering-grid' }, cards),
     el('button', { type: 'button', onclick: () => showSubjects(true) }, 'Change subject'));
-  if (prices[0] > 89) {
-    steps.append(el('p', {}, 'This compares tuition totals. The four-session course includes one take-home system per student.'));
+  if (prices[0] > 89 && !cat?.hidden.has('compare_note')) {
+    steps.append(el('p', {}, copyText(cat, 'compare_note', 'This compares tuition totals. The four-session course includes one take-home system per student.')));
   }
   heading.focus();
   heading.scrollIntoView({ block: 'nearest' });
@@ -235,7 +235,7 @@ document.addEventListener('click', (event) => {
   const open = !list.classList.contains('is-open');
   list.classList.toggle('is-open', open);
   button.setAttribute('aria-expanded', String(open));
-  button.textContent = open ? 'See less' : 'See more';
+  button.textContent = open ? 'See less' : copyText(cat, 'see_more', 'See more');
 });
 
 // "Choose Dates" on a course card: open enrollment with that course already chosen.

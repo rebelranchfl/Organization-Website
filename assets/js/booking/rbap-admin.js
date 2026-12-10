@@ -148,6 +148,7 @@ export function registerRbapAdmin(ctx) {
         }, 'Delete course') : null),
     ];
     if (s) {
+      parts.push(photoControls(s));
       parts.push(el('h3', {}, 'Formats & prices'));
       for (const o of rb.offerings.filter((x) => x.subject_id === s.id)) parts.push(offeringRow(o, s));
       const slot = el('div', {});
@@ -156,11 +157,50 @@ export function registerRbapAdmin(ctx) {
     return el('div', { class: 'panel' }, ...parts);
   }
 
+  const PHOTO_BUCKET = 'rbap-instructor-photos';
+  function photoControls(s) {
+    const file = input({ type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+    const upload = el('button', { class: 'btn', type: 'button' }, s.instructor_photo_url ? 'Replace photo' : 'Upload photo');
+    upload.addEventListener('click', async () => {
+      const chosen = file.files?.[0];
+      if (!chosen) return msg('Choose a photo first (PNG, JPG or WebP, up to 5 MB).', 'error');
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(chosen.type)) return msg('Please choose a PNG, JPG or WebP photo.', 'error');
+      if (chosen.size > 5 * 1024 * 1024) return msg('That photo is over 5 MB. Please choose a smaller one.', 'error');
+      upload.disabled = true;
+      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[chosen.type];
+      const path = `${s.id}/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from(PHOTO_BUCKET).upload(path, chosen, { contentType: chosen.type });
+      if (error) { upload.disabled = false; return fail(error, 'Could not upload the photo'); }
+      const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+      save(supabase.from('rbap_subjects').update({ instructor_photo_url: url }).eq('id', s.id), 'Photo saved.', renderers.rbcourses);
+    });
+    const remove = s.instructor_photo_url ? el('button', {
+      class: 'btn danger', type: 'button',
+      onclick: () => { if (confirm('Remove this instructor photo from the website?')) save(supabase.from('rbap_subjects').update({ instructor_photo_url: null }).eq('id', s.id), 'Photo removed.', renderers.rbcourses); },
+    }, 'Remove photo') : null;
+    return el('div', { class: 'detail' },
+      el('h3', {}, 'Instructor photo'),
+      s.instructor_photo_url
+        ? el('img', { src: s.instructor_photo_url, alt: 'Current instructor photo', width: '120', height: '120', style: 'width:120px;height:120px;object-fit:cover;border-radius:10px' })
+        : el('p', { class: 'muted' }, 'No photo yet.'),
+      el('div', { class: 'form-grid' }, field('Photo (PNG, JPG or WebP, up to 5 MB). Shown with the bio when bios are switched on.', file, 'wide')),
+      el('div', { class: 'actions' }, upload, remove));
+  }
+
   renderers.rbcourses = withData('panel-rbcourses', (panel) => {
     const addSlot = el('div', {});
+    const bios = checkbox('Show instructor bios on the website', !!rb.settings.show_bios);
+    const biosSave = el('button', { class: 'btn primary', type: 'button' }, 'Save');
+    biosSave.addEventListener('click', () => save(
+      supabase.from('rbap_settings').update({ show_bios: bios.box.checked }).eq('id', true),
+      bios.box.checked ? 'Instructor bios are now shown on the website.' : 'Instructor bios are now hidden on the website.',
+      renderers.rbcourses));
     panel.replaceChildren(
       el('h2', {}, 'Courses & Prices'),
-      el('p', { class: 'muted' }, 'Everything here appears on the Roots, Boots & Animal Poops page: course names, descriptions, instructor bios, formats, and prices. Class times come from each course’s booking type in Weekly Hours. Remember to update the matching Zoho item and the PEP Tuition & Fee Schedule when you change a price.'),
+      el('p', { class: 'muted' }, 'Everything here appears on the Roots, Boots & Animal Poops page: course names, descriptions, instructor bios and photos, formats, and prices. Class times come from each course’s booking type in Weekly Hours. Remember to update the matching Zoho item and the PEP Tuition & Fee Schedule when you change a price.'),
+      el('div', { class: 'panel' }, el('h3', {}, 'Instructor bios'),
+        el('p', { class: 'muted' }, 'When this is off, the "Instructor bios" links are hidden everywhere on the page. Your bio text and photos stay saved below.'),
+        el('div', { class: 'actions' }, bios.label, biosSave)),
       ...rb.subjects.map(subjectBlock),
       el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => addSlot.replaceChildren(subjectBlock(null)) }, 'Add a course')),
       addSlot);
@@ -230,14 +270,21 @@ export function registerRbapAdmin(ctx) {
   // Page Wording
   // -------------------------------------------------------------------------
   renderers.rbwording = withData('panel-rbwording', (panel) => {
-    const boxes = rb.copy.map((c) => ({ c, box: el('textarea', { rows: c.value.length > 120 ? '4' : '2' }, c.value) }));
+    const isShort = (c) => c.value.length <= 70 && !c.value.includes('\n') && !/list/.test(c.key);
+    const boxes = rb.copy.map((c) => ({
+      c,
+      box: isShort(c) ? input({ type: 'text', value: c.value, maxlength: '200' }) : el('textarea', { rows: c.value.length > 120 ? '4' : '2' }, c.value),
+      hide: checkbox('Hide on page', !!c.hidden),
+    }));
     const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save all wording');
     saveBtn.addEventListener('click', async () => {
-      const changed = boxes.filter(({ c, box }) => box.value.trim() !== c.value);
+      const changed = boxes.filter(({ c, box, hide }) => box.value.trim() !== c.value || hide.box.checked !== !!c.hidden);
       if (!changed.length) return msg('No changes to save.');
       saveBtn.disabled = true;
-      for (const { c, box } of changed) {
-        const { error } = await supabase.from('rbap_copy').update({ value: box.value.trim() }).eq('key', c.key);
+      for (const { c, box, hide } of changed) {
+        const row = { value: box.value.trim() };
+        if ('hidden' in c) row.hidden = hide.box.checked;
+        const { error } = await supabase.from('rbap_copy').update(row).eq('key', c.key);
         if (error) { saveBtn.disabled = false; return fail(error); }
       }
       await renderers.rbwording();
@@ -245,8 +292,8 @@ export function registerRbapAdmin(ctx) {
     });
     panel.replaceChildren(
       el('h2', {}, 'Page Wording'),
-      el('p', { class: 'muted' }, 'Every sentence around enrollment and the Private Picnic on rebelranchministries.org/roots-boots-animal-poops.html. Leaving a box empty keeps the page’s built-in wording.'),
-      el('div', { class: 'form-grid' }, ...boxes.map(({ c, box }) => field(c.label, box, 'wide'))),
+      el('p', { class: 'muted' }, 'Every sentence on rebelranchministries.org/roots-boots-animal-poops.html and its booking windows. Edit the text, or tick "Hide on page" to remove a line from the page (it stays saved here so you can bring it back). Leaving a box empty keeps the page’s built-in wording. Lists: one item per line.'),
+      el('div', { class: 'form-grid' }, ...boxes.map(({ c, box, hide }) => el('div', { class: 'wide' }, field(c.label, box, 'wide'), 'hidden' in c ? hide.label : null))),
       el('div', { class: 'actions' }, saveBtn));
   });
 

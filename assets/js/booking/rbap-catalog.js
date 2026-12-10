@@ -9,12 +9,14 @@ import { el } from './booking-common.js';
 export const money = (cents) => '$' + (cents / 100).toFixed(cents % 100 ? 2 : 0);
 
 export async function loadCatalog() {
-  const [subjects, offerings, settings, copy] = await Promise.all([
+  const [subjects, offerings, settings, copyFull] = await Promise.all([
     supabase.from('rbap_subjects').select('*').eq('active', true).order('sort_order').order('name'),
     supabase.from('rbap_offerings').select('*').eq('active', true).order('sort_order'),
     supabase.from('rbap_settings').select('*').eq('id', true).maybeSingle(),
-    supabase.from('rbap_copy').select('key,value'),
+    supabase.from('rbap_copy').select('key,value,hidden'),
   ]);
+  // Before the 2026-12-10 update the "hidden" column does not exist yet: read without it.
+  const copy = copyFull.error ? await supabase.from('rbap_copy').select('key,value') : copyFull;
   const err = [subjects, offerings, settings, copy].find((r) => r.error)?.error;
   if (err || !settings.data || !subjects.data?.length) return null;
   return {
@@ -22,8 +24,12 @@ export async function loadCatalog() {
       .filter((s) => s.offerings.length),
     settings: settings.data,
     copy: Object.fromEntries(copy.data.map((c) => [c.key, c.value])),
+    hidden: new Set((copy.data || []).filter((c) => c.hidden).map((c) => c.key)),
   };
 }
+
+/** Wording from the back office, or the built-in fallback. */
+export const copyText = (cat, key, fallback) => (cat && cat.copy[key] && !cat.hidden?.has(key) ? cat.copy[key] : fallback);
 
 const paragraphs = (text) => String(text || '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
@@ -34,12 +40,26 @@ export function optionLabel(subject, offering) {
 /** Writes the database content into the page. */
 export function applyCatalog(cat) {
   for (const node of document.querySelectorAll('[data-rbap-copy]')) {
-    const value = cat.copy[node.dataset.rbapCopy];
+    const key = node.dataset.rbapCopy;
+    if (cat.hidden.has(key)) {
+      // Hide the whole link or button when only its label was marked hidden.
+      const target = node.tagName === 'SPAN' && node.parentElement.closest('a,button') ? node.parentElement.closest('a,button') : node;
+      target.hidden = true;
+      target.setAttribute('data-rbap-hidden', '');
+      continue;
+    }
+    const value = cat.copy[key];
     if (value != null && value !== '') node.textContent = value;
   }
   for (const list of document.querySelectorAll('[data-rbap-list]')) {
+    if (cat.hidden.has(list.dataset.rbapList)) { list.hidden = true; list.setAttribute('data-rbap-hidden', ''); continue; }
     const lines = String(cat.copy[list.dataset.rbapList] || '').split('\n').map((l) => l.trim()).filter(Boolean);
     if (lines.length) list.replaceChildren(...lines.map((line) => el('li', {}, line)));
+  }
+
+  const showBios = !!cat.settings.show_bios;
+  for (const link of document.querySelectorAll('[data-rbap-bios]')) {
+    if (!cat.hidden.has(link.dataset.rbapCopy)) link.hidden = !showBios;
   }
 
   const intro = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 1)).map((o) => o.price_cents);
@@ -58,14 +78,16 @@ export function applyCatalog(cat) {
     const unit = s.offerings.find((o) => o.price_cents === from)?.price_unit || 'per student';
     return el('article', { class: 'rb-course-card' },
       el('h3', {}, s.name),
-      paragraphs(s.description)[0] ? el('details', { class: 'rb-course-more' }, el('summary', {}, 'Details'), el('p', {}, paragraphs(s.description)[0])) : null,
+      paragraphs(s.description)[0] && !cat.hidden.has('card_details') ? el('details', { class: 'rb-course-more' }, el('summary', {}, copyText(cat, 'card_details', 'Details')), el('p', {}, paragraphs(s.description)[0])) : null,
       el('p', { class: 'rb-course-price' }, 'From ', el('strong', {}, money(from)), ' ' + unit),
-      el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, 'Choose Dates ', el('span', { 'aria-hidden': 'true' }, '→')));
+      el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, copyText(cat, 'card_button', 'Choose Dates') + ' ', el('span', { 'aria-hidden': 'true' }, '→')));
   }));
 
   const links = (name) => el('div', { class: 'rb-learning-links' },
     el('a', { href: '#rb-tuition', 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.tuition_heading || 'Tuition & Fee Schedule'),
-    el('a', { href: '#rb-bios', 'data-rb-subject': name, 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.bios_heading || 'Instructor Bios'));
+    cat.settings.show_bios
+      ? el('a', { href: '#rb-bios', 'data-rb-subject': name, 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.bios_heading || 'Instructor Bios')
+      : null);
 
   const courses = document.querySelector('#rb-courses-list');
   courses?.replaceChildren(...cat.subjects.map((s) => el('details', { name: 'rb-course' },
@@ -78,6 +100,7 @@ export function applyCatalog(cat) {
   const bios = document.querySelector('#rb-bios-list');
   bios?.replaceChildren(...cat.subjects.filter((s) => s.instructor_bio || s.instructor_name).map((s) => el('details', { name: 'rb-instructor' },
     el('summary', {}, s.name),
+    s.instructor_photo_url ? el('img', { class: 'rb-bio-photo', src: s.instructor_photo_url, alt: s.instructor_name ? `Photo of ${s.instructor_name}` : 'Instructor photo', loading: 'lazy', width: '160', height: '160' }) : null,
     s.instructor_name ? el('p', {}, el('strong', {}, s.instructor_name)) : null,
     ...paragraphs(s.instructor_bio).map((p) => el('p', {}, p)))));
 

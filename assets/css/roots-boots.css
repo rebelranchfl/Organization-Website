@@ -227,3 +227,6 @@
 .rb-grow{padding:40px 0 56px;background:var(--rb-paper-deep)}
 .rb-grow .rb-proof{margin:0 0 40px;background:rgba(255,250,240,.75)}
 @media(max-width:700px){.rb-grow{padding:28px 0 42px}.rb-grow .rb-proof{margin-bottom:28px}}
+/* Back-office "hide on page" and the instructor bios switch. */
+[data-rbap-hidden],[data-rbap-bios][hidden]{display:none!important}
+.rb-bio-photo{float:left;width:120px;height:120px;margin:4px 16px 8px 0;border-radius:12px;object-fit:cover;box-shadow:var(--rb-shadow)}
