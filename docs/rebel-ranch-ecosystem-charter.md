@@ -1,7 +1,7 @@
 # Rebel Ranch Ministries — Ecosystem Charter
 
 **Status:** Owner-approved organizational source of truth  
-**Last updated:** 2026-09-06
+**Last updated:** 2026-12-10 (RBAP in-person instruction)
 
 ## 1. Purpose and Authority
 
@@ -248,13 +248,11 @@ It addresses responsible animal stewardship; raising and breeding animals; growi
 
 RBAP is based in real practice.
 
-RRM actively practices agriculture and animal stewardship, but **RBAP instruction is currently digital rather than an in-person instructional program.**
+RRM actively practices agriculture and animal stewardship, and **RBAP offers in-person, small-group instruction at the ranch in Trenton, Florida** (owner decision 2026-12-10). Current in-person offerings: weekday homeschool classes (introductory workshops and four-session courses, up to four students per group, offered through Rebel Ranch Academy) and Private Picnic on the Farm reservations, all booked through the RBAP page.
 
 Digital education, video and shared real-world experiences allow people who cannot physically participate in this lifestyle to learn from it, follow the experience and feel connected to the animals, work, challenges, successes and way of life.
 
-Hands-on instruction remains a future direction when RRM has the appropriate facilities and capability.
-
-Do not spend current project resources designing unavailable physical instruction unless specifically authorized.
+Expanding in-person instruction beyond these offerings (larger groups, new facilities or additional hands-on programs) requires owner authorization.
 
 ### Back 2 the Basics — How to Survive
 
