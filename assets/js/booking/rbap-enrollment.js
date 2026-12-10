@@ -227,6 +227,17 @@ form.addEventListener('submit', (event) => {
     preferred_starts: [...preferred.keys()],
   }, () => picker?.refresh());
 });
+// "See more" on a shortened list.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-rb-more]');
+  if (!button) return;
+  const list = document.getElementById(button.dataset.rbMore);
+  const open = !list.classList.contains('is-open');
+  list.classList.toggle('is-open', open);
+  button.setAttribute('aria-expanded', String(open));
+  button.textContent = open ? 'See less' : 'See more';
+});
+
 // "Choose Dates" on a course card: open enrollment with that course already chosen.
 document.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-rb-enroll]');

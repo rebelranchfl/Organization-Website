@@ -200,3 +200,25 @@
 @media(max-width:960px){.rb-course-grid{grid-template-columns:1fr 1fr}.rb-split{gap:28px}}
 @media(max-width:700px){.rb-hero .rb-button{margin-top:0}.rb-classes,.rb-why,.rb-picnic-band,.rb-grow{padding:42px 0}.rb-split{grid-template-columns:1fr;gap:22px}.rb-split-reverse>.rb-split-img{order:0}.rb-course-grid{grid-template-columns:1fr;gap:14px}.rb-course-heading{margin-top:34px;text-align:left}.rb-grow-inner{text-align:left}.rb-grow-actions{justify-content:stretch}.rb-grow-actions .rb-button{width:100%}}
 .rb-hero h1,.rb-split h2,.rb-grow h2{text-wrap:balance}
+
+/* Shorter page (2026-12-10 preview): course details tucked away, sponsor links in the closing strip,
+   "See more" on the why list (phone), shorter phone photos, two-column quick facts on phone. */
+.rb-course-more{margin:0 0 12px}
+.rb-course-more summary{cursor:pointer;color:var(--rb-rust-dark);font-weight:800;font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+.rb-course-more p{margin:8px 0 0!important}
+.rb-more-btn{display:none;padding:0;border:0;background:none;color:var(--rb-rust-dark);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rb-closer-link:nth-child(odd){border-left:0!important}
+.rb-closer-link:nth-child(n+3){border-top:1px solid rgba(255,255,255,.35)}
+@media(max-width:700px){
+  .rb-hero-picture{aspect-ratio:1/1}
+  .rb-classes .rb-split-img,.rb-picnic-band .rb-split-img{aspect-ratio:16/9}
+  .rb-why .rb-split-img{display:none}
+  .rb-classes .rb-facts{grid-template-columns:1fr 1fr;gap:10px 14px}
+  .rb-classes .rb-facts li{font-size:.92rem}
+  .rb-collapsible:not(.is-open) li:nth-child(n+4){display:none}
+  .rb-more-btn{display:inline-block;margin:-6px 0 4px}
+  .rb-course-card{padding:16px 18px}
+  .rb-course-card h3{font-size:1.25rem;margin-bottom:6px}
+  .rb-course-price{margin:0 0 10px!important}
+  .rb-closer-link:nth-child(n+2){border-top:1px solid rgba(255,255,255,.35)}
+}

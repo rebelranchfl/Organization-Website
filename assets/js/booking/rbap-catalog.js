@@ -58,7 +58,7 @@ export function applyCatalog(cat) {
     const unit = s.offerings.find((o) => o.price_cents === from)?.price_unit || 'per student';
     return el('article', { class: 'rb-course-card' },
       el('h3', {}, s.name),
-      paragraphs(s.description)[0] ? el('p', {}, paragraphs(s.description)[0]) : null,
+      paragraphs(s.description)[0] ? el('details', { class: 'rb-course-more' }, el('summary', {}, 'Details'), el('p', {}, paragraphs(s.description)[0])) : null,
       el('p', { class: 'rb-course-price' }, 'From ', el('strong', {}, money(from)), ' ' + unit),
       el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, 'Choose Dates ', el('span', { 'aria-hidden': 'true' }, '→')));
   }));
