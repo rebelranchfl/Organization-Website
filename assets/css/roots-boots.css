@@ -190,7 +190,7 @@
 .rb-picnic-band .rb-facts li:before{background:var(--rb-gold)}
 .rb-grow{padding:56px 0}
 .rb-grow-inner{max-width:760px;text-align:center}
-.rb-grow h2{margin:0 0 12px;font-size:clamp(2rem,3.4vw,3rem);line-height:1.02}
+.rb-grow-inner h2{margin:0 0 12px;font-size:clamp(2rem,3.4vw,3rem);line-height:1.02}
 .rb-grow p{margin:0 0 22px;font-size:1.05rem}
 .rb-grow-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
 .rb-button-quiet{background:transparent;color:var(--rb-rust-dark);box-shadow:none}
@@ -222,3 +222,8 @@
   .rb-course-price{margin:0 0 10px!important}
   .rb-closer-link:nth-child(n+2){border-top:1px solid rgba(255,255,255,.35)}
 }
+/* Grow-your-own section carries "We practice what we preach" on its own warm tan background,
+   so it no longer blends into the sections around it. */
+.rb-grow{padding:40px 0 56px;background:var(--rb-paper-deep)}
+.rb-grow .rb-proof{margin:0 0 40px;background:rgba(255,250,240,.75)}
+@media(max-width:700px){.rb-grow{padding:28px 0 42px}.rb-grow .rb-proof{margin-bottom:28px}}
