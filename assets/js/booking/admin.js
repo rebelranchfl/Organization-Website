@@ -6,7 +6,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { el, formatWhen } from './booking-common.js';
-import { registerRbapAdmin } from './rbap-admin.js?v=2';
+import { registerRbapAdmin } from './rbap-admin.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const noticeEl = $('notice');
@@ -87,7 +87,7 @@ async function loadAll() {
 // ---------------------------------------------------------------------------
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const renderers = {};
-let activeTab = 'settings';
+let activeTab = 'needs';
 
 function selectTab(tab, focus = false) {
   for (const t of tabs) {
@@ -319,6 +319,8 @@ renderers.blocked = () => {
     body.append(el('tr', {}, el('td', {}, o.date), el('td', {}, what), el('td', {}, typeName(o.event_type_id)), el('td', {}, o.note || ''), el('td', {}, del)));
   }
   table.append(body);
+  const holidaysMount = el('div', {}, el('p', { class: 'muted' }, 'Loading holidays…'));
+  renderHolidays(holidaysMount, todayIso).catch((e) => holidaysMount.replaceChildren(el('p', { class: 'muted' }, `Holidays could not be loaded: ${e.message}`)));
   const date = input({ type: 'date', min: todayIso });
   const mode = el('select', {}, el('option', { value: 'closed' }, 'Closed all day'), el('option', { value: 'custom' }, 'Special hours (replace normal hours)'));
   const from = input({ type: 'time', value: '09:00' });
@@ -343,12 +345,125 @@ renderers.blocked = () => {
   });
   panel.replaceChildren(
     el('h2', {}, 'Blocked Dates'),
-    el('p', { class: 'muted' }, 'Close a day (holidays, weather, events) or give a single date special hours. Existing bookings on a closed day are NOT cancelled automatically — cancel them from the Bookings tab if needed.'),
+    el('p', { class: 'muted' }, 'Close a day (holidays, weather, events) or give a single date special hours. Existing bookings on a closed day are NOT cancelled automatically. They show up in Needs You so you can contact the family or cancel them from the Bookings tab.'),
+    holidaysMount,
+    el('h3', {}, 'One-day closures and special hours'),
     upcoming.length ? el('div', { class: 'table-wrap' }, table) : el('p', { class: 'muted' }, 'No upcoming blocked or special dates.'),
     el('h3', {}, 'Add a date'),
     el('div', { class: 'form-grid' }, field('Date', date), field('Type', mode), fromField, toField, field('Applies to', applies), field('Note', note)),
     el('div', { class: 'actions' }, add));
 };
+
+// ---------------------------------------------------------------------------
+// Holidays (every year). Owner-approved 2026-12-10: holidays close EVERY booking type.
+// Dates are worked out by the database (booking_holiday_days), so they move on their own.
+// ---------------------------------------------------------------------------
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const NTH = { 1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', '-1': 'Last' };
+const prettyDate = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+const plusDays = (n) => (n ? ` + ${n} day${Math.abs(n) === 1 ? '' : 's'}`.replace('+ -', '− ') : '');
+
+function holidayRule(h) {
+  if (h.rule === 'fixed') return `Every year on ${MONTHS[h.month - 1]} ${h.day}${plusDays(h.offset_days)}`;
+  if (h.rule === 'nth_weekday') return `${NTH[h.nth]} ${WEEKDAYS[h.weekday]} of ${MONTHS[h.month - 1]}${plusDays(h.offset_days)}`;
+  if (h.rule === 'easter') return h.offset_days ? `Easter Sunday${plusDays(h.offset_days)}` : 'Easter Sunday (moves every year)';
+  return `One time: ${prettyDate(h.start_date)}${h.end_date !== h.start_date ? ` – ${prettyDate(h.end_date)}` : ''}`;
+}
+
+async function renderHolidays(mount, todayIso) {
+  const until = new Date(Date.now() + 400 * 86400000).toISOString().slice(0, 10);
+  const [list, days] = await Promise.all([
+    supabase.from('booking_holidays').select('*').order('sort_order').order('created_at'),
+    supabase.rpc('booking_holiday_days', { p_from: todayIso, p_to: until }),
+  ]);
+  if (list.error) throw list.error;
+  if (days.error) throw days.error;
+  const nextDay = new Map();
+  for (const d of days.data || []) if (!nextDay.has(d.holiday_id) || d.day < nextDay.get(d.holiday_id)) nextDay.set(d.holiday_id, d.day);
+
+  const rerender = () => renderHolidays(mount, todayIso).catch((e) => fail(e, 'Could not load holidays'));
+  const body = el('tbody', {});
+  for (const h of list.data) {
+    const sw = checkbox(h.active ? 'Closed' : 'Open', h.active);
+    sw.box.setAttribute('aria-label', `${h.name}: closed when ticked`);
+    sw.box.addEventListener('change', async () => {
+      const { error } = await supabase.from('booking_holidays').update({ active: sw.box.checked }).eq('id', h.id);
+      if (error) { sw.box.checked = !sw.box.checked; return fail(error); }
+      await rerender();
+      msg(sw.box.checked ? `${h.name} is now closed for every booking.` : `${h.name} is now open for bookings.`, 'success');
+    });
+    const del = el('button', { class: 'btn danger', type: 'button' }, 'Delete');
+    del.addEventListener('click', async () => {
+      if (!confirm(`Delete "${h.name}" from your holiday list? (To keep it for later, untick it instead.)`)) return;
+      const { error } = await supabase.from('booking_holidays').delete().eq('id', h.id);
+      if (error) return fail(error, 'Could not delete');
+      await rerender();
+      msg('Holiday deleted.', 'success');
+    });
+    const next = nextDay.get(h.id);
+    body.append(el('tr', {},
+      el('td', {}, sw.label),
+      el('td', {}, el('strong', {}, h.name)),
+      el('td', {}, holidayRule(h)),
+      el('td', {}, next ? prettyDate(next) : '—'),
+      el('td', {}, del)));
+  }
+
+  // Add your own
+  const name = input({ type: 'text', maxlength: '120', placeholder: 'e.g. Good Friday, Farm vacation' });
+  const kind = el('select', {},
+    el('option', { value: 'fixed' }, 'Same date every year'),
+    el('option', { value: 'nth_weekday' }, 'A weekday in a month (like “3rd Monday of January”)'),
+    el('option', { value: 'easter' }, 'Based on Easter'),
+    el('option', { value: 'range' }, 'One time only (a day or a date range)'));
+  const month = el('select', {}, ...MONTHS.map((m, i) => el('option', { value: String(i + 1) }, m)));
+  const day = input({ type: 'number', min: '1', max: '31', value: '1' });
+  const nth = el('select', {}, ...['1', '2', '3', '4', '5', '-1'].map((n) => el('option', { value: n }, NTH[n])));
+  const weekday = el('select', {}, ...WEEKDAYS.map((w, i) => el('option', { value: String(i) }, w)));
+  const offset = input({ type: 'number', min: '-60', max: '60', value: '0' });
+  const from = input({ type: 'date', min: todayIso });
+  const to = input({ type: 'date', min: todayIso });
+  const fields = {
+    month: field('Month', month), day: field('Day', day), nth: field('Which one', nth), weekday: field('Weekday', weekday),
+    offset: field('Days before (−) or after (+). 0 = that day. Good Friday = −2 from Easter', offset),
+    from: field('From', from), to: field('To (same as From for one day)', to),
+  };
+  const show = { fixed: ['month', 'day'], nth_weekday: ['nth', 'weekday', 'month', 'offset'], easter: ['offset'], range: ['from', 'to'] };
+  const sync = () => { for (const [k, f] of Object.entries(fields)) f.classList.toggle('hidden', !show[kind.value].includes(k)); };
+  kind.addEventListener('change', sync);
+  sync();
+  const add = el('button', { class: 'btn primary', type: 'button' }, 'Add holiday');
+  add.addEventListener('click', async () => {
+    if (!name.value.trim()) return msg('Please give the holiday a name.', 'error');
+    const row = { name: name.value.trim(), rule: kind.value, active: true, sort_order: (list.data.at(-1)?.sort_order ?? 100) + 10 };
+    if (kind.value === 'fixed') Object.assign(row, { month: Number(month.value), day: Number(day.value) });
+    if (kind.value === 'nth_weekday') Object.assign(row, { month: Number(month.value), nth: Number(nth.value), weekday: Number(weekday.value), offset_days: Number(offset.value) || 0 });
+    if (kind.value === 'easter') row.offset_days = Number(offset.value) || 0;
+    if (kind.value === 'range') {
+      if (!from.value) return msg('Please choose the first closed day.', 'error');
+      const end = to.value || from.value;
+      if (end < from.value) return msg('The last day must be on or after the first day.', 'error');
+      Object.assign(row, { start_date: from.value, end_date: end });
+    }
+    if (kind.value === 'fixed' && !(row.day >= 1 && row.day <= 31)) return msg('Please enter a day from 1 to 31.', 'error');
+    add.disabled = true;
+    const { error } = await supabase.from('booking_holidays').insert(row);
+    add.disabled = false;
+    if (error) return fail(error);
+    await rerender();
+    msg(`${row.name} added and closed for every booking.`, 'success');
+  });
+
+  mount.replaceChildren(
+    el('h3', {}, 'Holidays (closed for every booking)'),
+    el('p', { class: 'muted' }, 'Ticked holidays are closed on every booking calendar: classes, picnics, and calls. Dates are worked out each year automatically. Untick a holiday to open that day again.'),
+    list.data.length ? el('div', { class: 'table-wrap' }, el('table', {},
+      el('thead', {}, el('tr', {}, ['Closed?', 'Holiday', 'Repeats', 'Next date', ''].map((x) => el('th', {}, x)))), body))
+      : el('p', { class: 'muted' }, 'No holidays yet.'),
+    el('h3', {}, 'Add your own holiday or closure'),
+    el('div', { class: 'form-grid' }, field('Name', name), field('How it repeats', kind), ...Object.values(fields)),
+    el('div', { class: 'actions' }, add));
+}
 
 // ---------------------------------------------------------------------------
 // Waivers & forms
@@ -699,7 +814,8 @@ renderers.bookings = async () => {
 };
 
 // Roots, Boots & Animal Poops tabs (Courses & Prices, Picnic & Groups, Page Wording, Requests)
-registerRbapAdmin({ renderers, $, msg, fail, field, input, checkbox, db, tz });
+const goTo = (id) => { const t = $(`tab-${id}`); if (t) selectTab(t, true); };
+const rbapAdmin = registerRbapAdmin({ renderers, $, msg, fail, field, input, checkbox, db, tz, goTo });
 
 // ---------------------------------------------------------------------------
 // Start: same admin check as store-manager.html
@@ -721,6 +837,8 @@ async function init() {
     $('loading').classList.add('hidden');
     $('content').classList.remove('hidden');
     selectTab(tabs[0]);
+    rbapAdmin.updateBadges();
+    setInterval(() => rbapAdmin.updateBadges(), 5 * 60 * 1000);
   } catch (e) {
     $('loading').textContent = 'Booking admin could not be loaded.';
     msg(e.message, 'error');
