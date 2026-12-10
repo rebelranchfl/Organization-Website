@@ -13,6 +13,17 @@ update public.rbap_copy
  where key = 'picnic_snacks'
    and value = 'Animal feed and snacks are available for purchase, or bring your own. Your choice.';
 
+-- Owner decision 2026-12-10: trust and confirm; families pay by PayPal or cash on the day.
+update public.rbap_copy
+   set value = 'Select your preferred dates and times. We’ll review availability and email you the proposed date or, for a four-session course, all four dates. Once you agree to the schedule, we’ll confirm your spot. Pay by PayPal or cash on the day.'
+ where key = 'enroll_process'
+   and value = 'Select your preferred dates and times. We’ll review availability and email you the proposed date or, for a four-session course, all four dates. Once you agree to the schedule, we’ll send your PayPal link. Your spot is reserved once we receive payment.';
+
+update public.rbap_copy
+   set value = 'We’ll confirm your date by email. Pay by PayPal or cash on the day.'
+ where key = 'picnic_process'
+   and value = 'We’ll confirm your date by email and send your PayPal link. Your reservation is held once we receive payment.';
+
 insert into public.rbap_copy (key, label, value, sort_order) values
   ('hero_heading', 'Top of page: headline', 'Real farm. Real animals. Real learning.', 1),
   ('hero_text', 'Top of page: sentence under the headline', 'Small-group homeschool classes on weekdays and private family picnics on the farm, at Rebel Ranch in Trenton, Florida.', 2),
