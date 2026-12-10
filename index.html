@@ -78,5 +78,6 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 <script src="assets/js/public-shell.js"></script>
 <script>document.querySelectorAll('.story-trigger,.program-trigger').forEach(function(t){t.addEventListener('click',function(){var g=t.closest('.story-list,.program-grid'),p=document.getElementById(t.getAttribute('aria-controls')),o=t.getAttribute('aria-expanded')==='false';if(g){g.querySelectorAll('.story-trigger,.program-trigger').forEach(function(x){var xp=document.getElementById(x.getAttribute('aria-controls'));x.setAttribute('aria-expanded','false');if(xp)xp.hidden=true})}if(o&&p){t.setAttribute('aria-expanded','true');p.hidden=false}})});var d=document.getElementById('join-dialog');document.getElementById('open-join-dialog').addEventListener('click',function(){d.showModal()});document.getElementById('close-join-dialog').addEventListener('click',function(){d.close()});d.addEventListener('click',function(e){if(e.target===d)d.close()});</script>
 <script src="assets/js/program-status.js?v=20260925b" defer></script>
+<script src="assets/js/branded-forms.js?v=1" defer></script>
 </body>
 </html>

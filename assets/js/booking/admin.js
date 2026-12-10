@@ -6,7 +6,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { el, formatWhen } from './booking-common.js';
-import { registerRbapAdmin } from './rbap-admin.js';
+import { registerRbapAdmin } from './rbap-admin.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const noticeEl = $('notice');

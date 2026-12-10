@@ -230,3 +230,9 @@
 /* Back-office "hide on page" and the instructor bios switch. */
 [data-rbap-hidden],[data-rbap-bios][hidden]{display:none!important}
 .rb-bio-photo{float:left;width:120px;height:120px;margin:4px 16px 8px 0;border-radius:12px;object-fit:cover;box-shadow:var(--rb-shadow)}
+/* In-page confirmation after a request (2026-12-10). */
+.rb-done{display:grid;gap:10px;margin:18px 0 0;padding:20px;border:1px solid var(--rb-line);border-left:5px solid var(--rb-green);border-radius:8px;background:#fffaf0}
+.rb-done h3{margin:0;color:var(--rb-deep);font:700 1.5rem/1.15 Georgia,"Times New Roman",serif}
+.rb-done p,.rb-done ul{margin:0}
+.rb-done .rb-button{justify-self:start;border:0;cursor:pointer}
+.rb-pick-count{margin:0 0 8px;font-weight:700;color:var(--rb-rust-dark)}

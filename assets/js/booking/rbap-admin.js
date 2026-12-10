@@ -301,6 +301,13 @@ export function registerRbapAdmin(ctx) {
   // Requests
   // -------------------------------------------------------------------------
   let requestFilter = 'requested';
+  /** Sends the family their confirmed / declined email. Returns true when it went out. */
+  async function notifyFamily(requestId) {
+    try {
+      const { data, error } = await supabase.functions.invoke('rbap-notify', { body: { requestId, event: 'decision' } });
+      return !error && !!data?.sent;
+    } catch { return false; }
+  }
   function requestCard(r) {
     const when = (iso) => formatWhen(iso, iso, tz()).replace(/ – .*$/, '');
     const boxes = r.preferred_starts.map((iso) => {
@@ -331,13 +338,19 @@ export function registerRbapAdmin(ctx) {
         if (/rbap:conflict/.test(error.message)) return msg('One of those times overlaps a booking that is already confirmed. Choose a different time.', 'error');
         return fail(error, 'Could not confirm');
       }
+      const emailed = await notifyFamily(r.id);
       await renderers.rbrequests();
-      msg('Confirmed. Send the family their PayPal link and confirmation as usual.', 'success');
+      msg(emailed ? 'Confirmed. The family was emailed their confirmation automatically.' : 'Confirmed, but the automatic email could not be sent. Please email the family yourself.', emailed ? 'success' : 'error');
     });
     const declineBtn = el('button', { class: 'btn danger', type: 'button' }, 'Decline');
-    declineBtn.addEventListener('click', () => {
-      if (!confirm(`Mark the request from ${r.name} as declined?`)) return;
-      save(supabase.from('rbap_requests').update({ status: 'declined', decided_at: new Date().toISOString() }).eq('id', r.id), 'Request declined.', renderers.rbrequests);
+    declineBtn.addEventListener('click', async () => {
+      if (!confirm(`Decline the request from ${r.name}? Their held date(s) will be released and they'll get an automatic email asking them to choose another date.`)) return;
+      declineBtn.disabled = true;
+      const { error } = await supabase.rpc('rbap_request_decline', { p_request_id: r.id });
+      if (error) { declineBtn.disabled = false; return fail(error, 'Could not decline'); }
+      const emailed = await notifyFamily(r.id);
+      await renderers.rbrequests();
+      msg(emailed ? 'Declined. The date is free again and the family was emailed.' : 'Declined and the date is free again, but the automatic email could not be sent. Please email the family yourself.', emailed ? 'success' : 'error');
     });
     const info = el('dl', {},
       el('dt', {}, 'Requested'), el('dd', {}, r.offering_label),
@@ -350,9 +363,10 @@ export function registerRbapAdmin(ctx) {
     const parts = [el('h3', {}, `${r.name} — ${r.offering_label}`), info];
     if (r.status === 'requested') {
       parts.push(
-        el('h3', {}, 'Preferred times (tick the ones to confirm)'),
+        el('h3', {}, 'Held times (these are already blocked on the website)'),
+        el('p', { class: 'muted' }, 'Untick any time you can’t do. It will be released when you confirm.'),
         el('div', { class: 'actions' }, ...boxes.map((b) => b.label)),
-        el('p', { class: 'muted' }, 'Need a different or extra date (for example the rest of a four-session course)? Add it here:'),
+        el('p', { class: 'muted' }, 'Need to move a date? Untick it above and add the new date here:'),
         el('div', { class: 'form-grid' }, field('Date', extraDate), field(`Start time (${tz()})`, extraTime)),
         el('div', { class: 'actions' }, addExtra), extraList,
         el('div', { class: 'actions' }, confirmBtn, declineBtn));
@@ -373,7 +387,7 @@ export function registerRbapAdmin(ctx) {
     const shown = rb.requests.filter((r) => requestFilter === 'all' || r.status === requestFilter);
     panel.replaceChildren(
       el('h2', {}, 'Requests'),
-      el('p', { class: 'muted' }, 'Enrollment and Private Picnic requests from the Roots, Boots & Animal Poops page (you also still get the email). Confirm after the family agrees to the schedule; confirmed days show “Booked” on the website. To undo a confirmation, cancel the booking in the Bookings tab.'),
+      el('p', { class: 'muted' }, 'Enrollment and Private Picnic requests from the Roots, Boots & Animal Poops page. Each request holds its date(s) right away, so nobody else can take them. Confirm to keep them (the family is emailed automatically), or Decline to release them (the family is emailed to choose another date). Held and confirmed dates also appear in the Bookings tab.'),
       el('div', { class: 'actions' }, field('Show', filter)),
       shown.length ? el('div', { class: 'rows' }, ...shown.map(requestCard)) : el('p', { class: 'muted' }, 'No requests to show.'));
   });
