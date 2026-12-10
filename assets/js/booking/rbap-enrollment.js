@@ -1,11 +1,13 @@
 // AI-Agent: Claude (Opus 5.5) · Session: RBAP back-office booking & Private Picnic (2026-12-09)
 // Enrollment and Private Picnic requests on roots-boots-animal-poops.html.
 // Courses, prices, picnic pricing, hours and wording come from the back office (rbap-catalog.js).
-// Each request is saved for the owner's Requests tab and also emailed through Formspree.
+// Each request holds its date(s) right away (saved for the owner's Requests tab), the family and the
+// owner get an automatic email (rbap-notify), and the family stays on the page with a confirmation.
+// If the automatic email cannot be sent, the request is also sent to the owner through Formspree.
 
 import { supabase } from '../supabase-client.js';
 import { callBooking, createSlotPicker, el, formatWhen } from './booking-common.js';
-import { applyCatalog, loadCatalog, money } from './rbap-catalog.js';
+import { applyCatalog, copyText, loadCatalog, money } from './rbap-catalog.js';
 
 const timezone = 'America/New_York';
 const REVIEW_LINE = 'Review and confirm: https://rebelranchministries.org/booking-admin.html (RBAP Requests tab)';
@@ -15,6 +17,7 @@ try {
   if (cat) applyCatalog(cat);
 } catch { cat = null; }
 
+const localDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(iso));
 const localHour = (iso) => Number(new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', hourCycle: 'h23' }).format(new Date(iso)));
 
 /** Every block for a booking type with open/booked status; falls back to open times only. */
@@ -38,25 +41,70 @@ function requestError(error) {
   if (text.includes('rbap:email')) return 'Please enter a valid email address.';
   if (text.includes('rbap:name')) return 'Please enter your name.';
   if (text.includes('rbap:party')) return 'Please check the number of people.';
-  if (text.includes('rbap:times')) return 'Please choose at least one time.';
-  return null; // anything else: still send the email request
+  if (text.includes('rbap:times')) return 'Please choose your date.';
+  if (text.includes('rbap:count')) return 'Please pick the number of dates shown above.';
+  return null;
 }
 
-/** Saves the request (when the back office is connected), then sends the email form. */
-async function sendRequest(form, button, statusEl, payload, onRejected) {
+/** Sends the form to Formspree in the background (no page change). Used only as a backup. */
+async function formspreeBackup(form) {
+  try {
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+    return res.ok;
+  } catch { return false; }
+}
+
+/** Branded confirmation shown in place of the form. */
+function showDone(form, email, heldLabels) {
+  const heading = copyText(cat, 'done_heading', 'Request received. Your date is held!');
+  const text = copyText(cat, 'done_text', 'We’ve held your date and sent a copy to {email}. We’ll email you shortly to confirm.').replaceAll('{email}', email);
+  const panel = el('div', { class: 'rb-done', role: 'status', tabindex: '-1' },
+    el('h3', {}, heading), el('p', {}, text),
+    heldLabels.length ? el('ul', {}, ...heldLabels.map((label) => el('li', {}, label))) : null,
+    el('button', { type: 'button', class: 'rb-button', onclick: () => form.closest('dialog')?.close() }, 'Close'));
+  form.hidden = true;
+  form.style.setProperty('display', 'none', 'important');
+  form.after(panel);
+  form.closest('dialog')?.addEventListener('close', () => { panel.remove(); form.hidden = false; form.style.removeProperty('display'); form.reset(); form.dispatchEvent(new Event('rbap:reset')); }, { once: true });
+  panel.focus();
+}
+
+/** Saves the request (which holds the dates), sends the automatic emails, then shows the confirmation. */
+async function sendRequest(form, button, statusEl, payload, heldLabels, onRejected) {
+  button.disabled = true;
+  statusEl.textContent = 'Sending…';
+  let requestId = null;
   if (cat) {
-    button.disabled = true;
-    statusEl.textContent = 'Sending…';
-    const { error } = await supabase.rpc('rbap_request_create', { p: payload });
-    const problem = error ? requestError(error) : null;
-    if (problem) {
-      statusEl.textContent = problem;
-      button.disabled = false;
-      onRejected?.();
-      return;
+    const { data, error } = await supabase.rpc('rbap_request_create', { p: payload });
+    if (error) {
+      const problem = requestError(error);
+      if (problem) {
+        statusEl.textContent = problem;
+        button.disabled = false;
+        onRejected?.();
+        return;
+      }
+    } else {
+      requestId = data;
     }
   }
-  HTMLFormElement.prototype.submit.call(form);
+  let emailed = false;
+  if (requestId) {
+    try {
+      const { data } = await supabase.functions.invoke('rbap-notify', { body: { requestId, event: 'received' } });
+      emailed = !!(data && data.owner);
+    } catch { emailed = false; }
+  }
+  // Backup: make sure the owner hears about it even if the automatic email failed.
+  if (!emailed && !(await formspreeBackup(form)) && !requestId) {
+    statusEl.textContent = 'Sorry, something went wrong sending your request. Please try again or contact us.';
+    button.disabled = false;
+    return;
+  }
+  statusEl.textContent = '';
+  button.disabled = false;
+  showDone(form, payload.email, requestId ? heldLabels : []);
+  onRejected?.(); // refresh the calendar so the held date now shows Booked
 }
 
 // ---------------------------------------------------------------------------
@@ -87,6 +135,8 @@ function updateAddon() {
   if (addonWrap.hidden && addonBox) addonBox.checked = false;
 }
 
+const needed = () => Number(offering.selectedOptions[0]?.dataset.sessions) || 1;
+
 function renderSelections() {
   updateAddon();
   const lines = [...preferred.keys()].sort().map((start) => preferred.get(start).label);
@@ -97,8 +147,10 @@ function renderSelections() {
     lines.push(`Quoted total: ${money(total)}`);
   }
   message.value = [...lines, REVIEW_LINE].join('\n');
-  submit.disabled = preferred.size === 0;
+  const need = needed();
+  submit.disabled = preferred.size !== need;
   selections.replaceChildren();
+  if (offering.value && need > 1) selections.append(el('p', { class: 'rb-pick-count' }, `Pick ${need} dates (${preferred.size} of ${need} picked).`));
   if (!preferred.size) return;
 
   const list = el('ul');
@@ -109,7 +161,7 @@ function renderSelections() {
       onclick: () => { preferred.delete(start); renderSelections(); picker?.refresh(); },
     }, 'Remove')));
   }
-  selections.append(el('strong', {}, 'Your preferred times'), list);
+  selections.append(el('strong', {}, need > 1 ? 'Your dates' : 'Your date'), list);
 }
 addonBox?.addEventListener('change', renderSelections);
 students.addEventListener('input', renderSelections);
@@ -127,12 +179,21 @@ function loadCalendar() {
   picker = createSlotPicker({
     mount: month,
     tz: timezone,
-    heading: cat?.copy.enroll_calendar_heading || 'Choose preferred dates and times',
+    heading: copyText(cat, 'enroll_calendar_heading', 'Choose your date and time'),
     loadSlots: (from, to) => loadBlocks(event_type_id, from, to),
     isPicked: (slot) => preferred.has(slot.start_at),
     onPick(slot) {
+      const need = needed();
       if (preferred.has(slot.start_at)) preferred.delete(slot.start_at);
-      else preferred.set(slot.start_at, { label: formatWhen(slot.start_at, slot.end_at, timezone) });
+      else {
+        if (need === 1) preferred.clear();
+        else if (preferred.size >= need) { sendStatus.textContent = `You’ve picked all ${need} dates. Remove one to choose a different date.`; return; }
+        if ([...preferred.keys()].some((k) => localDay(k) === localDay(slot.start_at))) {
+          sendStatus.textContent = 'Please pick a different day for each session.'; return;
+        }
+        preferred.set(slot.start_at, { label: formatWhen(slot.start_at, slot.end_at, timezone) });
+      }
+      sendStatus.textContent = '';
       renderSelections();
     },
   });
@@ -163,7 +224,7 @@ function resetOffering() {
 
 function showSubjects(moveFocus = false) {
   resetOffering();
-  const heading = el('h3', { tabindex: '-1' }, 'Choose a subject');
+  const heading = el('h3', { tabindex: '-1' }, copyText(cat, 'step_subject', 'Choose a subject'));
   const grid = el('div', { class: 'rb-offering-grid' });
   for (const [subject, formats] of subjects) {
     grid.append(el('article', { class: 'rb-offering-card' },
@@ -181,7 +242,7 @@ function priceOf({ option, format }) {
 
 function showFormats(subject, formats) {
   resetOffering();
-  const heading = el('h3', { tabindex: '-1' }, 'Choose a format');
+  const heading = el('h3', { tabindex: '-1' }, copyText(cat, 'step_format', 'Choose a format'));
   const prices = formats.map(priceOf);
   const sessions = formats.map(({ option }) => Number(option.dataset.sessions) || (/four/i.test(option.textContent) ? 4 : 1));
   const difference = formats.length === 2 ? prices[0] * sessions[1] - prices[1] : 0;
@@ -198,13 +259,13 @@ function showFormats(subject, formats) {
       summary.scrollIntoView({ block: 'nearest' });
     },
   }, format, index === 1 && difference > 0
-    ? el('strong', { style: 'display:block;margin-top:.35rem' }, '$' + difference + ' less per student than four individual workshops')
+    ? el('strong', { style: 'display:block;margin-top:.35rem' }, copyText(cat, 'savings_note', '{amount} less per student than four individual workshops').replace('{amount}', '$' + difference))
     : null));
   steps.replaceChildren(el('p', { class: 'rb-selected-offering' }, '✓ Selected subject: ' + subject),
     heading, el('div', { class: 'rb-offering-grid' }, cards),
     el('button', { type: 'button', onclick: () => showSubjects(true) }, 'Change subject'));
-  if (prices[0] > 89) {
-    steps.append(el('p', {}, 'This compares tuition totals. The four-session course includes one take-home system per student.'));
+  if (prices[0] > 89 && !cat?.hidden.has('compare_note')) {
+    steps.append(el('p', {}, copyText(cat, 'compare_note', 'This compares tuition totals. The four-session course includes one take-home system per student.')));
   }
   heading.focus();
   heading.scrollIntoView({ block: 'nearest' });
@@ -217,6 +278,7 @@ form.addEventListener('submit', (event) => {
   if (!offering.value || !preferred.size || !form.reportValidity()) return;
   const option = offering.selectedOptions[0];
   if (form.elements.picnic_addon) form.elements.picnic_addon.value = addonBox?.checked ? 'Yes' : 'No';
+  if (preferred.size !== needed()) return;
   sendRequest(form, submit, sendStatus, {
     kind: 'course',
     offering_id: option.dataset.offering,
@@ -225,7 +287,32 @@ form.addEventListener('submit', (event) => {
     party_size: Number(students.value) || 1,
     picnic_addon: !!addonBox?.checked,
     preferred_starts: [...preferred.keys()],
-  }, () => picker?.refresh());
+  }, [...preferred.keys()].sort().map((k) => preferred.get(k).label), () => picker?.refresh());
+});
+form.addEventListener('rbap:reset', () => { showSubjects(); });
+// "See more" on a shortened list.
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-rb-more]');
+  if (!button) return;
+  const list = document.getElementById(button.dataset.rbMore);
+  const open = !list.classList.contains('is-open');
+  list.classList.toggle('is-open', open);
+  button.setAttribute('aria-expanded', String(open));
+  button.textContent = open ? 'See less' : copyText(cat, 'see_more', 'See more');
+});
+
+// "Choose Dates" on a course card: open enrollment with that course already chosen.
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('[data-rb-enroll]');
+  if (!trigger) return;
+  const subject = trigger.dataset.rbEnroll;
+  const dialog = document.querySelector('#rb-enrollment');
+  if (!subjects.has(subject) || !dialog) return;
+  if (!dialog.open) {
+    dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }), { once: true });
+    dialog.showModal();
+  }
+  showFormats(subject, subjects.get(subject));
 });
 for (const button of steps.querySelectorAll('[data-rb-subject]')) {
   const subject = button.textContent;
@@ -265,7 +352,7 @@ function setUpPicnic() {
     totalEl.textContent = `Total for ${Number(guests.value) || 1} guest${Number(guests.value) === 1 ? '' : 's'}: ${money(total())}`;
     const lines = [...chosen.keys()].sort().map((k) => chosen.get(k));
     picnicForm.elements.message.value = [...lines, `Guests: ${guests.value}`, `Quoted total: ${money(total())}`, REVIEW_LINE].join('\n');
-    button.disabled = chosen.size === 0;
+    button.disabled = chosen.size !== 1;
     list.replaceChildren();
     if (!chosen.size) return;
     const ul = el('ul');
@@ -275,7 +362,7 @@ function setUpPicnic() {
         onclick: () => { chosen.delete(start); render(); picnicPicker.refresh(); },
       }, 'Remove')));
     }
-    list.append(el('strong', {}, 'Your preferred dates'), ul);
+    list.append(el('strong', {}, 'Your date'), ul);
   }
   guests.addEventListener('input', render);
 
@@ -283,12 +370,12 @@ function setUpPicnic() {
   const picnicPicker = createSlotPicker({
     mount,
     tz: timezone,
-    heading: cat.copy.picnic_calendar_heading || 'Choose preferred dates',
+    heading: copyText(cat, 'picnic_calendar_heading', 'Choose your date'),
     loadSlots: (from, to) => loadBlocks(cfg.picnic_event_type_id, from, to),
     isPicked: (slot) => chosen.has(slot.start_at),
     onPick(slot) {
       if (chosen.has(slot.start_at)) chosen.delete(slot.start_at);
-      else chosen.set(slot.start_at, formatWhen(slot.start_at, slot.end_at, timezone));
+      else { chosen.clear(); chosen.set(slot.start_at, formatWhen(slot.start_at, slot.end_at, timezone)); }
       render();
     },
   });
@@ -302,8 +389,9 @@ function setUpPicnic() {
       email: picnicForm.elements.email.value,
       party_size: Number(guests.value) || 1,
       preferred_starts: [...chosen.keys()],
-    }, () => picnicPicker.refresh());
+    }, [...chosen.values()], () => picnicPicker.refresh());
   });
+  picnicForm.addEventListener('rbap:reset', () => { chosen.clear(); render(); picnicPicker.refresh(); });
   render();
 }
 
