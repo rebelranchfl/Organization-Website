@@ -212,7 +212,8 @@ export function registerRbapAdmin(ctx) {
   renderers.rbpicnic = withData('panel-rbpicnic', (panel) => {
     const s = rb.settings;
     const f = {
-      groups: input({ type: 'number', min: '1', max: '50', value: s.max_groups_per_day ?? '', placeholder: 'No limit' }),
+      weekdayGroups: input({ type: 'number', min: '1', max: '50', value: s.max_groups_weekday ?? s.max_groups_per_day ?? 1 }),
+      weekendGroups: input({ type: 'number', min: '1', max: '50', value: s.max_groups_weekend ?? s.max_groups_per_day ?? 1 }),
       students: input({ type: 'number', min: '1', max: '50', value: s.max_students }),
       picnicType: typeSelect(s.picnic_event_type_id),
       base: input({ type: 'text', inputmode: 'decimal', value: dollars(s.picnic_base_cents) }),
@@ -221,12 +222,18 @@ export function registerRbapAdmin(ctx) {
       maxGuests: input({ type: 'number', min: '1', max: '100', value: s.picnic_max_guests }),
       addon: input({ type: 'text', inputmode: 'decimal', value: dollars(s.addon_price_cents) }),
     };
+    const limitOn = checkbox('Limit how many groups I take per day', 'groups_limit_on' in s ? s.groups_limit_on : s.max_groups_per_day != null);
+    const syncLimit = () => { f.weekdayGroups.disabled = !limitOn.box.checked; f.weekendGroups.disabled = !limitOn.box.checked; };
+    limitOn.box.addEventListener('change', syncLimit);
+    syncLimit();
     const picnicOn = checkbox('Private Picnic is offered', s.picnic_active);
     const addonOn = checkbox('Offer the picnic add-on to morning class families', s.addon_active);
     const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save');
     saveBtn.addEventListener('click', () => {
       const row = {
-        max_groups_per_day: f.groups.value === '' ? null : Number(f.groups.value),
+        groups_limit_on: limitOn.box.checked,
+        max_groups_weekday: Math.min(50, Math.max(1, Number(f.weekdayGroups.value) || 1)),
+        max_groups_weekend: Math.min(50, Math.max(1, Number(f.weekendGroups.value) || 1)),
         max_students: Number(f.students.value) || 4,
         picnic_active: picnicOn.box.checked,
         picnic_event_type_id: f.picnicType.value || null,
@@ -247,9 +254,12 @@ export function registerRbapAdmin(ctx) {
     panel.replaceChildren(
       el('h2', {}, 'Picnic & Groups'),
       el('p', { class: 'muted' }, 'Picnic times and days come from the picnic booking type in Weekly Hours (for example, weekdays and weekends 12:00–1:30). Turn days off there or in Blocked Dates.'),
-      el('h3', {}, 'Groups'),
+      el('h3', {}, 'Groups per day'),
+      el('p', { class: 'muted' }, 'A group is one class booking or one picnic (held requests count too). When a day reaches your number, every other time that day shows “Booked.” Example: a weekday number of 2 lets you run a morning class and an afternoon class on the same day. Turn the switch off to allow as many groups as your hours fit.'),
+      el('div', { class: 'actions' }, limitOn.label),
       el('div', { class: 'form-grid' },
-        field('Groups per day (after this many confirmed groups, the whole day shows “Booked”; empty = no limit)', f.groups),
+        field('Most groups on a weekday (Mon–Fri)', f.weekdayGroups),
+        field('Most groups on a weekend day (Sat–Sun)', f.weekendGroups),
         field('Most students per class group', f.students)),
       el('h3', {}, 'Private Picnic on the Farm'),
       el('div', { class: 'actions' }, picnicOn.label),
@@ -271,7 +281,7 @@ export function registerRbapAdmin(ctx) {
   // -------------------------------------------------------------------------
   renderers.rbwording = withData('panel-rbwording', (panel) => {
     const isShort = (c) => c.value.length <= 70 && !c.value.includes('\n') && !/list/.test(c.key);
-    const boxes = rb.copy.map((c) => ({
+    const boxes = rb.copy.filter((c) => !c.key.startsWith('email_')).map((c) => ({
       c,
       box: isShort(c) ? input({ type: 'text', value: c.value, maxlength: '200' }) : el('textarea', { rows: c.value.length > 120 ? '4' : '2' }, c.value),
       hide: checkbox('Hide on page', !!c.hidden),
@@ -292,7 +302,7 @@ export function registerRbapAdmin(ctx) {
     });
     panel.replaceChildren(
       el('h2', {}, 'Page Wording'),
-      el('p', { class: 'muted' }, 'Every sentence on rebelranchministries.org/roots-boots-animal-poops.html and its booking windows. Edit the text, or tick "Hide on page" to remove a line from the page (it stays saved here so you can bring it back). Leaving a box empty keeps the page’s built-in wording. Lists: one item per line.'),
+      el('p', { class: 'muted' }, 'Every sentence on rebelranchministries.org/roots-boots-animal-poops.html and its booking windows. (The emails families receive are in the Automated Emails tab.) Edit the text, or tick "Hide on page" to remove a line from the page (it stays saved here so you can bring it back). Leaving a box empty keeps the page’s built-in wording. Lists: one item per line.'),
       el('div', { class: 'form-grid' }, ...boxes.map(({ c, box, hide }) => el('div', { class: 'wide' }, field(c.label, box, 'wide'), 'hidden' in c ? hide.label : null))),
       el('div', { class: 'actions' }, saveBtn));
   });
@@ -308,7 +318,7 @@ export function registerRbapAdmin(ctx) {
       return !error && !!data?.sent;
     } catch { return false; }
   }
-  function requestCard(r) {
+  function requestCard(r, after = () => renderers.rbrequests()) {
     const when = (iso) => formatWhen(iso, iso, tz()).replace(/ – .*$/, '');
     const boxes = r.preferred_starts.map((iso) => {
       const c = checkbox(when(iso), r.status === 'requested');
@@ -339,7 +349,8 @@ export function registerRbapAdmin(ctx) {
         return fail(error, 'Could not confirm');
       }
       const emailed = await notifyFamily(r.id);
-      await renderers.rbrequests();
+      await after();
+      updateBadges();
       msg(emailed ? 'Confirmed. The family was emailed their confirmation automatically.' : 'Confirmed, but the automatic email could not be sent. Please email the family yourself.', emailed ? 'success' : 'error');
     });
     const declineBtn = el('button', { class: 'btn danger', type: 'button' }, 'Decline');
@@ -349,7 +360,8 @@ export function registerRbapAdmin(ctx) {
       const { error } = await supabase.rpc('rbap_request_decline', { p_request_id: r.id });
       if (error) { declineBtn.disabled = false; return fail(error, 'Could not decline'); }
       const emailed = await notifyFamily(r.id);
-      await renderers.rbrequests();
+      await after();
+      updateBadges();
       msg(emailed ? 'Declined. The date is free again and the family was emailed.' : 'Declined and the date is free again, but the automatic email could not be sent. Please email the family yourself.', emailed ? 'success' : 'error');
     });
     const info = el('dl', {},
@@ -389,6 +401,226 @@ export function registerRbapAdmin(ctx) {
       el('h2', {}, 'Requests'),
       el('p', { class: 'muted' }, 'Enrollment and Private Picnic requests from the Roots, Boots & Animal Poops page. Each request holds its date(s) right away, so nobody else can take them. Confirm to keep them (the family is emailed automatically), or Decline to release them (the family is emailed to choose another date). Held and confirmed dates also appear in the Bookings tab.'),
       el('div', { class: 'actions' }, field('Show', filter)),
-      shown.length ? el('div', { class: 'rows' }, ...shown.map(requestCard)) : el('p', { class: 'muted' }, 'No requests to show.'));
+      shown.length ? el('div', { class: 'rows' }, ...shown.map((r) => requestCard(r))) : el('p', { class: 'muted' }, 'No requests to show.'));
+    updateBadges();
   });
+
+  // -------------------------------------------------------------------------
+  // Automated Emails (owner-approved 2026-12-10). Wording lives in rbap_copy (email_* keys) and is
+  // read by the rbap-notify Edge Function. The preview mirrors that function's email layout.
+  // -------------------------------------------------------------------------
+  const EMAILS = [
+    { title: 'Request received', when: 'Sent to the family right after they send a request from the website.',
+      subject: 'email_received_subject', text: 'email_received_text', lines: ['details', 'email_payment', 'email_signoff'] },
+    { title: 'You’re confirmed', when: 'Sent to the family when you click Confirm.',
+      subject: 'email_confirmed_subject', text: 'email_confirmed_text', lines: ['details', 'email_location', 'email_payment', 'email_signoff'] },
+    { title: 'Request declined', when: 'Sent to the family when you click Decline. It includes a “Choose another date” link back to the page.',
+      subject: 'email_declined_subject', text: 'email_declined_text', lines: ['declined', 'email_signoff'] },
+  ];
+  const SHARED = [
+    { key: 'email_payment', label: 'Payment line', used: 'used in Request received and You’re confirmed' },
+    { key: 'email_location', label: 'Location line', used: 'used in You’re confirmed only' },
+    { key: 'email_signoff', label: 'Sign-off', used: 'used in all three emails' },
+  ];
+  const SAMPLE = { name: 'Jane Smith', course: 'Animal Care & Husbandry · Introductory workshop', when: 'Wednesday, December 30, 2026, 1:30 – 3:30 PM EST' };
+
+  renderers.rbemails = withData('panel-rbemails', (panel) => {
+    const rows = new Map(rb.copy.filter((c) => c.key.startsWith('email_')).map((c) => [c.key, c]));
+    const box = new Map();
+    const hide = new Map();
+    const make = (key, long) => {
+      const c = rows.get(key);
+      if (!c) return null;
+      const b = long ? el('textarea', { rows: '4' }, c.value) : input({ type: 'text', value: c.value, maxlength: '200' });
+      box.set(key, b);
+      return b;
+    };
+    const val = (key) => {
+      if (hide.get(key)?.box.checked) return '';
+      return (box.get(key)?.value ?? rows.get(key)?.value ?? '').trim();
+    };
+    const fill = (t) => t.replaceAll('{name}', SAMPLE.name).replaceAll('{email}', 'jane@example.com');
+    const previews = [];
+    const renderPreview = (e, mount) => {
+      const parts = [
+        el('p', { class: 'ep-subject' }, 'Subject: ', el('strong', {}, val(e.subject) || '(empty subject)')),
+        el('p', { class: 'ep-brand' }, 'ROOTS, BOOTS & ANIMAL POOPS · REBEL RANCH'),
+        val(e.text) ? el('p', {}, fill(val(e.text))) : el('p', { class: 'ep-empty' }, '(no message)'),
+      ];
+      for (const line of e.lines) {
+        if (line === 'details') parts.push(el('p', {}, el('strong', {}, SAMPLE.course), el('br'), 'Students: 2', el('br'), 'Total: $150'), el('ul', {}, el('li', {}, SAMPLE.when)));
+        else if (line === 'declined') parts.push(el('p', {}, el('strong', {}, SAMPLE.course)), el('ul', {}, el('li', {}, SAMPLE.when)), el('p', {}, el('a', { href: '#', onclick: (ev) => ev.preventDefault() }, 'Choose another date')));
+        else if (val(line)) parts.push(el('p', {}, val(line)));
+      }
+      mount.replaceChildren(...parts);
+    };
+    const cards = EMAILS.map((e) => {
+      const subject = make(e.subject, false);
+      const text = make(e.text, true);
+      const preview = el('div', { class: 'email-preview', 'aria-label': `Preview of the ${e.title} email` });
+      previews.push(() => renderPreview(e, preview));
+      return el('div', { class: 'email-card' },
+        el('h3', {}, e.title),
+        el('p', { class: 'muted' }, e.when),
+        el('div', { class: 'email-grid' },
+          el('div', {},
+            subject ? field('Subject line', subject, 'wide') : null,
+            text ? field('Message ({name} becomes the family’s name)', text, 'wide') : null,
+            el('p', { class: 'muted' }, e.lines.includes('declined')
+              ? 'The course, the date they asked for, and the “Choose another date” link are added automatically.'
+              : 'The course, number of students, total, and date(s) are added automatically.')),
+          el('div', {}, el('p', { class: 'muted' }, 'Preview (sample family)'), preview)));
+    });
+    const sharedFields = SHARED.map(({ key, label, used }) => {
+      const b = make(key, false);
+      if (!b) return null;
+      const h = checkbox('Leave this line out of the emails', !!rows.get(key).hidden);
+      hide.set(key, h);
+      h.box.addEventListener('change', () => previews.forEach((fn) => fn()));
+      return el('div', { class: 'wide' }, field(`${label} (${used})`, b, 'wide'), h.label);
+    });
+    for (const b of box.values()) b.addEventListener('input', () => previews.forEach((fn) => fn()));
+    previews.forEach((fn) => fn());
+
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save emails');
+    saveBtn.addEventListener('click', async () => {
+      const changed = [...box.entries()].filter(([key, b]) => b.value.trim() !== rows.get(key).value || (hide.has(key) && hide.get(key).box.checked !== !!rows.get(key).hidden));
+      if (!changed.length) return msg('No changes to save.');
+      for (const k of ['email_received_subject', 'email_confirmed_subject', 'email_declined_subject']) {
+        if (box.has(k) && !box.get(k).value.trim()) return msg('Every email needs a subject line.', 'error');
+      }
+      saveBtn.disabled = true;
+      for (const [key, b] of changed) {
+        const row = { value: b.value.trim() };
+        if (hide.has(key)) row.hidden = hide.get(key).box.checked;
+        const { error } = await supabase.from('rbap_copy').update(row).eq('key', key);
+        if (error) { saveBtn.disabled = false; return fail(error); }
+      }
+      await renderers.rbemails();
+      msg(`Saved. The next email${changed.length === 1 ? '' : 's'} families receive will use your new wording.`, 'success');
+    });
+
+    panel.replaceChildren(
+      el('h2', {}, 'Automated Emails'),
+      el('p', { class: 'muted' }, 'The emails families receive automatically from the Roots, Boots & Animal Poops page. Change the wording and watch the preview update. Nothing changes until you click Save emails. (Your own new-request alert is a fixed notice and isn’t edited here.)'),
+      ...cards,
+      el('div', { class: 'email-card' }, el('h3', {}, 'Lines shared by the emails'), el('div', { class: 'form-grid' }, ...sharedFields)),
+      el('div', { class: 'actions' }, saveBtn));
+  });
+
+  // -------------------------------------------------------------------------
+  // Needs You (owner-approved 2026-12-10): one screen that lists everything waiting on the owner.
+  // Counts appear as red badges on the Needs You and RBAP Requests tabs.
+  // -------------------------------------------------------------------------
+  const EMAIL_NAMES = {
+    rbap_received: '“We received your request” email to a family',
+    rbap_owner_new_request: 'New-request alert to you',
+    rbap_confirmed: '“You’re confirmed” email to a family',
+    rbap_declined: '“Request declined” email to a family',
+  };
+  const localDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: tz() }).format(new Date(iso));
+  const typeLabel = (id) => db.types.find((t) => t.id === id)?.name ?? 'Booking';
+
+  async function gatherNeeds() {
+    const now = new Date();
+    const today = localDay(now.toISOString());
+    const until = new Date(now.getTime() + 400 * 86400000).toISOString();
+    const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+    const [pending, bookings, emails, holidays, overrides] = await Promise.all([
+      supabase.from('rbap_requests').select('*').eq('status', 'requested').order('created_at'),
+      supabase.from('booking_bookings').select('id,event_type_id,start_at,end_at,name,email,party_size,notes')
+        .eq('status', 'confirmed').gte('start_at', now.toISOString()).lte('start_at', until).order('start_at').limit(1000),
+      supabase.from('booking_email_log').select('*').in('status', ['failed', 'skipped']).gte('sent_at', weekAgo).order('sent_at', { ascending: false }),
+      supabase.rpc('booking_holiday_days', { p_from: today, p_to: until.slice(0, 10) }),
+      supabase.from('booking_date_overrides').select('date,closed,event_type_id,note').eq('closed', true).gte('date', today),
+    ]);
+    const err = [pending, bookings, emails, overrides].find((r) => r.error)?.error;
+    if (err) throw err;
+    const holidayOn = new Map((holidays.error ? [] : holidays.data).filter((h) => h.active).map((h) => [h.day, h.name]));
+    const closedReason = (b) => {
+      const d = localDay(b.start_at);
+      if (holidayOn.has(d)) return holidayOn.get(d);
+      const o = overrides.data.find((x) => x.date === d && (!x.event_type_id || x.event_type_id === b.event_type_id));
+      return o ? `Closed day${o.note ? ` (${o.note})` : ''}` : null;
+    };
+    const onClosed = bookings.data.map((b) => ({ b, why: closedReason(b) })).filter((x) => x.why);
+    const weekEnd = now.getTime() + 7 * 86400000;
+    const comingUp = bookings.data.filter((b) => new Date(b.start_at).getTime() <= weekEnd);
+    return { pending: pending.data, onClosed, emailProblems: emails.data, comingUp };
+  }
+
+  function setBadge(id, n) {
+    const b = $(id);
+    if (!b) return;
+    b.hidden = !n;
+    b.textContent = n ? String(n) : '';
+    b.setAttribute('aria-label', n ? `${n} need${n === 1 ? 's' : ''} your attention` : '');
+  }
+  async function updateBadges(needs = null) {
+    try {
+      const n = needs || await gatherNeeds();
+      const total = n.pending.length + n.onClosed.length + n.emailProblems.length;
+      setBadge('badge-needs', total);
+      setBadge('badge-rbrequests', n.pending.length);
+      document.title = `${total ? `(${total}) ` : ''}Scheduling & Booking | Rebel Ranch Ministries`;
+    } catch { /* badges are a convenience; the screens still load */ }
+  }
+
+  renderers.needs = async () => {
+    const panel = $('panel-needs');
+    panel.replaceChildren(el('h2', {}, 'Needs You'), el('p', { class: 'muted' }, 'Checking…'));
+    let n;
+    try {
+      [n] = await Promise.all([gatherNeeds(), load()]);
+    } catch (e) {
+      return panel.replaceChildren(el('h2', {}, 'Needs You'), el('p', { class: 'muted' }, `Could not check right now: ${e.message}`));
+    }
+    updateBadges(n);
+    const total = n.pending.length + n.onClosed.length + n.emailProblems.length;
+    const hoursAgo = (iso) => {
+      const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
+      return h < 1 ? 'less than an hour' : h < 48 ? `${h} hour${h === 1 ? '' : 's'}` : `${Math.floor(h / 24)} days`;
+    };
+    const sections = [];
+    if (n.pending.length) {
+      sections.push(el('div', { class: 'needs-section' },
+        el('h3', {}, `Requests waiting for your answer (${n.pending.length})`),
+        el('p', { class: 'muted' }, 'Their dates are held until you confirm or decline. Oldest first.'),
+        ...n.pending.map((r) => el('div', {},
+          el('span', { class: 'waiting' }, `Waiting ${hoursAgo(r.created_at)}`),
+          requestCard(r, () => renderers.needs())))));
+    }
+    if (n.onClosed.length) {
+      sections.push(el('div', { class: 'needs-section' },
+        el('h3', {}, `Bookings on days you’ve closed (${n.onClosed.length})`),
+        el('p', { class: 'muted' }, 'These were booked before the day was closed. Contact the family, or cancel the booking in the Bookings tab (they can be emailed automatically). Re-opening the day also clears this.'),
+        el('ul', { class: 'needs-list' }, ...n.onClosed.map(({ b, why }) => el('li', {},
+          el('strong', {}, `${b.name}`), ` · ${typeLabel(b.event_type_id)} · ${formatWhen(b.start_at, b.end_at, tz())} · `, el('em', {}, why)))),
+        el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => ctx.goTo('bookings') }, 'Open Bookings'))));
+    }
+    if (n.emailProblems.length) {
+      sections.push(el('div', { class: 'needs-section' },
+        el('h3', {}, `Emails that didn’t go out (${n.emailProblems.length})`),
+        el('p', { class: 'muted' }, 'From the last 7 days. Please contact these people yourself. This list clears itself after 7 days.'),
+        el('ul', { class: 'needs-list' }, ...n.emailProblems.map((e) => el('li', {},
+          el('strong', {}, EMAIL_NAMES[e.type] || e.type.replace(/_/g, ' ')), ` to ${e.recipient} · ${new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium', timeStyle: 'short' }).format(new Date(e.sent_at))}`,
+          e.error ? el('span', { class: 'muted' }, ` (${e.error.slice(0, 120)})`) : null)))));
+    }
+    sections.push(el('div', { class: 'needs-section info' },
+      el('h3', {}, `Coming up in the next 7 days (${n.comingUp.length})`),
+      n.comingUp.length
+        ? el('ul', { class: 'needs-list' }, ...n.comingUp.map((b) => el('li', {},
+          el('strong', {}, formatWhen(b.start_at, b.end_at, tz())), ` · ${b.name} · ${typeLabel(b.event_type_id)} · party of ${b.party_size}`,
+          /^HOLD/.test(b.notes || '') ? el('em', {}, ' · held, waiting for your answer') : null)))
+        : el('p', { class: 'muted' }, 'Nothing booked in the next 7 days.')));
+    panel.replaceChildren(
+      el('h2', {}, 'Needs You'),
+      el('p', { class: `needs-summary${total ? '' : ' clear'}` }, total
+        ? `${total} thing${total === 1 ? '' : 's'} need${total === 1 ? 's' : ''} you.`
+        : 'All clear. Nothing needs you right now.'),
+      el('p', { class: 'muted' }, 'This screen opens first every time. A red number on a tab means something there is waiting on you.'),
+      ...sections);
+  };
+
+  return { updateBadges };
 }
