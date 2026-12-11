@@ -246,3 +246,17 @@
 .rb-enrollment-form .rb-pizza input { width: 5rem; flex: none; }
 .rb-enrollment-form .rb-pizza input:disabled { opacity: .5; }
 .rb-pizza-note { color: var(--rb-rust-dark); font-weight: 700; }
+
+/* Membership box (booking forms) and gift link */
+.rb-enrollment-form .rb-membership { margin: 0; padding: .75rem .9rem; border: 1px solid var(--rb-line); border-left: 4px solid var(--rb-green); border-radius: 6px; background: var(--rb-paper); display: grid; gap: .55rem; }
+.rb-enrollment-form .rb-membership legend { padding: 0 .3rem; font-weight: 800; }
+.rb-enrollment-form .rb-membership p { margin: 0; }
+.rb-membership-roles { display: grid; gap: .35rem; }
+.rb-enrollment-form .rb-membership label { display: flex; align-items: flex-start; gap: .55rem; font-weight: 600; }
+.rb-enrollment-form .rb-membership input[type="radio"], .rb-enrollment-form .rb-membership input[type="checkbox"] { width: 1.15rem; height: 1.15rem; margin-top: .15rem; flex: none; }
+.rb-membership-check { font-weight: 700 !important; }
+.rb-membership-terms summary { cursor: pointer; font-weight: 700; color: var(--rb-rust-dark); }
+.rb-membership-terms ul { margin: .5rem 0; padding-left: 1.2rem; }
+.rb-warning { padding: .6rem .7rem; border: 1px solid var(--rb-line); background: #fff; font-size: .92rem; }
+.rb-gift { margin: .9rem 0 0; }
+.rb-gift a { color: var(--rb-paper); font-weight: 700; text-underline-offset: 3px; }
