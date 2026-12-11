@@ -361,6 +361,12 @@ function setUpPicnic() {
   if (pizzaBox) pizzaBox.hidden = !pizzaOn;
   if (pizzaOn) {
     for (const input of [cheese, pepperoni]) input.max = String(cfg.pizza_max);
+    // Wording follows the back-office settings: {notice} = the notice set in Picnic & Groups, {max} = pizza limit.
+    const hours = Math.max(0, Number(cfg.pizza_notice_hours ?? 24));
+    const notice = hours % 24 === 0 ? `${hours / 24} day${hours === 24 ? '' : 's'}` : `${hours} hour${hours === 1 ? '' : 's'}`;
+    for (const node of pizzaBox.querySelectorAll('[data-rbap-fill]')) {
+      node.textContent = node.textContent.replaceAll('{notice}', notice).replaceAll('{max}', String(cfg.pizza_max));
+    }
     picnicForm.querySelector('[data-pizza-price="cheese"]').textContent = `(${money(cfg.pizza_cheese_cents)})`;
     picnicForm.querySelector('[data-pizza-price="pepperoni"]').textContent = `(${money(cfg.pizza_pepperoni_cents)})`;
   }

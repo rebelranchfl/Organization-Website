@@ -213,10 +213,10 @@
     <label>Number of guests <input name="guests" type="number" min="1" max="6" value="4" required></label>
     <fieldset class="rb-pizza" hidden>
       <legend data-rbap-copy="pizza_heading">Add homemade pizza with fresh dough</legend>
-      <p data-rbap-copy="pizza_text">Made fresh for your picnic. Order at least 1 day ahead, up to 2 pizzas.</p>
+      <p data-rbap-copy="pizza_text" data-rbap-fill>Made fresh for your picnic. Order at least {notice} ahead, up to {max} pizzas.</p>
       <label><span><span data-rbap-copy="pizza_cheese_label">Cheese pizza</span> <span data-pizza-price="cheese"></span></span> <input name="pizza_cheese" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
       <label><span><span data-rbap-copy="pizza_pepperoni_label">Pepperoni pizza</span> <span data-pizza-price="pepperoni"></span></span> <input name="pizza_pepperoni" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
-      <p class="rb-pizza-note" data-rbap-copy="pizza_notice_note" hidden>Pizza needs at least 1 day’s notice. Pick a later date to add pizza.</p>
+      <p class="rb-pizza-note" data-rbap-copy="pizza_notice_note" data-rbap-fill hidden>Pizza must be ordered at least {notice} ahead. Pick a later date to add pizza.</p>
     </fieldset>
     <p id="rb-picnic-total"></p>
     <input type="hidden" name="message">
@@ -271,7 +271,7 @@
     dialog.showModal();
   });
   </script>
-<script type="module" src="assets/js/booking/rbap-enrollment.js?v=members-1"></script>
+<script type="module" src="assets/js/booking/rbap-enrollment.js?v=pizza-notice-1"></script>
 <script src="assets/js/branded-forms.js?v=1" defer></script>
 </body>
 </html>
