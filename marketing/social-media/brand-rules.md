@@ -38,6 +38,13 @@ Approved core language:
 Real People. Real Skills. Real Community.
 Faith. Family. Nature.
 Faith, Family & Freedom.
+
+How the two taglines fit together (owner decision 2026-12-11):
+- Faith, Family & Nature is the church: Faith, Family, and Nature Church, Inc. (FFN).
+- Faith, Family & Freedom is Rebel Ranch Ministries (RRM).
+- The programs are what give people the freedom, and every program is centered on faith, family and nature.
+- Roots, Boots & Animal Poops posts close with "Faith. Family. Nature."
+- Owner's own line for who we are: "We are rebels connecting with ourselves, families and nature."
 Support the Mission.
 Boots on the ground.
 Buy local. Shop local. Build local.
