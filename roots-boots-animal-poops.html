@@ -7,7 +7,7 @@
   <meta name="description" content="Small-group homeschool farm classes and private family picnics at Rebel Ranch in Trenton, Florida. Real animals, hands-on learning, 4 students max.">
   <link rel="icon" type="image/png" href="assets/brand/roots%20boots%20and%20animal%20poops/adult/roots-boots-and-animal-poops-adult%20logo.png">
   <link rel="stylesheet" href="assets/css/public-surface.css">
-  <link rel="stylesheet" href="assets/css/roots-boots.css?v=pizza-1">
+  <link rel="stylesheet" href="assets/css/roots-boots.css?v=members-1">
 </head>
 <body>
   <a class="rb-skip" href="#main">Skip to content</a>
@@ -89,6 +89,7 @@
           <ul class="rb-facts" data-rbap-list="picnic_band_list"><li>Perfect for small birthdays, date picnics, family photos, grandparent days, and homeschool friends</li><li>Add a Rebel Ranch mason jar of animal feed for $5. The jar is yours to keep.</li><li>Weekends are picnic-only, with one private reservation each weekend day</li></ul>
           <p class="rb-from" data-rbap-picnic-price>$70 per group (up to 4 guests) · $10 each additional guest, up to 6</p>
           <a class="rb-button" href="#rb-picnic" data-rb-dialog aria-haspopup="dialog"><span data-rbap-copy="picnic_band_button">Reserve a Picnic</span> <span aria-hidden="true">→</span></a>
+          <p class="rb-gift"><a href="https://www.paypal.com/ncp/payment/4XUTKP2356P8W" data-rbap-href="gift_link_url" target="_blank" rel="noopener"><span data-rbap-copy="gift_link_text">Give it as a gift: Private Picnic gift certificates, $70 for up to 4 or $90 for up to 6</span></a></p>
         </div>
       </div>
     </section>
@@ -167,6 +168,19 @@
     <label>Number of students <input name="students" type="number" min="1" max="4" value="1" required></label>
     <input type="hidden" name="message">
     <p data-rbap-copy="enroll_process">Pick your date, or all four dates for a four-session course. Your dates are held for you right away, and we’ll email you to confirm. Pay by PayPal or cash on the day.</p>
+    <fieldset class="rb-membership">
+      <legend data-rbap-copy="membership_heading">Become part of the ranch</legend>
+      <p data-rbap-copy="membership_text">Everything we share on the farm is for our members and associates. Joining is free: no tithes, no dues, no beliefs required, and you keep any church or group you already belong to.</p>
+      <div class="rb-membership-roles" role="radiogroup" aria-label="Membership">
+        <label><input type="radio" name="membership_role" value="associate" checked> <span data-rbap-copy="membership_associate_label">Free Associate (part of the Rebel Ranch community)</span></label>
+        <label><input type="radio" name="membership_role" value="member"> <span data-rbap-copy="membership_member_label">Member (I embrace FFN’s faith and practice)</span></label>
+      </div>
+      <label class="rb-membership-check"><input type="checkbox" name="membership_ok" value="yes" required> <span data-rbap-copy="membership_check">I’m joining Faith, Family &amp; Nature Church, Inc. as a free member or associate, for myself and the children I’m bringing, and I accept the terms below.</span></label>
+      <details class="rb-membership-terms"><summary data-rbap-copy="membership_terms_summary">Read the membership terms and the Florida farm warning</summary>
+        <ul data-rbap-list="membership_terms"><li>Joining is free. There are no tithes or dues, and you may belong to any other church or group.</li><li>Members and associates don’t vote in or govern FFN, and you can end your membership at any time.</li><li>On the farm, follow the staff’s instructions, stay with your children, and treat the animals, land and other people with care.</li><li>You’re joining for yourself and for the children you bring, as their parent or legal guardian.</li></ul>
+        <p class="rb-warning"><strong>WARNING</strong><br>Under Florida law, an agritourism operator is not liable for injury or death of, or damage or loss to, a participant in an agritourism activity conducted at this agritourism location if such injury, death, damage, or loss results from the inherent risks of the agritourism activity. Inherent risks of agritourism activities include, among others, risks of injury inherent to land, equipment, and animals, as well as the potential for you to act in a negligent manner that may contribute to your injury, death, damage, or loss. You are assuming the risk of participating in this agritourism activity.</p>
+      </details>
+    </fieldset>
     <button type="submit" disabled data-rbap-copy="enroll_button">Send enrollment request</button>
   </form>
     <details class="rb-waitlist"><summary data-rbap-copy="waitlist_summary">Date you want is booked? Join the waitlist</summary>
@@ -207,6 +221,19 @@
     <p id="rb-picnic-total"></p>
     <input type="hidden" name="message">
     <p data-rbap-copy="picnic_process">Your date is held for you right away, and we’ll email you to confirm. Pay by PayPal or cash on the day.</p>
+    <fieldset class="rb-membership">
+      <legend data-rbap-copy="membership_heading">Become part of the ranch</legend>
+      <p data-rbap-copy="membership_text">Everything we share on the farm is for our members and associates. Joining is free: no tithes, no dues, no beliefs required, and you keep any church or group you already belong to.</p>
+      <div class="rb-membership-roles" role="radiogroup" aria-label="Membership">
+        <label><input type="radio" name="membership_role" value="associate" checked> <span data-rbap-copy="membership_associate_label">Free Associate (part of the Rebel Ranch community)</span></label>
+        <label><input type="radio" name="membership_role" value="member"> <span data-rbap-copy="membership_member_label">Member (I embrace FFN’s faith and practice)</span></label>
+      </div>
+      <label class="rb-membership-check"><input type="checkbox" name="membership_ok" value="yes" required> <span data-rbap-copy="membership_check">I’m joining Faith, Family &amp; Nature Church, Inc. as a free member or associate, for myself and the children I’m bringing, and I accept the terms below.</span></label>
+      <details class="rb-membership-terms"><summary data-rbap-copy="membership_terms_summary">Read the membership terms and the Florida farm warning</summary>
+        <ul data-rbap-list="membership_terms"><li>Joining is free. There are no tithes or dues, and you may belong to any other church or group.</li><li>Members and associates don’t vote in or govern FFN, and you can end your membership at any time.</li><li>On the farm, follow the staff’s instructions, stay with your children, and treat the animals, land and other people with care.</li><li>You’re joining for yourself and for the children you bring, as their parent or legal guardian.</li></ul>
+        <p class="rb-warning"><strong>WARNING</strong><br>Under Florida law, an agritourism operator is not liable for injury or death of, or damage or loss to, a participant in an agritourism activity conducted at this agritourism location if such injury, death, damage, or loss results from the inherent risks of the agritourism activity. Inherent risks of agritourism activities include, among others, risks of injury inherent to land, equipment, and animals, as well as the potential for you to act in a negligent manner that may contribute to your injury, death, damage, or loss. You are assuming the risk of participating in this agritourism activity.</p>
+      </details>
+    </fieldset>
     <button type="submit" disabled data-rbap-copy="picnic_button">Request a picnic reservation</button>
   </form>
     <details class="rb-waitlist"><summary data-rbap-copy="waitlist_summary">Date you want is booked? Join the waitlist</summary>
@@ -244,7 +271,7 @@
     dialog.showModal();
   });
   </script>
-<script type="module" src="assets/js/booking/rbap-enrollment.js?v=pizza-1"></script>
+<script type="module" src="assets/js/booking/rbap-enrollment.js?v=members-1"></script>
 <script src="assets/js/branded-forms.js?v=1" defer></script>
 </body>
 </html>

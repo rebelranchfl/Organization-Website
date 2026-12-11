@@ -43,6 +43,7 @@ function requestError(error) {
   if (text.includes('rbap:party')) return 'Please check the number of people.';
   if (text.includes('rbap:times')) return 'Please choose your date.';
   if (text.includes('rbap:count')) return 'Please pick the number of dates shown above.';
+  if (text.includes('rbap:membership')) return 'Please tick the membership box to continue (it’s free).';
   if (text.includes('rbap:pizza_notice')) return 'Pizza needs more notice for that date. Remove the pizza or pick a later date.';
   if (text.includes('rbap:pizza')) return 'Please check your pizza order (it may be over the limit or not available right now).';
   return null;
@@ -73,6 +74,9 @@ function showDone(form, email, heldLabels) {
 
 /** Saves the request (which holds the dates), sends the automatic emails, then shows the confirmation. */
 async function sendRequest(form, button, statusEl, payload, heldLabels, onRejected) {
+  // Membership (owner decision 2026-12-11): every booking joins the family as a free Member or Associate.
+  payload.membership_accepted = !!form.elements.membership_ok?.checked;
+  payload.membership_role = form.elements.membership_role?.value === 'member' ? 'member' : 'associate';
   button.disabled = true;
   statusEl.textContent = 'Sending…';
   let requestId = null;
@@ -434,3 +438,36 @@ function setUpPicnic() {
   render();
 }
 
+
+// ---------------------------------------------------------------------------
+// Waitlist (owner decision 2026-12-11): saved to the back office, and the owner is still emailed.
+// ---------------------------------------------------------------------------
+for (const waitForm of document.querySelectorAll('.rb-waitlist form')) {
+  waitForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const btn = waitForm.querySelector('button[type="submit"]');
+    let note = waitForm.querySelector('.rb-waitlist-status');
+    if (!note) { note = el('p', { class: 'rb-waitlist-status', role: 'status', 'aria-live': 'polite' }); btn.after(note); }
+    btn.disabled = true;
+    note.textContent = 'Sending…';
+    const kind = /picnic/i.test(waitForm.elements.waitlist_for?.value || '') ? 'picnic' : 'course';
+    const dialog = waitForm.closest('dialog');
+    const courseLabel = dialog?.querySelector('select[name="offering"]')?.selectedOptions?.[0]?.textContent || '';
+    let saved = false;
+    try {
+      const { error } = await supabase.rpc('rbap_waitlist_add', { p: {
+        kind,
+        name: waitForm.elements.name.value,
+        email: waitForm.elements.email.value,
+        wanted: waitForm.elements.wanted_dates.value,
+        offering_label: kind === 'course' && courseLabel && !/^Select/.test(courseLabel) ? courseLabel : null,
+      } });
+      saved = !error;
+    } catch { saved = false; }
+    const emailed = await formspreeBackup(waitForm);
+    btn.disabled = false;
+    if (!saved && !emailed) { note.textContent = 'Sorry, something went wrong. Please try again or contact us.'; return; }
+    waitForm.reset();
+    note.textContent = copyText(cat, 'waitlist_done', 'You’re on the waitlist. We’ll email you if that date opens up.');
+  });
+}

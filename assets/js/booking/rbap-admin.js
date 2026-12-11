@@ -390,6 +390,7 @@ export function registerRbapAdmin(ctx) {
       el('dt', {}, 'From'), el('dd', {}, `${r.name} · ${r.email}`),
       el('dt', {}, r.kind === 'picnic' ? 'Guests' : 'Students'), el('dd', {}, String(r.party_size)),
       el('dt', {}, 'Picnic add-on'), el('dd', {}, r.picnic_addon ? 'Yes' : 'No'),
+      el('dt', {}, 'Membership'), el('dd', {}, r.membership_role === 'member' ? 'Member' : r.membership_role === 'associate' ? 'Associate' : 'Not recorded (before membership began)'),
       r.pizza_cheese || r.pizza_pepperoni ? el('dt', {}, 'Pizza') : null,
       r.pizza_cheese || r.pizza_pepperoni ? el('dd', {}, `${r.pizza_cheese} cheese, ${r.pizza_pepperoni} pepperoni (make the dough ahead)`) : null,
       el('dt', {}, 'Quoted total'), el('dd', {}, r.quoted_total_cents == null ? '—' : money(r.quoted_total_cents)),
@@ -436,7 +437,7 @@ export function registerRbapAdmin(ctx) {
     { title: 'Request received', when: 'Sent to the family right after they send a request from the website.',
       subject: 'email_received_subject', text: 'email_received_text', lines: ['details', 'email_payment', 'email_signoff'] },
     { title: 'You’re confirmed', when: 'Sent to the family when you click Confirm.',
-      subject: 'email_confirmed_subject', text: 'email_confirmed_text', lines: ['details', 'email_location', 'email_payment', 'email_signoff'] },
+      subject: 'email_confirmed_subject', text: 'email_confirmed_text', lines: ['details', 'email_location', 'email_payment', 'paypal', 'email_member_welcome', 'email_signoff'] },
     { title: 'Request declined', when: 'Sent to the family when you click Decline. It includes a “Choose another date” link back to the page.',
       subject: 'email_declined_subject', text: 'email_declined_text', lines: ['declined', 'email_signoff'] },
   ];
@@ -444,6 +445,11 @@ export function registerRbapAdmin(ctx) {
     { key: 'email_payment', label: 'Payment line', used: 'used in Request received and You’re confirmed' },
     { key: 'email_location', label: 'Location line', used: 'used in You’re confirmed only' },
     { key: 'email_signoff', label: 'Sign-off', used: 'used in all three emails' },
+    { key: 'email_member_welcome', label: 'Membership welcome', used: 'used in You’re confirmed' },
+    { key: 'email_paypal_label', label: 'PayPal line wording', used: 'used in You’re confirmed, before the link' },
+    { key: 'email_paypal_picnic', label: 'PayPal link for picnics', used: 'https only; preview shows this one' },
+    { key: 'email_paypal_workshop', label: 'PayPal link for introductory workshops', used: 'https only' },
+    { key: 'email_paypal_course', label: 'PayPal link for four-session courses', used: 'https only' },
   ];
   const SAMPLE = { name: 'Jane Smith', course: 'Animal Care & Husbandry · Introductory workshop', when: 'Wednesday, December 30, 2026, 1:30 – 3:30 PM EST' };
 
@@ -473,6 +479,7 @@ export function registerRbapAdmin(ctx) {
       for (const line of e.lines) {
         if (line === 'details') parts.push(el('p', {}, el('strong', {}, SAMPLE.course), el('br'), 'Students: 2', el('br'), 'Total: $150'), el('ul', {}, el('li', {}, SAMPLE.when)));
         else if (line === 'declined') parts.push(el('p', {}, el('strong', {}, SAMPLE.course)), el('ul', {}, el('li', {}, SAMPLE.when)), el('p', {}, el('a', { href: '#', onclick: (ev) => ev.preventDefault() }, 'Choose another date')));
+        else if (line === 'paypal') { if (val('email_paypal_label') && /^https:\/\//.test(val('email_paypal_picnic'))) parts.push(el('p', {}, `${val('email_paypal_label')} `, el('a', { href: '#', onclick: (ev) => ev.preventDefault() }, val('email_paypal_picnic')))); }
         else if (val(line)) parts.push(el('p', {}, val(line)));
       }
       mount.replaceChildren(...parts);
@@ -549,13 +556,14 @@ export function registerRbapAdmin(ctx) {
     const today = localDay(now.toISOString());
     const until = new Date(now.getTime() + 400 * 86400000).toISOString();
     const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
-    const [pending, bookings, emails, holidays, overrides] = await Promise.all([
+    const [pending, bookings, emails, holidays, overrides, waitlist] = await Promise.all([
       supabase.from('rbap_requests').select('*').eq('status', 'requested').order('created_at'),
       supabase.from('booking_bookings').select('id,event_type_id,start_at,end_at,name,email,party_size,notes')
         .eq('status', 'confirmed').gte('start_at', now.toISOString()).lte('start_at', until).order('start_at').limit(1000),
       supabase.from('booking_email_log').select('*').in('status', ['failed', 'skipped']).gte('sent_at', weekAgo).order('sent_at', { ascending: false }),
       supabase.rpc('booking_holiday_days', { p_from: today, p_to: until.slice(0, 10) }),
       supabase.from('booking_date_overrides').select('date,closed,event_type_id,note').eq('closed', true).gte('date', today),
+      supabase.from('rbap_waitlist').select('*').eq('status', 'open').order('created_at'),
     ]);
     const err = [pending, bookings, emails, overrides].find((r) => r.error)?.error;
     if (err) throw err;
@@ -569,7 +577,7 @@ export function registerRbapAdmin(ctx) {
     const onClosed = bookings.data.map((b) => ({ b, why: closedReason(b) })).filter((x) => x.why);
     const weekEnd = now.getTime() + 7 * 86400000;
     const comingUp = bookings.data.filter((b) => new Date(b.start_at).getTime() <= weekEnd);
-    return { pending: pending.data, onClosed, emailProblems: emails.data, comingUp };
+    return { pending: pending.data, onClosed, emailProblems: emails.data, comingUp, waitlist: waitlist.error ? [] : waitlist.data };
   }
 
   function setBadge(id, n) {
@@ -582,7 +590,7 @@ export function registerRbapAdmin(ctx) {
   async function updateBadges(needs = null) {
     try {
       const n = needs || await gatherNeeds();
-      const total = n.pending.length + n.onClosed.length + n.emailProblems.length;
+      const total = n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
       setBadge('badge-needs', total);
       setBadge('badge-rbrequests', n.pending.length);
       document.title = `${total ? `(${total}) ` : ''}Scheduling & Booking | Rebel Ranch Ministries`;
@@ -599,7 +607,7 @@ export function registerRbapAdmin(ctx) {
       return panel.replaceChildren(el('h2', {}, 'Needs You'), el('p', { class: 'muted' }, `Could not check right now: ${e.message}`));
     }
     updateBadges(n);
-    const total = n.pending.length + n.onClosed.length + n.emailProblems.length;
+    const total = n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
     const hoursAgo = (iso) => {
       const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
       return h < 1 ? 'less than an hour' : h < 48 ? `${h} hour${h === 1 ? '' : 's'}` : `${Math.floor(h / 24)} days`;
@@ -620,6 +628,23 @@ export function registerRbapAdmin(ctx) {
         el('ul', { class: 'needs-list' }, ...n.onClosed.map(({ b, why }) => el('li', {},
           el('strong', {}, `${b.name}`), ` · ${typeLabel(b.event_type_id)} · ${formatWhen(b.start_at, b.end_at, tz())} · `, el('em', {}, why)))),
         el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => ctx.goTo('bookings') }, 'Open Bookings'))));
+    }
+    if (n.waitlist.length) {
+      sections.push(el('div', { class: 'needs-section' },
+        el('h3', {}, `Waitlist (${n.waitlist.length})`),
+        el('p', { class: 'muted' }, 'Families who wanted a date that was booked. Email them when a date opens, then mark them handled.'),
+        el('ul', { class: 'needs-list' }, ...n.waitlist.map((w) => {
+          const done = el('button', { class: 'btn', type: 'button' }, 'Mark handled');
+          done.addEventListener('click', async () => {
+            done.disabled = true;
+            const { error } = await supabase.from('rbap_waitlist').update({ status: 'handled', handled_at: new Date().toISOString() }).eq('id', w.id);
+            if (error) { done.disabled = false; return fail(error); }
+            await renderers.needs();
+            msg(`${w.name} marked handled.`, 'success');
+          });
+          return el('li', {}, el('strong', {}, w.name), ` · ${w.email} · ${w.kind === 'picnic' ? 'Private Picnic' : (w.offering_label || 'Class')} · wants: ${w.wanted} · `,
+            el('span', { class: 'muted' }, new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium' }).format(new Date(w.created_at))), ' ', done);
+        }))));
     }
     if (n.emailProblems.length) {
       sections.push(el('div', { class: 'needs-section' },
@@ -643,6 +668,63 @@ export function registerRbapAdmin(ctx) {
         : 'All clear. Nothing needs you right now.'),
       el('p', { class: 'muted' }, 'This screen opens first every time. A red number on a tab means something there is waiting on you.'),
       ...sections);
+  };
+
+  // -------------------------------------------------------------------------
+  // Members (Membership and Associate Policy, 2026-12-11): who has joined, in which role.
+  // -------------------------------------------------------------------------
+  renderers.members = async () => {
+    const panel = $('panel-members');
+    panel.replaceChildren(el('h2', {}, 'Members & Associates'), el('p', { class: 'muted' }, 'Loading…'));
+    const { data, error } = await supabase.from('ffn_memberships').select('*').order('joined_at', { ascending: false });
+    if (error) return panel.replaceChildren(el('h2', {}, 'Members & Associates'), el('p', { class: 'muted' }, `Could not load: ${error.message}`));
+    const active = data.filter((m) => !m.ended_at);
+    const fmt = (iso) => (iso ? new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium' }).format(new Date(iso)) : '—');
+    const body = el('tbody', {});
+    for (const m of data) {
+      const role = el('select', {}, el('option', { value: 'associate' }, 'Associate'), el('option', { value: 'member' }, 'Member'));
+      role.value = m.role;
+      role.addEventListener('change', async () => {
+        const { error: e } = await supabase.from('ffn_memberships').update({ role: role.value }).eq('id', m.id);
+        if (e) { role.value = m.role; return fail(e); }
+        m.role = role.value;
+        msg(`${m.name} is now recorded as ${role.value === 'member' ? 'a Member' : 'an Associate'}.`, 'success');
+      });
+      const end = el('button', { class: 'btn danger', type: 'button' }, m.ended_at ? 'Restore' : 'End membership');
+      end.addEventListener('click', async () => {
+        let patch;
+        if (m.ended_at) patch = { ended_at: null, end_reason: null };
+        else {
+          const reason = prompt(`Why is ${m.name}'s membership ending? (kept in the record)`, 'Asked to leave');
+          if (reason === null) return;
+          patch = { ended_at: new Date().toISOString(), end_reason: reason.slice(0, 300) };
+        }
+        const { error: e } = await supabase.from('ffn_memberships').update(patch).eq('id', m.id);
+        if (e) return fail(e);
+        await renderers.members();
+        msg('Saved.', 'success');
+      });
+      body.append(el('tr', {},
+        el('td', {}, el('strong', {}, m.name)), el('td', {}, m.email), el('td', {}, role),
+        el('td', {}, fmt(m.joined_at)), el('td', {}, m.source), el('td', {}, fmt(m.last_seen_at)),
+        el('td', {}, m.ended_at ? `Ended ${fmt(m.ended_at)}${m.end_reason ? ` (${m.end_reason})` : ''}` : 'Active'),
+        el('td', {}, end)));
+    }
+    const csv = el('button', { class: 'btn', type: 'button' }, 'Download list (CSV)');
+    csv.addEventListener('click', () => {
+      const q = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`;
+      const rows = [['Name', 'Email', 'Role', 'Joined', 'How joined', 'Terms version', 'Last booking', 'Ended', 'End reason'],
+        ...data.map((m) => [m.name, m.email, m.role, m.joined_at, m.source, m.terms_version, m.last_seen_at, m.ended_at, m.end_reason])];
+      const a = el('a', { href: URL.createObjectURL(new Blob([rows.map((r) => r.map(q).join(',')).join('\n')], { type: 'text/csv' })), download: 'ffn-members.csv' });
+      a.click();
+    });
+    panel.replaceChildren(
+      el('h2', {}, 'Members & Associates'),
+      el('p', { class: 'muted' }, `${active.length} active (${active.filter((m) => m.role === 'member').length} Members, ${active.filter((m) => m.role === 'associate').length} Associates). Everyone who books on the website joins here automatically. These are your membership records under the Membership and Associate Policy: keep them at least 5 years after a membership ends.`),
+      data.length ? el('div', { class: 'table-wrap' }, el('table', {},
+        el('thead', {}, el('tr', {}, ['Name', 'Email', 'Role', 'Joined', 'How joined', 'Last booking', 'Status', ''].map((x) => el('th', {}, x)))), body))
+        : el('p', { class: 'muted' }, 'No one has joined yet.'),
+      el('div', { class: 'actions' }, csv));
   };
 
   return { updateBadges };

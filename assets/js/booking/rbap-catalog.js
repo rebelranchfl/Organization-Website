@@ -51,6 +51,13 @@ export function applyCatalog(cat) {
     const value = cat.copy[key];
     if (value != null && value !== '') node.textContent = value;
   }
+  // Owner-editable link addresses (Page Wording). Only https links are used.
+  for (const link of document.querySelectorAll('[data-rbap-href]')) {
+    const key = link.dataset.rbapHref;
+    if (cat.hidden.has(key)) { link.closest('p')?.setAttribute('hidden', ''); continue; }
+    const url = String(cat.copy[key] || '').trim();
+    if (/^https:\/\/\S+$/.test(url)) link.href = url;
+  }
   for (const list of document.querySelectorAll('[data-rbap-list]')) {
     if (cat.hidden.has(list.dataset.rbapList)) { list.hidden = true; list.setAttribute('data-rbap-hidden', ''); continue; }
     const lines = String(cat.copy[list.dataset.rbapList] || '').split('\n').map((l) => l.trim()).filter(Boolean);

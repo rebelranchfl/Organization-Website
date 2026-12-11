@@ -123,6 +123,16 @@ Deno.serve(async (req: Request) => {
 
     if (r.status === "confirmed") {
       const times = await timesFor(r.booking_ids as string[], true);
+      // PayPal link for what they booked (2026-12-11): picnic, workshop (1 session) or four-session course.
+      let payKey = "email_paypal_picnic";
+      if (r.kind !== "picnic") {
+        const { data: off } = await admin.from("rbap_offerings").select("sessions").eq("id", r.offering_id).maybeSingle();
+        payKey = Number(off?.sessions ?? 1) > 1 ? "email_paypal_course" : "email_paypal_workshop";
+      }
+      const payUrl = copy(payKey);
+      const payLine = /^https:\/\/\S+$/.test(payUrl) && copy("email_paypal_label")
+        ? `<p>${escapeHtml(copy("email_paypal_label"))} <a href="${escapeHtml(payUrl)}">${escapeHtml(payUrl)}</a></p>` : "";
+      const welcome = copy("email_member_welcome") ? `<p>${escapeHtml(copy("email_member_welcome"))}</p>` : "";
       const sent = await sendEmail(admin, {
         bookingId: null, type: "rbap_confirmed", to: r.email,
         subject: copy("email_confirmed_subject"),
@@ -130,7 +140,7 @@ Deno.serve(async (req: Request) => {
           `${r.kind === "picnic" ? "Guests" : "Students"}: ${r.party_size}${r.picnic_addon ? "<br>Picnic add-on after class: yes" : ""}${pizzaLine(r)}` +
           `${r.quoted_total_cents != null ? `<br>Total: ${money(r.quoted_total_cents)}` : ""}</p><ul>${times}</ul>` +
           (copy("email_location") ? `<p>${escapeHtml(copy("email_location"))}</p>` : "") +
-          `<p>${escapeHtml(copy("email_payment"))}</p><p>${escapeHtml(copy("email_signoff"))}</p>`),
+          `<p>${escapeHtml(copy("email_payment"))}</p>${payLine}${welcome}<p>${escapeHtml(copy("email_signoff"))}</p>`),
       });
       return json(req, { ok: true, sent });
     }
