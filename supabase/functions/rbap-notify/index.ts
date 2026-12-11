@@ -35,6 +35,11 @@ const wrap = (inner: string) =>
   `<p style="margin:0 0 18px;font-weight:bold;letter-spacing:.06em;color:#963318">ROOTS, BOOTS &amp; ANIMAL POOPS · REBEL RANCH</p>${inner}</div>`;
 
 const money = (cents: number | null) => (cents == null ? "" : "$" + (cents / 100).toFixed(cents % 100 ? 2 : 0));
+// Pizza add-on (2026-12-10): shown when the family ordered pizza with a picnic.
+const pizzaLine = (r: Record<string, unknown>) => {
+  const c = Number(r.pizza_cheese ?? 0), p = Number(r.pizza_pepperoni ?? 0);
+  return c + p > 0 ? `<br>Homemade pizza: ${c} cheese, ${p} pepperoni` : "";
+};
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
@@ -78,7 +83,7 @@ Deno.serve(async (req: Request) => {
       const r = claimed;
       const times = await timesFor(r.booking_ids as string[], true);
       const details = `<p><strong>${escapeHtml(r.offering_label)}</strong><br>${r.kind === "picnic" ? "Guests" : "Students"}: ${r.party_size}` +
-        (r.picnic_addon ? "<br>Picnic add-on after class: yes" : "") +
+        (r.picnic_addon ? "<br>Picnic add-on after class: yes" : "") + pizzaLine(r) +
         (r.quoted_total_cents != null ? `<br>Total: ${money(r.quoted_total_cents)}` : "") + `</p><ul>${times}</ul>`;
       const family = await sendEmail(admin, {
         bookingId: null, type: "rbap_received", to: r.email,
@@ -122,7 +127,7 @@ Deno.serve(async (req: Request) => {
         bookingId: null, type: "rbap_confirmed", to: r.email,
         subject: copy("email_confirmed_subject"),
         html: wrap(`<p>${fill(copy("email_confirmed_text"), r)}</p><p><strong>${escapeHtml(r.offering_label)}</strong><br>` +
-          `${r.kind === "picnic" ? "Guests" : "Students"}: ${r.party_size}${r.picnic_addon ? "<br>Picnic add-on after class: yes" : ""}` +
+          `${r.kind === "picnic" ? "Guests" : "Students"}: ${r.party_size}${r.picnic_addon ? "<br>Picnic add-on after class: yes" : ""}${pizzaLine(r)}` +
           `${r.quoted_total_cents != null ? `<br>Total: ${money(r.quoted_total_cents)}` : ""}</p><ul>${times}</ul>` +
           (copy("email_location") ? `<p>${escapeHtml(copy("email_location"))}</p>` : "") +
           `<p>${escapeHtml(copy("email_payment"))}</p><p>${escapeHtml(copy("email_signoff"))}</p>`),

@@ -221,7 +221,13 @@ export function registerRbapAdmin(ctx) {
       extra: input({ type: 'text', inputmode: 'decimal', value: dollars(s.picnic_extra_guest_cents) }),
       maxGuests: input({ type: 'number', min: '1', max: '100', value: s.picnic_max_guests }),
       addon: input({ type: 'text', inputmode: 'decimal', value: dollars(s.addon_price_cents) }),
+      cheese: input({ type: 'text', inputmode: 'decimal', value: dollars(s.pizza_cheese_cents ?? 2000) }),
+      pepperoni: input({ type: 'text', inputmode: 'decimal', value: dollars(s.pizza_pepperoni_cents ?? 2200) }),
+      pizzaMax: input({ type: 'number', min: '1', max: '20', value: s.pizza_max ?? 2 }),
+      pizzaNotice: input({ type: 'number', min: '0', max: '30', value: Math.round((s.pizza_notice_hours ?? 24) / 24) }),
     };
+    const hasPizza = 'pizza_active' in s;
+    const pizzaOn = checkbox('Offer homemade pizza with Private Picnic reservations', !!s.pizza_active);
     const limitOn = checkbox('Limit how many groups I take per day', 'groups_limit_on' in s ? s.groups_limit_on : s.max_groups_per_day != null);
     const syncLimit = () => { f.weekdayGroups.disabled = !limitOn.box.checked; f.weekendGroups.disabled = !limitOn.box.checked; };
     limitOn.box.addEventListener('change', syncLimit);
@@ -244,7 +250,14 @@ export function registerRbapAdmin(ctx) {
         addon_active: addonOn.box.checked,
         addon_price_cents: toCents(f.addon.value),
       };
-      if ([row.picnic_base_cents, row.picnic_extra_guest_cents, row.addon_price_cents].some((c) => !Number.isFinite(c) || c < 0)) {
+      if (hasPizza) Object.assign(row, {
+        pizza_active: pizzaOn.box.checked,
+        pizza_cheese_cents: toCents(f.cheese.value),
+        pizza_pepperoni_cents: toCents(f.pepperoni.value),
+        pizza_max: Math.min(20, Math.max(1, Number(f.pizzaMax.value) || 1)),
+        pizza_notice_hours: Math.min(30, Math.max(0, Math.round(Number(f.pizzaNotice.value) || 0))) * 24,
+      });
+      if ([row.picnic_base_cents, row.picnic_extra_guest_cents, row.addon_price_cents, row.pizza_cheese_cents ?? 0, row.pizza_pepperoni_cents ?? 0].some((c) => !Number.isFinite(c) || c < 0)) {
         return msg('Please enter prices like 70 or 70.00.', 'error');
       }
       if (row.picnic_max_guests < row.picnic_included_guests) return msg('Most guests must be at least the guests included in the base price.', 'error');
@@ -273,6 +286,14 @@ export function registerRbapAdmin(ctx) {
       el('h3', {}, 'Picnic add-on for class families'),
       el('div', { class: 'actions' }, addonOn.label),
       el('div', { class: 'form-grid' }, field('Add-on price for the whole group ($)', f.addon)),
+      hasPizza ? el('h3', {}, 'Homemade pizza add-on (Private Picnic)') : null,
+      hasPizza ? el('p', { class: 'muted' }, 'When this is on, the picnic request shows a pizza choice. Families pick how many cheese and pepperoni pizzas, the price is added to their total, and the order shows on the request and in the emails. Pizza can only be ordered for picnics far enough ahead for the dough. Wording is in Page Wording (Picnic window: pizza lines).') : null,
+      hasPizza ? el('div', { class: 'actions' }, pizzaOn.label) : null,
+      hasPizza ? el('div', { class: 'form-grid' },
+        field('Cheese pizza price ($)', f.cheese),
+        field('Pepperoni pizza price ($)', f.pepperoni),
+        field('Most pizzas per picnic', f.pizzaMax),
+        field('Days of notice needed', f.pizzaNotice)) : null,
       el('div', { class: 'actions' }, saveBtn));
   });
 
@@ -369,6 +390,8 @@ export function registerRbapAdmin(ctx) {
       el('dt', {}, 'From'), el('dd', {}, `${r.name} · ${r.email}`),
       el('dt', {}, r.kind === 'picnic' ? 'Guests' : 'Students'), el('dd', {}, String(r.party_size)),
       el('dt', {}, 'Picnic add-on'), el('dd', {}, r.picnic_addon ? 'Yes' : 'No'),
+      r.pizza_cheese || r.pizza_pepperoni ? el('dt', {}, 'Pizza') : null,
+      r.pizza_cheese || r.pizza_pepperoni ? el('dd', {}, `${r.pizza_cheese} cheese, ${r.pizza_pepperoni} pepperoni (make the dough ahead)`) : null,
       el('dt', {}, 'Quoted total'), el('dd', {}, r.quoted_total_cents == null ? '—' : money(r.quoted_total_cents)),
       el('dt', {}, 'Received'), el('dd', {}, new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium', timeStyle: 'short' }).format(new Date(r.created_at))),
       el('dt', {}, 'Status'), el('dd', {}, r.status));

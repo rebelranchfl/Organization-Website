@@ -43,6 +43,8 @@ function requestError(error) {
   if (text.includes('rbap:party')) return 'Please check the number of people.';
   if (text.includes('rbap:times')) return 'Please choose your date.';
   if (text.includes('rbap:count')) return 'Please pick the number of dates shown above.';
+  if (text.includes('rbap:pizza_notice')) return 'Pizza needs more notice for that date. Remove the pizza or pick a later date.';
+  if (text.includes('rbap:pizza')) return 'Please check your pizza order (it may be over the limit or not available right now).';
   return null;
 }
 
@@ -346,12 +348,41 @@ function setUpPicnic() {
   priceEl.textContent = `${money(cfg.picnic_base_cents)} per group (up to ${cfg.picnic_included_guests} guests)`
     + (cfg.picnic_max_guests > cfg.picnic_included_guests
       ? ` · ${money(cfg.picnic_extra_guest_cents)} each additional guest, up to ${cfg.picnic_max_guests}` : '');
-  const total = () => cfg.picnic_base_cents + Math.max(0, (Number(guests.value) || 1) - cfg.picnic_included_guests) * cfg.picnic_extra_guest_cents;
+  // Pizza add-on (owner switch in Picnic & Groups). Needs notice so the dough can be made ahead.
+  const pizzaBox = picnicForm.querySelector('.rb-pizza');
+  const pizzaOn = !!(cfg.pizza_active && pizzaBox);
+  const cheese = picnicForm.elements.pizza_cheese;
+  const pepperoni = picnicForm.elements.pizza_pepperoni;
+  const pizzaNote = picnicForm.querySelector('.rb-pizza-note');
+  if (pizzaBox) pizzaBox.hidden = !pizzaOn;
+  if (pizzaOn) {
+    for (const input of [cheese, pepperoni]) input.max = String(cfg.pizza_max);
+    picnicForm.querySelector('[data-pizza-price="cheese"]').textContent = `(${money(cfg.pizza_cheese_cents)})`;
+    picnicForm.querySelector('[data-pizza-price="pepperoni"]').textContent = `(${money(cfg.pizza_pepperoni_cents)})`;
+  }
+  const count = (input) => Math.max(0, Math.floor(Number(input?.value) || 0));
+  const pizzaCount = () => (pizzaOn ? count(cheese) + count(pepperoni) : 0);
+  const pizzaTotal = () => (pizzaOn ? count(cheese) * cfg.pizza_cheese_cents + count(pepperoni) * cfg.pizza_pepperoni_cents : 0);
+  const tooSoon = () => {
+    const start = [...chosen.keys()][0];
+    return !!start && new Date(start).getTime() < Date.now() + (cfg.pizza_notice_hours ?? 24) * 3600000;
+  };
+  const total = () => cfg.picnic_base_cents + Math.max(0, (Number(guests.value) || 1) - cfg.picnic_included_guests) * cfg.picnic_extra_guest_cents + pizzaTotal();
 
   function render() {
-    totalEl.textContent = `Total for ${Number(guests.value) || 1} guest${Number(guests.value) === 1 ? '' : 's'}: ${money(total())}`;
+    if (pizzaOn) {
+      const soon = tooSoon();
+      for (const input of [cheese, pepperoni]) {
+        input.disabled = soon;
+        if (soon) input.value = '0';
+      }
+      pizzaNote.hidden = !soon || pizzaNote.hasAttribute('data-rbap-hidden');
+      cheese.setCustomValidity(pizzaCount() > cfg.pizza_max ? `Up to ${cfg.pizza_max} pizzas per picnic.` : '');
+    }
+    totalEl.textContent = `Total for ${Number(guests.value) || 1} guest${Number(guests.value) === 1 ? '' : 's'}${pizzaCount() ? ' with pizza' : ''}: ${money(total())}`;
     const lines = [...chosen.keys()].sort().map((k) => chosen.get(k));
-    picnicForm.elements.message.value = [...lines, `Guests: ${guests.value}`, `Quoted total: ${money(total())}`, REVIEW_LINE].join('\n');
+    const pizzaLine = pizzaCount() ? [`Pizza: ${count(cheese)} cheese, ${count(pepperoni)} pepperoni`] : [];
+    picnicForm.elements.message.value = [...lines, `Guests: ${guests.value}`, ...pizzaLine, `Quoted total: ${money(total())}`, REVIEW_LINE].join('\n');
     button.disabled = chosen.size !== 1;
     list.replaceChildren();
     if (!chosen.size) return;
@@ -365,6 +396,7 @@ function setUpPicnic() {
     list.append(el('strong', {}, 'Your date'), ul);
   }
   guests.addEventListener('input', render);
+  if (pizzaOn) for (const input of [cheese, pepperoni]) input.addEventListener('input', render);
 
   const mount = document.querySelector('#rb-picnic-calendar');
   const picnicPicker = createSlotPicker({
@@ -388,10 +420,17 @@ function setUpPicnic() {
       name: picnicForm.elements.name.value,
       email: picnicForm.elements.email.value,
       party_size: Number(guests.value) || 1,
+      pizza_cheese: pizzaOn ? count(cheese) : 0,
+      pizza_pepperoni: pizzaOn ? count(pepperoni) : 0,
       preferred_starts: [...chosen.keys()],
     }, [...chosen.values()], () => picnicPicker.refresh());
   });
-  picnicForm.addEventListener('rbap:reset', () => { chosen.clear(); render(); picnicPicker.refresh(); });
+  picnicForm.addEventListener('rbap:reset', () => {
+    chosen.clear();
+    if (pizzaOn) { cheese.value = '0'; pepperoni.value = '0'; }
+    render();
+    picnicPicker.refresh();
+  });
   render();
 }
 

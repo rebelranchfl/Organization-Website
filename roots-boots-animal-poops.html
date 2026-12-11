@@ -7,7 +7,7 @@
   <meta name="description" content="Small-group homeschool farm classes and private family picnics at Rebel Ranch in Trenton, Florida. Real animals, hands-on learning, 4 students max.">
   <link rel="icon" type="image/png" href="assets/brand/roots%20boots%20and%20animal%20poops/adult/roots-boots-and-animal-poops-adult%20logo.png">
   <link rel="stylesheet" href="assets/css/public-surface.css">
-  <link rel="stylesheet" href="assets/css/roots-boots.css?v=ranch-4">
+  <link rel="stylesheet" href="assets/css/roots-boots.css?v=pizza-1">
 </head>
 <body>
   <a class="rb-skip" href="#main">Skip to content</a>
@@ -197,6 +197,13 @@
     <label>Your name <input name="name" autocomplete="name" required></label>
     <label>Email <input name="email" type="email" autocomplete="email" required></label>
     <label>Number of guests <input name="guests" type="number" min="1" max="6" value="4" required></label>
+    <fieldset class="rb-pizza" hidden>
+      <legend data-rbap-copy="pizza_heading">Add homemade pizza with fresh dough</legend>
+      <p data-rbap-copy="pizza_text">Made fresh for your picnic. Order at least 1 day ahead, up to 2 pizzas.</p>
+      <label><span><span data-rbap-copy="pizza_cheese_label">Cheese pizza</span> <span data-pizza-price="cheese"></span></span> <input name="pizza_cheese" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
+      <label><span><span data-rbap-copy="pizza_pepperoni_label">Pepperoni pizza</span> <span data-pizza-price="pepperoni"></span></span> <input name="pizza_pepperoni" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
+      <p class="rb-pizza-note" data-rbap-copy="pizza_notice_note" hidden>Pizza needs at least 1 day’s notice. Pick a later date to add pizza.</p>
+    </fieldset>
     <p id="rb-picnic-total"></p>
     <input type="hidden" name="message">
     <p data-rbap-copy="picnic_process">Your date is held for you right away, and we’ll email you to confirm. Pay by PayPal or cash on the day.</p>
@@ -237,7 +244,7 @@
     dialog.showModal();
   });
   </script>
-<script type="module" src="assets/js/booking/rbap-enrollment.js?v=ranch-4"></script>
+<script type="module" src="assets/js/booking/rbap-enrollment.js?v=pizza-1"></script>
 <script src="assets/js/branded-forms.js?v=1" defer></script>
 </body>
 </html>
