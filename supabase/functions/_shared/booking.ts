@@ -315,6 +315,20 @@ export function visitorCancelledEmail(ctx: BookingEmailContext, byAdmin: boolean
   };
 }
 
+// Owner-approved 2026-09-25: sent when an unpaid booking cancels itself after the owner's deadline.
+export function visitorUnpaidCancelledEmail(ctx: BookingEmailContext) {
+  return {
+    subject: `Not confirmed — payment not received: ${ctx.eventName}`,
+    html: wrap(`
+      <h2 style="margin:0 0 12px">Your session was not confirmed</h2>
+      <p>Hi ${escapeHtml(ctx.booking.name)},</p>
+      <p>We didn't receive payment for the session below, so it was not confirmed and the time has been released.</p>
+      ${detailsBlock(ctx, false)}
+      <p>You're welcome to book again: <a href="${SITE_URL}/book.html">${SITE_URL.replace("https://", "")}/book.html</a></p>
+    `),
+  };
+}
+
 export function ownerEmail(
   ctx: BookingEmailContext,
   kind: "new" | "cancelled" | "rescheduled",
