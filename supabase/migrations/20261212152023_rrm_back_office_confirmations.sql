@@ -246,8 +246,6 @@ begin
     (t.recurrence = 'daily' and extract(dow from p_date)::int = any(t.weekdays))
     or (t.recurrence = 'window'
         and not exists (select 1 from rrm_operations.tasks s where s.template_id = t.id and s.status in ('scheduled','exception'))
-        -- Same baseline as rotation_deadlines: the latest real move (owner-reported or
-        -- confirmed actual date) plus the minimum window, or a later planned date.
         and p_date >= greatest(
           greatest(t.last_reported_rotation,
             (select max(coalesce(s.actual_date, s.work_date)) from rrm_operations.tasks s where s.template_id = t.id and s.status = 'completed')) + t.min_days,
