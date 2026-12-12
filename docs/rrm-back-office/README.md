@@ -1,0 +1,21 @@
+# RRM Back Office — operations board and labor confirmations
+
+**Status:** Private internal system (not public website). Register items RR-06, RR-07, RR-08, RR-23.
+**Page:** `back-office.html` (noindex, not linked from public pages). **Script:** `assets/js/back-office/board.js`. **Styles:** `assets/css/back-office.css`.
+**Database:** Supabase schema `rrm_operations` (never exposed to the API). The page calls only the `public.rrm_bo_*` functions, which check the signed-in account server-side.
+**Migration:** `supabase/migrations/20261212160000_rrm_back_office_confirmations.sql`.
+
+## Owner rules this system enforces (in the database, not only the page)
+- Planned minutes never become actual labor. A task is completed only by confirmed labor entries with real start and end times (`task_guard` trigger rejects any other path).
+- Only linked people with `can_confirm` (the owner and Amber) can confirm, mark not done, void, or review temporary care. Links live in `rrm_operations.person_accounts`; the owner links Amber in Settings after she creates an account.
+- No backdating: the server sets `recorded_at`; entries must end no later than now, start within the last 7 days, and not before the task's scheduled date. Late recordings (over 48 h) are flagged in reports. Entries prefilled from the plan and confirmed unchanged are flagged too.
+- Overlap detection: one person cannot have two confirmed entries at the same time (blocked with a clear message).
+- Labor entries are append-only. Corrections are "void with a reason", never edit or delete.
+- Audit history (`audit_events`) cannot be updated, deleted or truncated, records the signed-in person, and is SHA-256 hash-chained. `rrm_operations.verify_audit_chain()` checks it; the monthly report shows the result.
+- Rotation baselines use the date the work actually happened (`tasks.actual_date`), and the generator and board use the same baseline.
+- One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
+- The nightly job retries each hour until 4 AM Eastern.
+
+## Known limits
+- A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.
+- Independent verification is done by a separate agent (owner rule). The builder does not certify this system.
