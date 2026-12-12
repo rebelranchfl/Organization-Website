@@ -1,0 +1,57 @@
+/* RRM Back Office (back-office.html). Private internal tool; visual pattern follows booking-admin.html.
+   AI-Agent: Claude (claude-opus-5-5) · Session: RRM Back Office — Build back office Kanban and confirmations (2026-12-12)
+   Rule: no pill/capsule shapes on anything that is not clickable. Status labels are square-cornered tags. */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#15331d;color:var(--rrm-ink);font-family:Arial,Helvetica,sans-serif}
+a{color:inherit}button,input,select,textarea{font:inherit}
+main{width:min(1400px,95vw);margin:auto;padding:32px 0 80px}
+.topbar{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0 0 8px;color:var(--rrm-gold-bright);font-size:.8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(2rem,4.5vw,3.4rem);line-height:1}
+h2{margin:0 0 10px}h3{margin:18px 0 8px}
+.intro,.muted{color:var(--rrm-muted);line-height:1.5}
+.back-link{padding:11px 15px;border-radius:8px;border:1px solid #3b5a40;text-decoration:none;font-weight:800;background:#1d4024}
+.notice{display:none;margin:18px 0;padding:14px 16px;border-left:5px solid var(--rrm-gold);background:#1d4024;border-radius:8px}
+.notice.visible{display:block}.notice.error{border-left-color:#e07a63}.notice.success{border-left-color:#97c459}
+.panel{margin-top:20px;padding:22px;border:1px solid #315239;border-radius:14px;background:linear-gradient(180deg,#1d4024,#122a18)}
+.hidden{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tab,.btn{padding:10px 14px;border-radius:8px;border:1px solid #3b5a40;background:#1d4024;color:var(--rrm-ink);font-weight:800;cursor:pointer}
+.tab[aria-selected="true"],.btn.primary{border-color:var(--rrm-gold);background:linear-gradient(135deg,var(--rrm-gold),var(--rrm-gold-dark));color:#fff7de}
+.btn.danger{border-color:#e07a63;background:#3a1d17}
+.btn.small{padding:6px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--rrm-gold-bright);outline-offset:2px}
+.count{font-weight:900}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:6px 0 16px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--rrm-muted)}
+.field input,.field select,.field textarea{padding:8px 10px;border:1px solid #45634a;border-radius:6px;background:#102718;color:var(--rrm-ink);font-size:1rem;text-transform:none;letter-spacing:0;font-weight:400}
+.field textarea{min-height:70px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.lane{background:#122a18;border:1px solid #2f4f36;border-radius:10px;padding:10px;min-height:120px}
+.lane h3{margin:0 0 10px;font-size:1rem;display:flex;justify-content:space-between}
+.cards{display:grid;gap:8px}
+.card{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #3b5a40;border-left-width:8px;border-radius:6px;background:#18351f;color:var(--rrm-ink);cursor:pointer}
+.card .t{font-weight:850;line-height:1.25}
+.card .m{margin-top:4px;color:var(--rrm-muted);font-size:.82rem;line-height:1.4}
+:is(.card,.today-row).c-red{border-left-color:#d64545}:is(.card,.today-row).c-orange{border-left-color:#e8892b}:is(.card,.today-row).c-yellow{border-left-color:#e8c93a}
+:is(.card,.today-row).c-blue{border-left-color:#4f8fdc}:is(.card,.today-row).c-green{border-left-color:#5fb35f}:is(.card,.today-row).c-gray{border-left-color:#8a948c}
+/* Square-cornered status tag: informational, not clickable, so never a pill. */
+.tag{display:inline-block;margin-top:6px;padding:1px 6px;border-radius:2px;font-size:.72rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;border:1px solid currentColor}
+.tag.c-red{color:#ff8b8b}.tag.c-orange{color:#f5ab62}.tag.c-yellow{color:#f0dc6a}.tag.c-blue{color:#8fbaf0}.tag.c-green{color:#97c459}.tag.c-gray{color:#b9c2bb}
+.today-list{display:grid;gap:10px}
+.today-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid #3b5a40;border-left-width:8px;border-radius:8px;background:#18351f}
+.today-row .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{padding:7px 8px;border-bottom:1px solid #315239;text-align:left;vertical-align:top;font-size:.9rem}
+th{color:var(--rrm-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.table-wrap{overflow-x:auto}
+dialog{max-width:min(720px,95vw);width:100%;border:1px solid #3b5a40;border-radius:12px;background:#15331d;color:var(--rrm-ink);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.contrib{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.hint{margin:6px 0;padding:10px 12px;border-left:4px solid var(--rrm-gold-bright);background:#18351f;border-radius:6px;font-size:.9rem}
+.stat{display:inline-block;margin:0 18px 8px 0}
+.stat b{display:block;font-size:1.4rem}
+@media(max-width:900px){.board{grid-template-columns:repeat(5,minmax(240px,80vw))}.contrib{grid-template-columns:1fr 1fr}.today-row{grid-template-columns:1fr}.today-row .actions{justify-content:flex-start}}
+@media print{body{background:#fff;color:#000}.topbar a,.tabs,.filters,.row-actions,#notice,.no-print{display:none!important}.panel{border:0;background:#fff;padding:0}th,td{border-color:#999;color:#000}#panel-today,#panel-board,#panel-settings{display:none!important}#panel-reports{display:block!important}}
