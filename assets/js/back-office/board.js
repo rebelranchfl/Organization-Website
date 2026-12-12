@@ -355,7 +355,7 @@ async function loadReport(ym) {
       el("span", { class: "stat" }, el("b", {}, ((t.planned_minutes_all_tasks || 0) / 60).toFixed(1)), "planned hours (plan only)")),
     t.unattributed_completed ? el("p", { class: "hint" }, `${t.unattributed_completed} confirmed task(s) have no organization (FFN or RRM) yet. Attribute them before using this report for a grant.`) : null,
     el("p", { class: audit.broken || audit.anchor_ok === false ? "hint" : "muted" }, audit.broken || audit.anchor_ok === false
-      ? `Audit history check FAILED: ${audit.broken ? `${audit.broken} record(s) do not match, starting at #${audit.first_broken_seq}` : `records after the hourly checkpoint #${audit.anchor_seq} are missing or changed`}. Do not rely on this month's records until this is explained.`
+      ? `Audit history check FAILED: ${audit.broken ? `${audit.broken} record(s) do not match, starting at #${audit.first_broken_seq}` : `records after the daily checkpoint #${audit.anchor_seq} are missing or changed`}. Do not rely on this month's records until this is explained.`
       : `Audit history check passed: ${audit.total} records, unbroken chain. Fingerprint ${String(audit.last_hash || "").slice(0, 16)}…`),
     el("h3", {}, "By organization, person and category"),
     el("div", { class: "table-wrap" }, el("table", {},
