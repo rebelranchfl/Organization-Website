@@ -175,12 +175,14 @@ The fee schedule should not be a generic `$X–$Y` range when submitted as the a
 
 | Course | Introductory workshop | Four-session course |
 |---|---|---|
-| Animal Care & Husbandry | $89 | $250 |
-| Growing Food: Soil, Seeds & Plants | $89 | $250 |
-| Soil, Water & Natural Systems | $89 | $250 |
-| Farm to Table | $89 | $250 |
-| Hydroponics | $189 | $350 |
-| Aquaponics (live fish excluded) | $239 | $400 |
+| Animal Care & Husbandry | $75 | $250 |
+| Growing Food: Soil, Seeds & Plants | $75 | $250 |
+| Soil, Water & Natural Systems | $75 | $250 |
+| Farm to Table | $75 | $250 |
+| Hydroponics | $175 | $350 |
+| Aquaponics (live fish excluded) | $225 | $400 |
+
+Later the same day (December 9, 2026) the owner lowered the introductory workshop prices: $89 to $75 for the four core courses (commit 38101c2) and $14 off Hydroponics and Aquaponics, to $175 and $225 (commit c8d4d1e). The table above shows those current prices. Four-session prices did not change.
 
 The September note that "arbitrary four-session structures are not approved" does not apply to these RBAP courses. Every other future offering still needs an exact price on the fee schedule before it is offered.
 
