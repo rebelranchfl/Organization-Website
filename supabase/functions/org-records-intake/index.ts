@@ -28,6 +28,20 @@ const BY_EXT: Record<string, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
+// The file's first bytes must match its type, so an error page or other mislabeled file is refused
+// (added 2026-12-19 after a Sunbiz 403 page was accepted as a "PDF").
+function contentMatches(mime: string, b: Uint8Array): boolean {
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (mime === "application/pdf") return ascii(0, 5) === "%PDF-";
+  if (mime === "image/png") return b[0] === 0x89 && ascii(1, 4) === "PNG";
+  if (mime === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (mime === "image/webp") return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+  if (mime === "image/heic" || mime === "image/heif") return ascii(4, 8) === "ftyp";
+  if (mime.startsWith("application/vnd.openxmlformats")) return b[0] === 0x50 && b[1] === 0x4b; // ZIP ("PK")
+  if (mime === "text/plain") return !b.slice(0, 4096).includes(0) && !/^\s*<(!doctype|html)/i.test(ascii(0, 64));
+  return false;
+}
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 const safeName = (n: string) =>
@@ -50,6 +64,9 @@ Deno.serve(async (req: Request) => {
       const ext = (file.name.split(".").pop() || "").toLowerCase();
       const mime = ALLOWED.has(file.type) ? file.type : BY_EXT[ext];
       if (!mime || !ALLOWED.has(mime)) return json({ error: "File type not allowed (PDF, photo, Word, Excel or text only)" }, 400);
+      if (!contentMatches(mime, new Uint8Array(await file.slice(0, 4096).arrayBuffer()))) {
+        return json({ error: `The file's contents are not a real ${mime} (it may be an error page). Nothing was stored.` }, 400);
+      }
 
       const { data: grant, error: passErr } = await admin.rpc("org_records_redeem_pass", { p_pass: pass });
       if (passErr) return json({ error: passErr.message }, 403);
