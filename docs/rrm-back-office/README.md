@@ -11,7 +11,8 @@
 - No backdating: the server sets `recorded_at`; entries must end no later than now, start within the last 7 days, and not before the task's scheduled date. Late recordings (over 48 h) are flagged in reports. Entries prefilled from the plan and confirmed unchanged are flagged too.
 - Overlap detection: one person cannot have two confirmed entries at the same time (blocked with a clear message).
 - Labor entries are append-only. Corrections are "void with a reason", never edit or delete.
-- Audit history (`audit_events`) cannot be updated, deleted or truncated, records the signed-in person, and is SHA-256 hash-chained. `rrm_operations.verify_audit_chain()` checks it; the monthly report shows the result.
+- Audit history (`audit_events`) cannot be updated, deleted or truncated, records the signed-in person, and is SHA-256 hash-chained.
+- Audit fingerprint (anchor) saved once a day at 00:20 ET (owner decision 12 Dec 2026). `rrm_operations.verify_audit_chain()` checks it; the monthly report shows the result.
 - Rotation baselines use the date the work actually happened (`tasks.actual_date`), and the generator and board use the same baseline.
 - One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
 - The nightly job retries each hour until 4 AM Eastern.
