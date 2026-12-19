@@ -31,7 +31,7 @@ Location: Supabase dashboard → Project `dfrwxpuojeiykaignyny` → Edge Functio
 |---|---|---|---|
 | `SUPABASE_URL` | Supabase (auto-provided) | most functions | Auto-provided by Supabase |
 | `SUPABASE_ANON_KEY` | Supabase public key (auto-provided) | paypal-create-order, paypal-create-subscription, booking-manage, notify-website-request, academy-agent-dispatch | Auto-provided |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase full-access server key (auto-provided). **Never in browser code.** | paypal-*, academy-commerce, notify-website-request, verify-citation, academy-agent-dispatch, booking-*, submit-*-order | Auto-provided |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase full-access server key (auto-provided). **Never in browser code.** | paypal-*, academy-commerce, notify-website-request, verify-citation, academy-agent-dispatch, booking-*, submit-*-order, org-records-intake (agents use one-time passes instead of keys; see docs/rrm-back-office/org-records-agent-procedure.md) | Auto-provided |
 | `PAYPAL_CLIENT_ID` | PayPal REST app ID | `_shared/paypal.ts` → paypal-create-order, paypal-create-subscription, paypal-webhook | **Yes.** Live PayPal checkouts were created and live PayPal notices passed signature checks (latest 2026-08-18). None of that works without these keys. |
 | `PAYPAL_CLIENT_SECRET` | PayPal REST app secret | same as above | **Yes** (same evidence) |
 | `PAYPAL_WEBHOOK_ID` | PayPal webhook ID used to verify PayPal notices | paypal-webhook | **Yes.** Notices recorded as `verified`. |

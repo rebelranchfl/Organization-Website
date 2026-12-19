@@ -16,6 +16,12 @@
 - One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
 - The nightly job retries each hour until 4 AM Eastern.
 
+## Organization records (added 2026-12-19)
+- **Records** tab (owner/admin only) on `back-office.html`, script `assets/js/back-office/records.js`: upload, open, edit, re-file, review agent-flagged items, archive/restore, permanent delete (title must be typed).
+- Private bucket `org-records`; index `rrm_operations.org_records` (audited). Files are never moved; folders are the record's category.
+- Agents upload and read through the `org-records-intake` Edge Function with one-time passes from `rrm_operations.agent_records_pass`, and file with `rrm_operations.agent_file_record`. Full procedure: `docs/rrm-back-office/org-records-agent-procedure.md`.
+- Migrations: `20261219180000_rrm_org_records.sql`, `20261219183000_rrm_org_records_agent_intake.sql`.
+
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.
 - Independent verification is done by a separate agent (owner rule). The builder does not certify this system.
