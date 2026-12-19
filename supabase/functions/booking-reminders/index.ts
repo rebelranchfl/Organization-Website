@@ -6,7 +6,9 @@
 // Resend rejects a send, reminder_sent_at is cleared so the next hourly run retries it.
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { serviceClient, loadEmailContext, visitorReminderEmail, sendEmail } from "../_shared/booking.ts";
+import {
+  serviceClient, loadEmailContext, visitorReminderEmail, visitorUnpaidCancelledEmail, ownerEmail, sendEmail,
+} from "../_shared/booking.ts";
 
 const plain = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -17,6 +19,28 @@ Deno.serve(async (req: Request) => {
   const secret = req.headers.get("x-booking-cron-secret") ?? "";
   const { data: ok } = await admin.rpc("booking_verify_cron_secret", { p_secret: secret });
   if (ok !== true) return plain({ error: "Unauthorized" }, 401);
+
+  // Owner-approved 2026-09-25: unpaid bookings of payment-required types cancel themselves
+  // after the owner's deadline (booking_settings.unpaid_cancel_hours). Runs before reminders
+  // so a cancelled booking never gets a reminder.
+  let autoCancelled = 0;
+  const { data: unpaid, error: unpaidErr } = await admin.rpc("booking_cancel_unpaid");
+  if (unpaidErr) console.error(unpaidErr);
+  for (const b of (unpaid ?? []) as { id: string }[]) {
+    try {
+      const ctx = await loadEmailContext(admin, b.id);
+      await Promise.all([
+        sendEmail(admin, { bookingId: b.id, type: "cancellation_unpaid", to: ctx.booking.email, ...visitorUnpaidCancelledEmail(ctx) }),
+        sendEmail(admin, {
+          bookingId: b.id, type: "owner_cancelled", to: ctx.settings.notification_email,
+          ...ownerEmail(ctx, "cancelled", { cancelledBy: "Automatic — not marked paid in time" }),
+        }),
+      ]);
+      autoCancelled++;
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   const { data: due, error } = await admin.rpc("booking_claim_due_reminders");
   if (error) {
@@ -41,5 +65,5 @@ Deno.serve(async (req: Request) => {
       await admin.from("booking_bookings").update({ reminder_sent_at: null }).eq("id", b.id);
     }
   }
-  return plain({ ok: true, claimed: (due ?? []).length, sent, failed });
+  return plain({ ok: true, auto_cancelled: autoCancelled, claimed: (due ?? []).length, sent, failed });
 });
