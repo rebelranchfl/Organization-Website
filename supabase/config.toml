@@ -23,3 +23,9 @@ verify_jwt = false
 
 [functions.booking-reminders]
 verify_jwt = false
+
+# Organization records intake (added 2026-12-19, Claude, session "Business Org"). Agents have no JWT; the
+# function checks its own one-time pass minted by rrm_operations.agent_records_pass. See
+# docs/rrm-back-office/org-records-agent-procedure.md.
+[functions.org-records-intake]
+verify_jwt = false

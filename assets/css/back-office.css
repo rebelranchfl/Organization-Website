@@ -53,5 +53,9 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .hint{margin:6px 0;padding:10px 12px;border-left:4px solid var(--rrm-gold-bright);background:#18351f;border-radius:6px;font-size:.9rem}
 .stat{display:inline-block;margin:0 18px 8px 0}
 .stat b{display:block;font-size:1.4rem}
+/* Organization records tab (2026-12-19) */
+.panel.inset{margin:12px 0 18px;padding:16px;background:#122a18}
+.small{font-size:.82rem;line-height:1.4}.warn{color:#f5ab62}
+.row-actions.tight{margin-top:0;gap:6px}
 @media(max-width:900px){.board{grid-template-columns:repeat(5,minmax(240px,80vw))}.contrib{grid-template-columns:1fr 1fr}.today-row{grid-template-columns:1fr}.today-row .actions{justify-content:flex-start}}
-@media print{body{background:#fff;color:#000}.topbar a,.tabs,.filters,.row-actions,#notice,.no-print{display:none!important}.panel{border:0;background:#fff;padding:0}th,td{border-color:#999;color:#000}#panel-today,#panel-board,#panel-settings{display:none!important}#panel-reports{display:block!important}}
+@media print{body{background:#fff;color:#000}.topbar a,.tabs,.filters,.row-actions,#notice,.no-print{display:none!important}.panel{border:0;background:#fff;padding:0}th,td{border-color:#999;color:#000}#panel-today,#panel-board,#panel-records,#panel-settings{display:none!important}#panel-reports{display:block!important}}
