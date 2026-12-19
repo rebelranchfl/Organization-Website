@@ -47,6 +47,14 @@ The organizational relationship is:
 
 Each level must support the mission of the level above it.
 
+### Program names, money and notice (owner decision 2026-12-19)
+
+- Faith, Family & Nature Church, Inc. (FFN) is the only legal organization. Rebel Ranch Ministries and every RRM program (Roots, Boots & Animal Poops, Rebel Ranch Academy, Creation Station and the rest) are ministries and programs of the church, not separate entities. The owner's words: "these are programs for FFN. These are not entities that are operating on their own. They're program names." The church may name its programs as it chooses.
+- All money collected under any RRM or program name (payments, gift certificates, donations, sponsorships) goes to FFN. PayPal collects into the Faith, Family & Nature Church, Inc. account.
+- Notice: every web page footer carries the FFN copyright and legal disclosures. Promotions do not need to repeat it everywhere, but nothing may give the impression that RRM or a program is a separate organization (no "our organization", separate tax status or separate legal name for a program).
+- Owner decision: no Florida fictitious name registration has been filed for RRM or program names. Known statute for the record, so agents do not keep re-raising it: s. 865.09, F.S. (Fictitious Name Act) covers names used to sell goods or services other than the legal name; the consequence of not registering is that the business can't bring a lawsuit until it registers, possible attorney fees, and a noncriminal fine (s. 865.09(9)). Raise it again only if the owner asks or the facts change (for example, a lawsuit FFN needs to bring under a program name).
+- Charity solicitation law (s. 496.401–.424, F.S.) does not apply to bona fide religious institutions (s. 496.403). Donor receipts are handled in the back office.
+
 Every RRM program must have a clear purpose and be able to answer:
 
 **What part of the RRM mission does this program advance?**

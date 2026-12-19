@@ -43,7 +43,8 @@ How the two taglines fit together (owner decision 2026-12-11):
 - Faith, Family & Nature is the church: Faith, Family, and Nature Church, Inc. (FFN).
 - Faith, Family & Freedom is Rebel Ranch Ministries (RRM).
 - The programs are what give people the freedom, and every program is centered on faith, family and nature.
-- Roots, Boots & Animal Poops posts close with "Faith. Family. Nature."
+- Never mix them. RRM and every RRM program (including Roots, Boots & Animal Poops) use "Faith, Family & Freedom." Use "Faith, Family & Nature" only on FFN's own church material. (Corrected 2026-12-19; an earlier line wrongly gave RBAP the FFN tagline.)
+- Where money is involved, funds go to Faith, Family & Nature Church, Inc. Page footers carry that notice; posts must never present RRM or a program as a separate organization. See docs/rebel-ranch-ecosystem-charter.md section 2.
 - Owner's own line for who we are: "We are rebels connecting with ourselves, families and nature."
 Support the Mission.
 Boots on the ground.
