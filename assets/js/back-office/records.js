@@ -177,7 +177,7 @@ function drawList() {
         r.status === "archived"
           ? el("button", { class: "btn small", type: "button", onclick: () => restore(r) }, "Restore")
           : el("button", { class: "btn small", type: "button", onclick: () => archive(r) }, "Archive"),
-        ["archived", "inbox"].includes(r.status) ? el("button", { class: "btn small danger", type: "button", onclick: () => remove(r) }, "Delete") : null))))))));
+        ["archived", "inbox", "needs_owner"].includes(r.status) ? el("button", { class: "btn small danger", type: "button", onclick: () => remove(r) }, "Delete") : null))))))));
 }
 
 function unregistered() {

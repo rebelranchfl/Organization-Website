@@ -3,7 +3,7 @@
 // Every read and write goes through the rrm_bo_* database functions, which check the signed-in
 // account server-side. Nothing here is a security boundary.
 import { supabase } from "../supabase-client.js";
-import { renderRecords } from "./records.js?v=1";
+import { renderRecords } from "./records.js?v=2";
 
 const TZ = "America/New_York";
 const $ = (id) => document.getElementById(id);
