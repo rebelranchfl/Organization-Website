@@ -182,9 +182,18 @@ function closeDialog() { $("dialog").close(); }
 function openCard(c) {
   if (c.card_kind === "task") return openTask(c.task_id);
   if (c.card_kind === "care_review") return openCareReview(c);
+  // Owner reminders (2026-12-19): Done clears the card; it stays in the audit history.
+  const reminderId = c.card_kind === "reminder" ? Number(String(c.card_id).split(":")[1]) : null;
+  const markDone = async () => {
+    try { await rpc("rrm_bo_reminder_done", { p_id: reminderId }); closeDialog(); notice("Reminder done.", "success"); await loadBoard(); }
+    catch (e) { notice(e.message, "error"); }
+  };
   openDialog(el("h2", { id: "dialog-title" }, c.title), statusTag(c),
     el("p", {}, c.notes || ""), c.due_date ? el("p", { class: "muted" }, "Date: " + fmtDate(c.due_date)) : null,
-    el("div", { class: "row-actions" }, el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close")));
+    el("div", { class: "row-actions" },
+      reminderId && state.me.is_owner ? el("button", { class: "btn primary", type: "button", onclick: markDone }, "Done") : null,
+      c.card_kind === "records" && state.me.is_owner ? el("button", { class: "btn primary", type: "button", onclick: () => { closeDialog(); showTab("records"); } }, "Open Records") : null,
+      el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close")));
 }
 
 async function openTask(taskId) {
