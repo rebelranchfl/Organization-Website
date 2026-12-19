@@ -72,42 +72,94 @@ export function registerRbapAdmin(ctx) {
   // -------------------------------------------------------------------------
   // Courses & Prices
   // -------------------------------------------------------------------------
-  function offeringRow(o, subject) {
-    const v = o || { format: '', short_label: '', price_cents: 0, price_unit: 'per student', sessions: 1, sort_order: 10, active: true };
+  // Catalog categories (2026-12-19, decisions DEC-001/006/007/018 in rrm_operations.compliance_decisions).
+  // The PEP route is internal: it is never shown on the website.
+  const KINDS = [['activity', 'Activity'], ['course', 'Course'], ['lab', 'Lab'], ['kit', 'Take-home kit']];
+  const LEVELS = [['', '—'], ['explore', 'Explore'], ['learn', 'Learn'], ['hands_on', 'Hands-On'], ['lab', 'Lab'], ['kit', 'Kit']];
+  const PEP_TAGS = [
+    ['heip_activity', 'HEIP activity'], ['heip_course', 'HEIP course'], ['lab_fee', 'Lab fee'],
+    ['elective_equipment', 'Elective equipment (kit)'], ['subscription_kit', 'Subscription kit'], ['none', 'Not PEP'],
+  ];
+  const choice = (pairs, value) => {
+    const select = el('select', {}, ...pairs.map(([v, label]) => el('option', { value: v }, label)));
+    select.value = value ?? pairs[0][0];
+    return select;
+  };
+
+  function offeringRow(o, subject, rerender = renderers.rbcourses) {
+    const standalone = !subject;
+    const v = o || {
+      title: '', description: '', format: '', short_label: '', price_cents: null, price_unit: 'per student', sessions: 1,
+      sort_order: 10, active: false, kind: standalone ? 'activity' : 'course', level: '', pep_tag: 'none', invoice_wording: '',
+    };
     const f = {
+      title: input({ type: 'text', value: v.title || '', maxlength: '120' }),
+      description: el('textarea', {}, v.description || ''),
       format: input({ type: 'text', value: v.format, maxlength: '120' }),
       short_label: input({ type: 'text', value: v.short_label || '', maxlength: '60', placeholder: 'Shown in the tuition table' }),
-      price: input({ type: 'text', inputmode: 'decimal', value: dollars(v.price_cents) }),
+      price: input({ type: 'text', inputmode: 'decimal', value: dollars(v.price_cents), placeholder: 'Not priced yet' }),
       unit: input({ type: 'text', value: v.price_unit, maxlength: '40' }),
       sessions: input({ type: 'number', min: '1', max: '52', value: v.sessions }),
       sort: input({ type: 'number', value: v.sort_order }),
+      kind: choice(KINDS, v.kind),
+      level: choice(LEVELS, v.level || ''),
+      pep: choice(PEP_TAGS, v.pep_tag),
+      invoice: input({ type: 'text', value: v.invoice_wording || '', maxlength: '200', placeholder: 'Home Education Instructional Program tuition — …' }),
     };
-    const active = checkbox('Shown', v.active);
-    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, o ? 'Save' : 'Add format');
+    const active = checkbox(standalone ? 'Ready (listed on the website once the website update is done)' : 'Shown', v.active);
+    const label = o ? (o.title || o.format) : 'this offering';
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, o ? 'Save' : (standalone ? 'Add offering' : 'Add format'));
     saveBtn.addEventListener('click', () => {
-      if (!f.format.value.trim()) return msg('Please enter the format name.', 'error');
-      const cents = toCents(f.price.value);
-      if (!Number.isFinite(cents) || cents < 0) return msg('Please enter a price like 75 or 75.00.', 'error');
+      if (standalone && !f.title.value.trim()) return msg('Please enter the offering name.', 'error');
+      if (!f.format.value.trim()) return msg('Please enter the format (for example "Lab session").', 'error');
+      const priceText = f.price.value.trim();
+      const cents = priceText ? toCents(priceText) : null;
+      if (cents !== null && (!Number.isFinite(cents) || cents < 0)) return msg('Please enter a price like 75 or 75.00, or leave it empty.', 'error');
+      if (active.box.checked && cents === null) return msg('Add a price before switching this on. Offerings without a price stay hidden.', 'error');
       const row = {
-        subject_id: subject.id, format: f.format.value.trim(), short_label: f.short_label.value.trim() || null,
+        subject_id: subject ? subject.id : null,
+        title: standalone ? f.title.value.trim() : (o?.title ?? null),
+        description: standalone ? (f.description.value.trim() || null) : (o?.description ?? null),
+        format: f.format.value.trim(), short_label: f.short_label.value.trim() || null,
         price_cents: cents, price_unit: f.unit.value.trim() || 'per student', sessions: Number(f.sessions.value) || 1,
         sort_order: Number(f.sort.value) || 0, active: active.box.checked,
+        kind: f.kind.value, level: f.level.value || null, pep_tag: f.pep.value, invoice_wording: f.invoice.value.trim() || null,
       };
       save(o ? supabase.from('rbap_offerings').update(row).eq('id', o.id) : supabase.from('rbap_offerings').insert(row),
-        o ? 'Format saved.' : 'Format added.', renderers.rbcourses);
+        o ? 'Saved.' : 'Added.', rerender);
     });
     const controls = [active.label, saveBtn];
     if (o) {
       controls.push(el('button', {
         class: 'btn danger', type: 'button',
-        onclick: () => { if (confirm(`Delete "${o.format}" from ${subject.name}?`)) save(supabase.from('rbap_offerings').delete().eq('id', o.id), 'Format deleted.', renderers.rbcourses); },
+        onclick: () => {
+          const where = subject ? ` from ${subject.name}` : '';
+          if (confirm(`Delete "${label}"${where}?`)) save(supabase.from('rbap_offerings').delete().eq('id', o.id), 'Deleted.', rerender);
+        },
       }, 'Delete'));
     }
     return el('div', { class: 'detail' },
+      standalone ? el('h3', {}, o ? (o.title + (o.active ? '' : (o.price_cents == null ? ' — not priced yet' : ' — not ready'))) : 'New offering') : null,
       el('div', { class: 'form-grid' },
+        standalone ? field('Offering name', f.title) : null,
         field('Format', f.format), field('Short label', f.short_label), field('Price ($)', f.price),
-        field('Price unit', f.unit), field('Sessions', f.sessions), field('Display order', f.sort)),
+        field('Price unit', f.unit), field('Sessions', f.sessions), field('Display order', f.sort),
+        field('Type', f.kind), field('Level', f.level),
+        field('PEP payment route (internal — never shown on the website)', f.pep),
+        field('Invoice line wording', f.invoice, 'wide'),
+        standalone ? field('Description', f.description, 'wide') : null),
       el('div', { class: 'actions' }, ...controls));
+  }
+
+  function standaloneBlock() {
+    const list = rb.offerings.filter((x) => !x.subject_id);
+    const slot = el('div', {});
+    return el('div', { class: 'panel' },
+      el('h3', {}, 'Offerings not tied to one course (Explore, labs)'),
+      el('p', { class: 'muted' }, 'Set a price, then switch on "Ready". These are not listed on the website yet — that comes with the website update. Lab fees are their own line on an invoice; a family can book a lab alone or with a class.'),
+      ...list.map((o) => offeringRow(o, null)),
+      el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => slot.replaceChildren(offeringRow(null, null)) }, 'Add an offering')),
+      slot);
   }
 
   function subjectBlock(s) {
@@ -203,8 +255,141 @@ export function registerRbapAdmin(ctx) {
         el('div', { class: 'actions' }, bios.label, biosSave)),
       ...rb.subjects.map(subjectBlock),
       el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => addSlot.replaceChildren(subjectBlock(null)) }, 'Add a course')),
-      addSlot);
+      addSlot,
+      standaloneBlock());
   });
+
+  // -------------------------------------------------------------------------
+  // Field Trips (2026-12-19, decision DEC-014): one per-student fee covering admission, instruction
+  // and transportation. Food and transport are never separate or optional charges on a trip.
+  // -------------------------------------------------------------------------
+  const TRIP_BUCKET = 'rbap-field-trip-photos';
+  const trips = { list: [] };
+
+  async function loadTrips() {
+    const { data, error } = await supabase.from('rbap_field_trips').select('*')
+      .order('trip_date', { ascending: true, nullsFirst: true }).order('sort_order');
+    if (error) throw error;
+    trips.list = data;
+  }
+
+  function tripBlock(t) {
+    const v = t || {
+      title: '', destination: '', destination_address: '', trip_date: '', start_time: '', end_time: '', meet_point: '',
+      lesson_objective: '', description: '', included: 'Admission, instruction and transportation', price_cents: null,
+      price_unit: 'per student', spots: '', invoice_wording: '', published: false, sort_order: 0,
+    };
+    const hhmm = (x) => (x ? String(x).slice(0, 5) : '');
+    const f = {
+      title: input({ type: 'text', value: v.title, maxlength: '120', placeholder: 'For example: Springs Day' }),
+      destination: input({ type: 'text', value: v.destination, maxlength: '160' }),
+      address: input({ type: 'text', value: v.destination_address || '', maxlength: '300' }),
+      date: input({ type: 'date', value: v.trip_date || '' }),
+      start: input({ type: 'time', value: hhmm(v.start_time) }),
+      end: input({ type: 'time', value: hhmm(v.end_time) }),
+      meet: input({ type: 'text', value: v.meet_point || '', maxlength: '300', placeholder: 'Where families meet or drop off' }),
+      objective: el('textarea', { rows: '3' }, v.lesson_objective || ''),
+      description: el('textarea', { rows: '4' }, v.description || ''),
+      included: input({ type: 'text', value: v.included, maxlength: '200' }),
+      price: input({ type: 'text', inputmode: 'decimal', value: dollars(v.price_cents), placeholder: 'Not priced yet' }),
+      unit: input({ type: 'text', value: v.price_unit, maxlength: '40' }),
+      spots: input({ type: 'number', min: '1', max: '200', value: v.spots ?? '' }),
+      invoice: input({ type: 'text', value: v.invoice_wording || '', maxlength: '200', placeholder: 'Field trip fee — destination, date' }),
+      sort: input({ type: 'number', value: v.sort_order }),
+    };
+    const published = checkbox('Published (listed on the website once the field-trip listing is built)', v.published);
+    const saveBtn = el('button', { class: 'btn primary', type: 'button' }, t ? 'Save trip' : 'Add trip');
+    saveBtn.addEventListener('click', () => {
+      if (!f.title.value.trim() || !f.destination.value.trim()) return msg('Please enter the trip name and the destination.', 'error');
+      const priceText = f.price.value.trim();
+      const cents = priceText ? toCents(priceText) : null;
+      if (cents !== null && (!Number.isFinite(cents) || cents < 0)) return msg('Please enter a price like 20 or 20.00, or leave it empty.', 'error');
+      if (f.start.value && f.end.value && f.end.value <= f.start.value) return msg('The end time must be after the start time.', 'error');
+      if (published.box.checked && (!f.date.value || cents === null || !f.objective.value.trim())) {
+        return msg('To publish a trip it needs a date, a price, and a lesson objective.', 'error');
+      }
+      const row = {
+        title: f.title.value.trim(), destination: f.destination.value.trim(), destination_address: f.address.value.trim() || null,
+        trip_date: f.date.value || null, start_time: f.start.value || null, end_time: f.end.value || null,
+        meet_point: f.meet.value.trim() || null, lesson_objective: f.objective.value.trim() || null,
+        description: f.description.value.trim() || null,
+        included: f.included.value.trim() || 'Admission, instruction and transportation',
+        price_cents: cents, price_unit: f.unit.value.trim() || 'per student',
+        spots: f.spots.value ? Number(f.spots.value) : null,
+        invoice_wording: f.invoice.value.trim() || null, sort_order: Number(f.sort.value) || 0, published: published.box.checked,
+      };
+      save(t ? supabase.from('rbap_field_trips').update(row).eq('id', t.id) : supabase.from('rbap_field_trips').insert(row),
+        t ? 'Trip saved.' : 'Trip added.', renderers.rbtrips);
+    });
+    const parts = [
+      el('h3', {}, t ? `${t.title}${t.trip_date ? ' — ' + t.trip_date : ''}${t.published ? '' : ' (not published)'}` : 'New field trip'),
+      el('div', { class: 'form-grid' },
+        field('Trip name', f.title), field('Destination', f.destination), field('Destination address', f.address),
+        field('Date', f.date), field('Start time', f.start), field('End time', f.end),
+        field('Meeting point', f.meet), field('Price per student ($)', f.price), field('Price unit', f.unit),
+        field('Spots available', f.spots), field('Display order', f.sort),
+        field('What the price includes', f.included, 'wide'),
+        field('Lesson objective (what students will learn — required to publish)', f.objective, 'wide'),
+        field('Description (shown to families)', f.description, 'wide'),
+        field('Invoice line wording', f.invoice, 'wide')),
+      el('p', { class: 'muted' }, 'One price per student covers admission, instruction and transportation. Do not list transport or food as separate charges. If a meal is provided, it is free.'),
+      el('div', { class: 'actions' }, published.label, saveBtn,
+        t ? el('button', {
+          class: 'btn danger', type: 'button',
+          onclick: () => { if (confirm(`Delete the trip "${t.title}"? To keep it for later, untick "Published" instead.`)) save(supabase.from('rbap_field_trips').delete().eq('id', t.id), 'Trip deleted.', renderers.rbtrips); },
+        }, 'Delete trip') : null),
+    ];
+    if (t) parts.push(tripPhotoControls(t));
+    return el('div', { class: 'panel' }, ...parts);
+  }
+
+  function tripPhotoControls(t) {
+    const file = input({ type: 'file', accept: 'image/png,image/jpeg,image/webp' });
+    const upload = el('button', { class: 'btn', type: 'button' }, t.photo_url ? 'Replace photo' : 'Upload photo');
+    upload.addEventListener('click', async () => {
+      const chosen = file.files?.[0];
+      if (!chosen) return msg('Choose a photo first (PNG, JPG or WebP, up to 5 MB).', 'error');
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(chosen.type)) return msg('Please choose a PNG, JPG or WebP photo.', 'error');
+      if (chosen.size > 5 * 1024 * 1024) return msg('That photo is over 5 MB. Please choose a smaller one.', 'error');
+      upload.disabled = true;
+      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[chosen.type];
+      const path = `${t.id}/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from(TRIP_BUCKET).upload(path, chosen, { contentType: chosen.type });
+      if (error) { upload.disabled = false; return fail(error, 'Could not upload the photo'); }
+      const url = supabase.storage.from(TRIP_BUCKET).getPublicUrl(path).data.publicUrl;
+      save(supabase.from('rbap_field_trips').update({ photo_url: url }).eq('id', t.id), 'Photo saved.', renderers.rbtrips);
+    });
+    const remove = t.photo_url ? el('button', {
+      class: 'btn danger', type: 'button',
+      onclick: () => { if (confirm('Remove this trip photo?')) save(supabase.from('rbap_field_trips').update({ photo_url: null }).eq('id', t.id), 'Photo removed.', renderers.rbtrips); },
+    }, 'Remove photo') : null;
+    return el('div', { class: 'detail' },
+      el('h3', {}, 'Trip photo'),
+      t.photo_url
+        ? el('img', { src: t.photo_url, alt: `Photo for ${t.title}`, width: '200', height: '130', style: 'width:200px;height:130px;object-fit:cover;border-radius:10px' })
+        : el('p', { class: 'muted' }, 'No photo yet.'),
+      el('div', { class: 'form-grid' }, field('Photo (PNG, JPG or WebP, up to 5 MB)', file, 'wide')),
+      el('div', { class: 'actions' }, upload, remove));
+  }
+
+  renderers.rbtrips = async () => {
+    const panel = $('panel-rbtrips');
+    panel.replaceChildren(el('p', { class: 'muted' }, 'Loading…'));
+    try {
+      await loadTrips();
+    } catch (e) {
+      return panel.replaceChildren(el('h2', {}, 'Not set up yet'),
+        el('p', { class: 'muted' }, 'Field Trips need the 2026-12-19 database update (rbap_catalog_categories_and_field_trips).'),
+        el('p', { class: 'muted' }, e?.message || ''));
+    }
+    const addSlot = el('div', {});
+    panel.replaceChildren(
+      el('h2', {}, 'Field Trips'),
+      el('p', { class: 'muted' }, 'Add trips here — to the ranch or to other places (springs, parks, museums, partners). A trip can be published once it has a date, a price per student, and a lesson objective. Published trips will be listed on the website once the field-trip listing is built.'),
+      ...trips.list.map(tripBlock),
+      el('div', { class: 'actions' }, el('button', { class: 'btn primary', type: 'button', onclick: () => addSlot.replaceChildren(tripBlock(null)) }, 'Add a field trip')),
+      addSlot);
+  };
 
   // -------------------------------------------------------------------------
   // Picnic & Groups
