@@ -42,6 +42,17 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .home-hero .hero-copy{grid-area:2/1}
 .home-hero .home-hero-logo{grid-area:2/2}
 }
+
+/* Experience invitation only; existing homepage sections remain unchanged. */
+#experience-rebel-ranch .experience-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#experience-rebel-ranch .experience-path{display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden;padding:24px;border:1px solid #284A29;border-radius:20px;background:linear-gradient(180deg,#1D4024,#122A18)}
+#experience-rebel-ranch .experience-path::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#C17F24,#97C459)}
+#experience-rebel-ranch .experience-path .eyebrow{font-size:1rem}
+#experience-rebel-ranch .experience-path h3{margin:0 0 18px;font-size:clamp(1.45rem,2.4vw,2rem);line-height:1.2}
+#experience-rebel-ranch .experience-path p{margin:0 0 24px;font-size:1rem;line-height:1.65}
+#experience-rebel-ranch .experience-path .button{margin-top:auto}
+@media(max-width:700px){#experience-rebel-ranch .experience-paths{grid-template-columns:1fr}#experience-rebel-ranch .experience-path .button{width:100%}}
+
 </style>
 </head>
 <body class="rrm-phase-one"><main>
@@ -50,6 +61,32 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 <h1 id="hero-title">Build A Life That Works for <span>YOU!</span></h1>
 <img class="home-hero-photo home-hero-logo" src="assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png" alt="Rebel Ranch Ministries" width="2000" height="2000">
 <div class="hero-copy"><p class="hero-lead">We help people escape the rat race. Find your tribe. Join a community you can trust.<br><strong>Rebel Responsibly.</strong></p><div class="button-row"><a class="button rebellion" href="#join">Join the Rebellion</a><a class="button secondary" href="#programs">See What We’re Building</a></div></div>
+</div>
+</section>
+
+
+<!-- PAGE DECISION RECORD: homepage / 2026-12-20 / v2 review
+AI-Agent: ChatGPT / Codex. Session: Experience Rebel Ranch homepage invitation.
+Mode: branch-only concept for owner review; no merge or production deployment.
+Authority: website_design_handoff_2026_12_20 v2; DEC-029; latest owner request explicitly approves the previously proposed wild-child learning invitation copy.
+REJECTED: PR 168 / v1 all-populating homepage, seven offering doors, prices, feelings strip, scenic concept replacement hero, and reconstructed program cards. Do not revive.
+PROPOSED: one Experience Rebel Ranch section before the existing Responsible Rebellion section; two paths only.
+APPROVED WORDING: For the wild child. The old soul. The curious mind. plus its full invitation paragraph from this conversation.
+Two-second takeaway: visitors can take a break or learn their own way without losing the wider RRM business/community/program mission.
+Section job: route adults/families/friends to experiences.html and homeschool/unschool/hands-on learners to rebel-ranch-academy.html#hands-on.
+Visual job: readable text and actual clickable routes; no new imagery needed, no invented icons/logos or non-clickable pills.
+Phone: two stacked choices; desktop: two columns. Preserve full text and large tap targets; no crops or text over images.
+Protected: original hero, short about wording, program cards, Join section, shared shell, booking/payment/backend/workflow code.
+Acceptance: source-diff preservation; both destinations and anchor resolve; browser checks for phone/desktop layout, exact copy, link behavior and overflow. Owner visual review and repository release gate remain pending.
+-->
+
+<section class="section" id="experience-rebel-ranch" aria-labelledby="experience-title">
+<div class="wrap">
+<div class="section-head"><h2 id="experience-title">Experience Rebel Ranch</h2></div>
+<div class="experience-paths">
+<article class="experience-path"><h3>Catch a Break</h3><p>For yourself, your partner, your family, your friends.</p><a class="button" href="experiences.html">Catch a Break <span aria-hidden="true">&rarr;</span></a></article>
+<article class="experience-path"><p class="eyebrow">Learn Your Way</p><h3>For the wild child. The old soul. The curious mind.</h3><p>Homeschoolers, unschoolers, free spirits—and families who want something different. Get your hands into something real. Ask questions. Explore how things work. Small groups, personal attention, room to follow your curiosity.</p><a class="button" href="rebel-ranch-academy.html#hands-on">Learn Your Way <span aria-hidden="true">&rarr;</span></a></article>
+</div>
 </div>
 </section>
 
