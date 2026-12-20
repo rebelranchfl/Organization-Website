@@ -74,8 +74,12 @@ export function registerRbapAdmin(ctx) {
   // -------------------------------------------------------------------------
   // Catalog categories (2026-12-19, decisions DEC-001/006/007/018 in rrm_operations.compliance_decisions).
   // The PEP route is internal: it is never shown on the website.
-  const KINDS = [['activity', 'Activity'], ['course', 'Course'], ['lab', 'Lab'], ['kit', 'Take-home kit']];
-  const LEVELS = [['', '—'], ['explore', 'Explore'], ['learn', 'Learn'], ['hands_on', 'Hands-On'], ['lab', 'Lab'], ['kit', 'Kit']];
+  const KINDS = [['activity', 'Activity'], ['course', 'Course'], ['lab', 'Lab'], ['kit', 'Take-home kit'], ['experience', 'Experience']];
+  const LEVELS = [['', '—'], ['explore', 'Explore'], ['learn', 'Learn'], ['hands_on', 'Hands-On'], ['lab', 'Lab'], ['kit', 'Kit'], ['experience', 'Experience']];
+  // Which website door an offering belongs to (DEC-022). Internal.
+  const AUDIENCES = [['', '—'], ['homeschool', 'Homeschool'], ['little_ones', 'Little Ones'], ['families', 'Families'],
+    ['college', 'College / friends'], ['reconnect', 'Reconnect (1 or 2)'], ['couples', 'Couples'],
+    ['learn_to_farm', 'Learn to Live It'], ['gifts', 'Gifts'], ['groups', 'Groups / co-ops']];
   const PEP_TAGS = [
     ['heip_activity', 'HEIP activity'], ['heip_course', 'HEIP course'], ['lab_fee', 'Lab fee'],
     ['elective_equipment', 'Elective equipment (kit)'], ['subscription_kit', 'Subscription kit'], ['none', 'Not PEP'],
@@ -91,6 +95,7 @@ export function registerRbapAdmin(ctx) {
     const v = o || {
       title: '', description: '', format: '', short_label: '', price_cents: null, price_unit: 'per student', sessions: 1,
       sort_order: 10, active: false, kind: standalone ? 'activity' : 'course', level: '', pep_tag: 'none', invoice_wording: '',
+      audience: '', included_people: null, extra_person_cents: null, max_people: null,
     };
     const f = {
       title: input({ type: 'text', value: v.title || '', maxlength: '120' }),
@@ -105,6 +110,10 @@ export function registerRbapAdmin(ctx) {
       level: choice(LEVELS, v.level || ''),
       pep: choice(PEP_TAGS, v.pep_tag),
       invoice: input({ type: 'text', value: v.invoice_wording || '', maxlength: '200', placeholder: 'Home Education Instructional Program tuition — …' }),
+      audience: choice(AUDIENCES, v.audience || ''),
+      included: input({ type: 'number', min: '1', max: '50', value: v.included_people ?? '', placeholder: 'e.g. 4' }),
+      extra: input({ type: 'text', inputmode: 'decimal', value: dollars(v.extra_person_cents), placeholder: 'No extra guests' }),
+      maxPeople: input({ type: 'number', min: '1', max: '50', value: v.max_people ?? '' }),
     };
     const active = checkbox(standalone ? 'Ready (listed on the website once the website update is done)' : 'Shown', v.active);
     const label = o ? (o.title || o.format) : 'this offering';
@@ -116,6 +125,12 @@ export function registerRbapAdmin(ctx) {
       const cents = priceText ? toCents(priceText) : null;
       if (cents !== null && (!Number.isFinite(cents) || cents < 0)) return msg('Please enter a price like 75 or 75.00, or leave it empty.', 'error');
       if (active.box.checked && cents === null) return msg('Add a price before switching this on. Offerings without a price stay hidden.', 'error');
+      const extraText = f.extra.value.trim();
+      const extraCents = extraText ? toCents(extraText) : null;
+      if (extraCents !== null && (!Number.isFinite(extraCents) || extraCents < 0)) return msg('Please enter the extra-person price like 25 or 25.00, or leave it empty.', 'error');
+      const included = f.included.value ? Number(f.included.value) : null;
+      const maxPeople = f.maxPeople.value ? Number(f.maxPeople.value) : null;
+      if (included && maxPeople && maxPeople < included) return msg('The most people allowed must be at least the number the price covers.', 'error');
       const row = {
         subject_id: subject ? subject.id : null,
         title: standalone ? f.title.value.trim() : (o?.title ?? null),
@@ -124,6 +139,7 @@ export function registerRbapAdmin(ctx) {
         price_cents: cents, price_unit: f.unit.value.trim() || 'per student', sessions: Number(f.sessions.value) || 1,
         sort_order: Number(f.sort.value) || 0, active: active.box.checked,
         kind: f.kind.value, level: f.level.value || null, pep_tag: f.pep.value, invoice_wording: f.invoice.value.trim() || null,
+        audience: f.audience.value || null, included_people: included, extra_person_cents: extraCents, max_people: maxPeople,
       };
       save(o ? supabase.from('rbap_offerings').update(row).eq('id', o.id) : supabase.from('rbap_offerings').insert(row),
         o ? 'Saved.' : 'Added.', rerender);
@@ -144,7 +160,8 @@ export function registerRbapAdmin(ctx) {
         standalone ? field('Offering name', f.title) : null,
         field('Format', f.format), field('Short label', f.short_label), field('Price ($)', f.price),
         field('Price unit', f.unit), field('Sessions', f.sessions), field('Display order', f.sort),
-        field('Type', f.kind), field('Level', f.level),
+        field('Type', f.kind), field('Level', f.level), field('Website door (internal)', f.audience),
+        field('People the price covers', f.included), field('Each extra person ($)', f.extra), field('Most people allowed', f.maxPeople),
         field('PEP payment route (internal — never shown on the website)', f.pep),
         field('Invoice line wording', f.invoice, 'wide'),
         standalone ? field('Description', f.description, 'wide') : null),
@@ -155,7 +172,7 @@ export function registerRbapAdmin(ctx) {
     const list = rb.offerings.filter((x) => !x.subject_id);
     const slot = el('div', {});
     return el('div', { class: 'panel' },
-      el('h3', {}, 'Offerings not tied to one course (Explore, labs)'),
+      el('h3', {}, 'Offerings not tied to one course (experiences, Explore, labs, by-request)'),
       el('p', { class: 'muted' }, 'Set a price, then switch on "Ready". These are not listed on the website yet — that comes with the website update. Lab fees are their own line on an invoice; a family can book a lab alone or with a class.'),
       ...list.map((o) => offeringRow(o, null)),
       el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', onclick: () => slot.replaceChildren(offeringRow(null, null)) }, 'Add an offering')),
