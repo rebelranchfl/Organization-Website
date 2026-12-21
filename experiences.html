@@ -44,53 +44,126 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 }
 </style>
 <style>
-.experience-page .cycle-heading .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-.experience-page .experience-hero{padding-block:clamp(3rem,6vw,5rem);background:linear-gradient(180deg,#1D4024,#122A18)}
-.experience-page .experience-intro{max-width:780px}
-.experience-page .experience-intro p{font-size:clamp(1rem,1.8vw,1.2rem)}
-.experience-page .cycle-heading{min-height:3.3em;max-width:1060px;font-size:clamp(2.6rem,6vw,5.6rem);overflow-wrap:normal}
-.experience-page .cycle-control{margin:0 0 24px;padding:8px 12px;border:1px solid #4A7C59;border-radius:4px;background:#28502F;color:#F0EDD8;font:inherit;min-height:44px;cursor:pointer}
-.experience-page .visit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.experience-page .visit-option{padding:24px;border:1px solid #284A29;border-top:3px solid #C17F24;border-radius:20px;background:linear-gradient(180deg,#1D4024,#122A18)}
-.experience-page .visit-option h3{margin:0 0 16px}
-.experience-page .visit-option p{margin:0 0 16px}
-.experience-page .visit-option .visit-price{font-size:1.15rem;font-weight:700;color:#F0EDD8;margin-bottom:4px}
-.experience-page .visit-option .per-person{font-size:.875rem}
-.experience-page .visit-option summary{color:#EF9F27;font-weight:700;cursor:pointer;min-height:44px;padding-block:10px}
-.experience-page .visit-option details p{margin-top:12px}
-.experience-page .visit-note{font-size:.875rem;margin-top:24px}
-.experience-page .feeling-head,.experience-page .feeling-row{display:grid;grid-template-columns:1fr 24px 1fr;gap:18px}
-.experience-page .feeling-head{font-size:clamp(1.5rem,3vw,2.4rem);font-weight:700;margin-bottom:24px}
-.experience-page .feeling-row{padding:16px 0;border-bottom:1px solid #4A7C59}
-.experience-page .feeling-row span:first-child{color:#D7D1B3}
-.experience-page .feeling-row span:last-child{font-weight:700}
-.experience-page .experience-bridge{text-align:center}
-.experience-page .experience-bridge h2{max-width:950px;margin:0 auto 24px}
-@media(max-width:700px){.experience-page .visit-grid{grid-template-columns:1fr}.experience-page .cycle-heading{min-height:4.4em}.experience-page .feeling-head,.experience-page .feeling-row{gap:10px;grid-template-columns:1fr 18px 1fr}}
+/* Experiences page — owner decisions DEC-022..031; docs/rrm-visual-rules.md v2.6 (cards, responsive, carousel, motion).
+   AI-Agent: Claude (claude-opus-5-5) · Session: PEP/HEIP structure for RBAP & RRA offerings (2026-12-20) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.exp-hero{padding-block:clamp(2.5rem,6vw,5rem);background:linear-gradient(180deg,#1D4024 0%,#122A18 100%)}
+.exp-hero-grid{display:grid;gap:clamp(1.25rem,3vw,2rem);align-items:center}
+.exp-hero h1{margin:0;font-size:clamp(2.3rem,5.6vw,4.6rem);line-height:1.06}
+.cycle-stack{display:grid}
+.cycle-line{grid-area:1/1;opacity:0}
+.cycle-line.is-on{opacity:1}
+.exp-frame{display:grid;width:100%;aspect-ratio:5/4;overflow:hidden;border-radius:20px;background:#122A18}
+.exp-frame picture{grid-area:1/1;opacity:0}
+.exp-frame picture.is-on{opacity:1}
+.exp-frame img{width:100%;height:100%;object-fit:cover}
+.is-animating .cycle-line,.is-animating .exp-frame picture{transition:opacity .6s ease}
+.exp-copy p{font-size:clamp(1.05rem,1.8vw,1.2rem)}
+.exp-copy .button-row{margin-top:1.4rem}
+@media(min-width:56rem){
+ .exp-hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"title frame" "copy frame";column-gap:clamp(2rem,4vw,3.5rem)}
+ .exp-hero h1{grid-area:title;align-self:end}
+ .exp-frame{grid-area:frame}
+ .exp-copy{grid-area:copy;align-self:start}
+}
+#experience-options .rrm-carousel{--desktop-cols:3}
+@media(min-width:1200px){#experience-options .rrm-carousel{--desktop-cols:4}}
+.exp-pay-note{margin:24px 0 0;text-align:center;font-size:1rem}
+.rrm-carousel__btn{border:1px solid var(--support-border);border-radius:50%;background:var(--support);color:var(--cream);font-size:1.4rem}
+.rrm-carousel__btn:focus-visible{outline:3px solid var(--gold-bright);outline-offset:3px}
+/* You walk in / You walk out: final (still) state is the default; the animated state is added by script. */
+.shift-list{display:grid;grid-template-columns:1fr;gap:0;max-width:1160px;margin:0 auto;padding:0;list-style:none}
+@media(min-width:700px){.shift-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1.5rem,4vw,3rem)}}
+@media(min-width:1024px){.shift-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shift{display:grid;align-content:start;gap:.2rem;padding:18px 0;border-bottom:1px solid rgba(151,196,89,.35)}
+.shift-from{color:#D7D1B3;font-size:1rem;line-height:1.3;transform-origin:left top}
+.shift-from::after{content:" \2192";color:var(--gold-bright)}
+.shift-to{color:#F0EDD8;font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:800;line-height:1.2}
+.will-shift .shift-from,.will-shift .shift-to{transition:transform .7s ease,opacity .7s ease,color .7s ease}
+.will-shift .shift:not(.shifted) .shift-from{transform:scale(1.6);color:#F0EDD8}
+.will-shift .shift:not(.shifted) .shift-from::after{opacity:0}
+.will-shift .shift:not(.shifted) .shift-to{opacity:0;transform:translateY(.4rem)}
+.exp-closer{text-align:center}
+.exp-closer h2{max-width:950px;margin:0 auto 1rem}
+.exp-closer p{max-width:40rem;margin:0 auto}
+.exp-closer .button-row{justify-content:center}
+.exp-closer .exp-more{display:inline-block;margin-top:1rem;padding:.6rem 0;color:var(--gold-bright);font-weight:700;min-height:44px}
+@media(max-width:700px){.exp-hero .button-row{display:grid}}
 </style>
+<link rel="stylesheet" href="assets/css/rrm-carousel.css">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body class="rrm-phase-one rrm-site-standard experience-page">
-<!-- Concept only: v2 handoff; DEC-028 prices; Private Picnic from public.rbap_settings read 2026-12-20 ($70 / 4, +$10 up to 6). No booking, payment, calendar, catalog or backend changes. AI-Agent: ChatGPT / Codex; Session: Experience Rebel Ranch homepage invitation. -->
+<!-- PAGE DECISION RECORD: experiences.html / 2026-12-20
+AI-Agent: Claude (claude-opus-5-5). Session: PEP/HEIP structure for RBAP & RRA offerings. Took over PR 170 from ChatGPT/Codex on owner instruction; rebuilt the page.
+Authority: DEC-029, DEC-031, copy doc #51 as updated 2026-12-20, prices DEC-028 (Private Picnic at its live rbap_settings price), docs/rrm-visual-rules.md v2.6.
+Headline: cycles once (Find your peace. -> Catch your break. -> Reconnect with what matters.) in under 5 seconds and stops; one 5:4 frame, text beside it on desktop, stacked on phone, no text on photos. Photos: trail by the pond, hammock, sunset (all owner photos). Reduced motion / no script: sunset + "Reconnect with what matters." shown still.
+Cards: shared RRM card + shared carousel. Experiences 1-5 are not bookable online yet; their button opens Contact (owner to decide the launch action). Private Picnic and gift certificates use their existing live booking/payment paths.
+Comparisons: final state shows every pair (small "from", large "to"); with motion allowed, each pair changes in place as it scrolls into view.
+REJECTED, do not revive: Pause headline button; "Reconnect with yourself again."; "This is how we rebel against the work week and the rat race."; "Traffic and sirens -> Birdsong, turtles, wild rabbits"; "...and they start asking..." closer line; "Responsible Rebellion" closer button; empty Gifts card; "Booking information" placeholder panels.
+Status: branch for owner review; noindex until launch; not merged, not deployed.
+-->
 <main>
-<section class="experience-hero"><div class="wrap"><h1 class="cycle-heading"><span id="feeling-headline" aria-hidden="true">Find your peace.</span><span class="sr-only">Find your peace. Catch your break. Reconnect with yourself again.</span></h1><button class="cycle-control" id="cycle-control" type="button" aria-pressed="false">Pause headline</button>
-<div class="experience-intro"><p>Life got crazy, quick. Shoulders so tight the headaches feel normal. You can’t remember the last time you breathed all the way out. SMH.</p><p>Give us a couple hours. Feel what a different way of living actually feels like. Catch the vibe.</p><p>This is how we rebel against the work week and the rat race.</p></div>
-<div class="button-row"><a class="button" href="#experience-options">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div>
+<section class="exp-hero" aria-labelledby="exp-title"><div class="wrap exp-hero-grid" id="exp-hero">
+<h1 id="exp-title"><span class="sr-only">Find your peace. Catch your break. Reconnect with what matters.</span><span class="cycle-stack" aria-hidden="true"><span class="cycle-line">Find your peace.</span><span class="cycle-line">Catch your break.</span><span class="cycle-line is-on">Reconnect with what matters.</span></span></h1>
+<div class="exp-frame">
+<picture><source srcset="assets/images/experiences/experiences-peace-5x4.webp" type="image/webp"><img src="assets/images/experiences/experiences-peace-5x4.jpg" alt="" width="1200" height="960"></picture>
+<picture><source srcset="assets/images/experiences/experiences-break-5x4.webp" type="image/webp"><img src="assets/images/experiences/experiences-break-5x4.jpg" alt="" width="1200" height="960"></picture>
+<picture class="is-on"><source srcset="assets/images/experiences/experiences-reconnect-5x4.webp" type="image/webp"><img src="assets/images/experiences/experiences-reconnect-5x4.jpg" alt="Sunset glowing behind tall pines" width="1200" height="960" fetchpriority="high"></picture>
+</div>
+<div class="exp-copy"><p>Life got crazy, quick. Shoulders so tight the headaches feel normal. You can’t remember the last time you breathed all the way out. SMH.</p><p>Give us a couple hours. Feel what a different way of living actually feels like. Catch the vibe.</p>
+<div class="button-row"><a class="button" href="#experience-options">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div></div>
 </div></section>
-<section class="section" id="experience-options"><div class="wrap"><div class="section-head"><h2>Reconnect.</h2><p>With yourself. With the people you love. With something bigger than your to-do list.</p></div>
-<p class="visit-note">Design preview: new experience bookings are not open here. Launch dates and booking actions are awaiting approval.</p>
-<div class="visit-grid">
-<article class="visit-option"><h3>Reconnect</h3><p>You don’t have to explain why you need it. We already know.</p><p class="visit-price">$75 for one</p><p>1.5 hours</p><details><summary>Booking information</summary><p>This experience is not bookable in this preview. Launch booking details are awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Couples Day</h3><p>Reconnect with the one that matters most.</p><p class="visit-price">$135 per couple</p><p>Golden hour</p><details><summary>Booking information</summary><p>This experience is not bookable in this preview. Launch booking details are awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Unplug Day</h3><p>Phones down. Vibes up. Grab your people and trade the tech for an afternoon that actually recharges you. School can wait.</p><p class="visit-price">$165 up to 4</p><p class="per-person">About $41 a person with 4.</p><details><summary>Booking information</summary><p>This experience is not bookable in this preview. Launch booking details are awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Family Day</h3><p>Remember the good ol’ days? Explore something new, nowhere to be, everybody laughing. Bring them back.</p><p class="visit-price">$165 up to 4</p><p class="per-person">About $41 a person with 4.</p><p>+ $25 each, up to 6</p><details><summary>Booking information</summary><p>This experience is not bookable in this preview. Launch booking details are awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Little Ones</h3><p>Keep them busy. Enjoy these moments together. Get them ready for nap time.</p><p class="visit-price">$65 one grown-up + one child</p><p>+ $20 each extra child · second parent free</p><details><summary>Booking information</summary><p>This experience is not bookable in this preview. Launch booking details are awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Private Picnic</h3><p>The farm is yours. Bring a basket and a blanket. One family or group per reservation, hosted by us, with no crowds and no strangers.</p><p class="visit-price">$70 up to 4</p><p>+ $10 each extra guest, up to 6</p><details><summary>Booking information</summary><p>Private Picnic already has a booking path on the existing site. Its placement in this new page is awaiting approval.</p></details></article>
-<article class="visit-option"><h3>Gifts</h3><details><summary>Gift information</summary><p>Gift options and the launch action for this page are awaiting approval.</p></details></article>
-</div><p class="visit-note">Payments go to Faith, Family &amp; Nature Church, Inc.</p></div></section>
-<section class="section"><div class="wrap"><div class="feeling-head"><span>You walk in</span><span></span><span>You walk out</span></div><div class="feeling-row"><span>Drained</span><span aria-hidden="true">&rarr;</span><span>Energized</span></div><div class="feeling-row"><span>Overstimulated</span><span aria-hidden="true">&rarr;</span><span>Calm</span></div><div class="feeling-row"><span>A million things at once</span><span aria-hidden="true">&rarr;</span><span>One moment at a time</span></div><div class="feeling-row"><span>Lonely</span><span aria-hidden="true">&rarr;</span><span>Connected</span></div><div class="feeling-row"><span>Rushed</span><span aria-hidden="true">&rarr;</span><span>Slowed down</span></div><div class="feeling-row"><span>Traffic and sirens</span><span aria-hidden="true">&rarr;</span><span>Birdsong, turtles, wild rabbits</span></div><div class="feeling-row"><span>Running on empty</span><span aria-hidden="true">&rarr;</span><span>Refreshed</span></div><div class="feeling-row"><span>“What’s next?”</span><span aria-hidden="true">&rarr;</span><span>“What matters?”</span></div><div class="feeling-row"><span>Heavy</span><span aria-hidden="true">&rarr;</span><span>Lighter</span></div></div></section>
-<section class="section experience-bridge"><div class="wrap"><h2>You’ll come to get away.<br>You won’t want to go home.</h2><p>…and they start asking how to live like this every day.</p><div class="button-row" style="justify-content:center"><a class="button" href="index.html#responsible-rebellion">Responsible Rebellion &rarr;</a></div></div></section>
-</main><script src="assets/js/public-shell.js"></script>
 <script>
-(()=>{const lines=['Find your peace.','Catch your break.','Reconnect with yourself again.'];const text=document.getElementById('feeling-headline'),button=document.getElementById('cycle-control');let index=0,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;function label(){button.textContent=paused?'Play headline':'Pause headline';button.setAttribute('aria-pressed',String(paused));}label();const timer=window.setInterval(()=>{if(!paused&&!document.hidden){index=(index+1)%lines.length;text.textContent=lines[index];}},4500);button.addEventListener('click',()=>{paused=!paused;label();});window.addEventListener('pagehide',()=>window.clearInterval(timer),{once:true});})();
-</script></body></html>
+/* Headline: plays once (about 4 seconds) and stops on the last line. Still version if reduced motion. */
+(()=>{const root=document.getElementById('exp-hero');if(!root||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const lines=[...root.querySelectorAll('.cycle-line')],pics=[...root.querySelectorAll('.exp-frame picture')];
+const show=i=>{lines.forEach((l,n)=>l.classList.toggle('is-on',n===i));pics.forEach((p,n)=>p.classList.toggle('is-on',n===i));};
+show(0);requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('is-animating')));
+setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
+</script>
+<section class="section" id="experience-options" aria-labelledby="options-title"><div class="wrap">
+<div class="section-head"><h2 id="options-title">Reconnect.</h2><p>With yourself. With the people you love. With something bigger than your to-do list.</p></div>
+<div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Experiences">
+<div class="rrm-carousel__track">
+<article class="card rrm-choice-card"><h3>Reconnect</h3><p class="rrm-choice-card__line">You don’t have to explain why you need it. We already know.</p><p class="rrm-choice-card__price">$75 for one</p><p class="rrm-choice-card__note">1.5 hours</p><a class="button" href="contact.html">Ask About Dates</a></article>
+<article class="card rrm-choice-card"><h3>Couples Day</h3><p class="rrm-choice-card__line">Reconnect with the one that matters most.</p><p class="rrm-choice-card__price">$135 per couple</p><p class="rrm-choice-card__note">Golden hour · limited dates</p><a class="button" href="contact.html">Ask About Dates</a></article>
+<article class="card rrm-choice-card"><h3>Unplug Day</h3><p class="rrm-choice-card__line">Phones down. Vibes up. Grab your people and trade the tech for an afternoon that actually recharges you. School can wait.</p><p class="rrm-choice-card__price">$165 for up to 4</p><p class="rrm-choice-card__note">About $41 a person with 4.</p><a class="button" href="contact.html">Ask About Dates</a></article>
+<article class="card rrm-choice-card"><h3>Family Day</h3><p class="rrm-choice-card__line">Remember the good ol’ days? Explore something new, nowhere to be, everybody laughing. Bring them back.</p><p class="rrm-choice-card__price">$165 for up to 4</p><p class="rrm-choice-card__note">About $41 a person with 4. +$25 each, up to 6.</p><a class="button" href="contact.html">Ask About Dates</a></article>
+<article class="card rrm-choice-card"><h3>Little Ones</h3><p class="rrm-choice-card__line">Keep them busy. Enjoy these moments together. Get them ready for nap time.</p><p class="rrm-choice-card__price">$65 for one grown-up and one child</p><p class="rrm-choice-card__note">+$20 each extra child. Second parent free.</p><a class="button" href="contact.html">Ask About Dates</a></article>
+<article class="card rrm-choice-card"><h3>Private Picnic</h3><p class="rrm-choice-card__line">The farm is yours. Bring a basket and a blanket. No crowds, no strangers.</p><p class="rrm-choice-card__price">$70 for up to 4</p><p class="rrm-choice-card__note">+$10 each extra guest, up to 6.</p><a class="button" href="roots-boots-animal-poops.html#rb-picnic">Reserve a Picnic</a></article>
+<article class="card rrm-choice-card"><h3>Give It as a Gift</h3><p class="rrm-choice-card__line">Private Picnic gift certificates.</p><p class="rrm-choice-card__price">$70 up to 4 · $90 up to 6</p><a class="button" href="https://www.paypal.com/ncp/payment/4XUTKP2356P8W">Buy a Gift Certificate</a></article>
+</div>
+<div class="rrm-carousel__controls"><button class="rrm-carousel__btn" type="button" data-dir="-1" aria-label="Previous experience">&larr;</button><button class="rrm-carousel__btn" type="button" data-dir="1" aria-label="Next experience">&rarr;</button></div>
+</div>
+<p class="exp-pay-note">Payments go to Faith, Family &amp; Nature Church, Inc.</p>
+</div></section>
+<section class="section" aria-labelledby="shift-title"><div class="wrap">
+<div class="section-head"><h2 id="shift-title">You walk in. You walk out.</h2></div>
+<ul class="shift-list" id="shift-list">
+<li class="shift"><span class="shift-from">Drained</span><span class="shift-to">Energized</span></li>
+<li class="shift"><span class="shift-from">Overstimulated</span><span class="shift-to">Calm</span></li>
+<li class="shift"><span class="shift-from">A million things at once</span><span class="shift-to">One moment at a time</span></li>
+<li class="shift"><span class="shift-from">Lonely</span><span class="shift-to">Connected</span></li>
+<li class="shift"><span class="shift-from">Rushed</span><span class="shift-to">Slowed down</span></li>
+<li class="shift"><span class="shift-from">Traffic and sirens</span><span class="shift-to">Birds chirping, crickets singing</span></li>
+<li class="shift"><span class="shift-from">Running on empty</span><span class="shift-to">Refreshed</span></li>
+<li class="shift"><span class="shift-from">“What’s next?”</span><span class="shift-to">“What matters?”</span></li>
+<li class="shift"><span class="shift-from">Heavy</span><span class="shift-to">Lighter</span></li>
+</ul>
+</div></section>
+<script>
+/* Each pair changes in place as it scrolls into view (under 1 second each). Still list if reduced motion or no support. */
+(()=>{const list=document.getElementById('shift-list');if(!list||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+list.classList.add('will-shift');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;setTimeout(()=>el.classList.add('shifted'),250);io.unobserve(el);}}),{threshold:.6});
+list.querySelectorAll('.shift').forEach(li=>io.observe(li));})();
+</script>
+<section class="section exp-closer" aria-labelledby="closer-title"><div class="wrap">
+<h2 id="closer-title">You’ll come to get away.<br>You won’t want to go home.</h2>
+<p>Then you’ll start asking how to live like this every day.</p>
+<div class="button-row"><a class="button" href="#experience-options">Pick Your Break</a></div>
+<a class="exp-more" href="index.html#responsible-rebellion">How we live like this <span aria-hidden="true">&rarr;</span></a>
+</div></section>
+</main><script src="assets/js/public-shell.js"></script>
+<script src="assets/js/rrm-carousel.js" defer></script>
+</body></html>

@@ -72,7 +72,7 @@ Not allowed on choice cards: eyebrow labels above the title, multi-sentence para
 
 - Every card in a row uses the same RRM card surface, border, top accent, radius and padding, even when the cards lead to programs with their own brands. The program is shown by its logo, not by changing the card's colors, unless the owner approves a specific exception.
 - Cards in one row are the same height; buttons line up along the bottom.
-- Pages must use the shared `.card` styles in `assets/css/public-surface.css` (and their `.card-grid` / `.path-grid` layouts). Do not write one-off card styles inside a page. If the shared styles are missing something a page needs, add it to the shared file so every page gets it.
+- RRM pages must use the shared `.card.rrm-choice-card` styles in `assets/css/public-surface.css` (added 2026-12-20). Do not write one-off card styles inside a page. If the shared styles are missing something a page needs, add it to the shared file so every page gets it.
 
 ## Responsive behavior (owner decision 2026-12-20)
 
@@ -97,7 +97,7 @@ Use a carousel only for a row of comparable cards that is too long to show at on
 - No automatic sliding. Visitors move it themselves.
 - Works by swipe, mouse/trackpad scroll, arrow buttons and keyboard (Tab to each card; arrow buttons are real buttons with labels). Nothing important is reachable only by swiping.
 - Optional position dots are real clickable controls; if they are only decoration, leave them out.
-- Uses one shared carousel style in `assets/css/public-surface.css`, not page-specific code. That shared style does not exist yet (2026-12-20): the first page that needs a carousel adds it to the shared file, built to this standard, for every later page to reuse.
+- Uses the one shared carousel: layout in `assets/css/rrm-carousel.css` and behavior in `assets/js/rrm-carousel.js` (added 2026-12-20). They hold layout and motion only, so any program brand can use them and style its own cards and buttons. No page-specific carousel code.
 
 ## Actions and program routing
 
