@@ -195,7 +195,7 @@ Acceptance: visit all six cards at phone/desktop widths, both directions and wra
  const navigation=carousel.querySelector('.program-carousel-navigation'),pagination=carousel.querySelector('.program-pagination');
  const count=carousel.querySelector('.program-carousel-count'),announcement=carousel.querySelector('.program-carousel-announcement');
  if(slides.length<2)return;
- let index=0,frame=0,resizeFrame=0;
+ let index=0,frame=0,resizeFrame=0,pending=null;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  const pages=slides.map((slide,i)=>{
    slide.hidden=false;slide.setAttribute('role','group');slide.setAttribute('aria-roledescription','slide');
@@ -206,14 +206,14 @@ Acceptance: visit all six cards at phone/desktop widths, both directions and wra
  });
  function update(requested,announce){
    index=requested;
-   slides.forEach((slide,i)=>{slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index));pages[i].setAttribute('aria-current',String(i===index));});
+   slides.forEach((slide,i)=>{slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index));pages[i].setAttribute('aria-current',String(i===index));if(i!==index){slide.querySelector('.program-trigger').setAttribute('aria-expanded','false');slide.querySelector('.program-panel').hidden=true;}});
    count.textContent=(index+1)+' of '+slides.length;
    if(announce)announcement.textContent=slides[index].getAttribute('aria-label');
  }
  function show(requested,instant=false){
    const target=(requested+slides.length)%slides.length;
    const moveFocus=slides.some(slide=>slide.contains(document.activeElement));
-   update(target,true);
+   pending=target;update(target,true);
    grid.scrollTo({left:slides[target].offsetLeft,behavior:instant||reduced.matches?'instant':'smooth'});
    if(moveFocus)slides[target].querySelector('.program-trigger').focus({preventScroll:true});
  }
@@ -226,10 +226,12 @@ Acceptance: visit all six cards at phone/desktop widths, both directions and wra
  });
  grid.addEventListener('scroll',()=>{
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
+     if(pending!==null){if(Math.abs(slides[pending].offsetLeft-grid.scrollLeft)<2)pending=null;else return;}
      const nearest=slides.reduce((best,slide,i)=>Math.abs(slide.offsetLeft-grid.scrollLeft)<Math.abs(slides[best].offsetLeft-grid.scrollLeft)?i:best,0);
      if(nearest!==index)update(nearest,true);
    });
  },{passive:true});
+ grid.addEventListener('pointerdown',()=>{pending=null;},{passive:true});grid.addEventListener('wheel',()=>{pending=null;},{passive:true});
  const resize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>grid.scrollTo({left:slides[index].offsetLeft,behavior:'instant'}));};
  if('ResizeObserver'in window)new ResizeObserver(resize).observe(grid);else window.addEventListener('resize',resize);
 })();
