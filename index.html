@@ -44,7 +44,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 }
 
 /* Experience invitation only; existing homepage sections remain unchanged. */
-#experience-rebel-ranch .experience-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#experience-rebel-ranch .experience-paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 #experience-rebel-ranch .experience-path{display:flex;flex-direction:column;align-items:flex-start;position:relative;overflow:hidden;padding:24px;border:1px solid #284A29;border-radius:20px;background:linear-gradient(180deg,#1D4024,#122A18)}
 #experience-rebel-ranch .experience-path::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#C17F24,#97C459)}
 #experience-rebel-ranch .experience-path .eyebrow{font-size:1rem}
@@ -53,6 +53,18 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 #experience-rebel-ranch .experience-path .button{margin-top:auto}
 @media(max-width:700px){#experience-rebel-ranch .experience-paths{grid-template-columns:1fr}#experience-rebel-ranch .experience-path .button{width:100%}}
 
+
+
+/* Creation Station retains its own public brand within the homepage invitation. */
+#experience-rebel-ranch .experience-creation{background:linear-gradient(145deg,#23043d 0%,#46106e 48%,#7f2586 100%);border-color:#65299a;font-family:"Segoe UI",Arial,sans-serif}
+#experience-rebel-ranch .experience-creation::before{background:linear-gradient(135deg,#f04b98 0%,#ff756d 20%,#f7c94c 43%,#b7d957 65%,#55d7d1 100%)}
+#experience-rebel-ranch .experience-creation h3{color:#fff}
+#experience-rebel-ranch .experience-creation p{color:#e7d6ef}
+#experience-rebel-ranch .experience-creation-logo{width:112px;height:112px;object-fit:contain;margin-bottom:18px}
+#experience-rebel-ranch .experience-creation .button{border:0;border-radius:.85rem;background:linear-gradient(135deg,#f04b98 0%,#ff756d 52%,#f7c94c 100%);color:#2f1634;box-shadow:0 .8rem 2rem rgba(36,4,63,.11);transition:transform .2s}
+#experience-rebel-ranch .experience-creation .button:hover,#experience-rebel-ranch .experience-creation .button:focus-visible{background:linear-gradient(135deg,#7b36ad 0%,#542083 48%,#2b0848 100%);color:#fff;transform:translateY(-2px)}
+#experience-rebel-ranch .experience-creation .button:focus-visible{outline:3px solid #55d7d1;outline-offset:4px}
+@media(min-width:701px) and (max-width:1000px){#experience-rebel-ranch .experience-paths{grid-template-columns:1fr}}
 
 /* Manual one-card program carousel. Exact existing arrow gold: --gold-bright / #EF9F27. */
 #programs .program-title{color:var(--gold-bright)}
@@ -99,12 +111,20 @@ Protected: original hero, short about wording, program cards, Join section, shar
 Acceptance: source-diff preservation; both destinations and anchor resolve; browser checks for phone/desktop layout, exact copy, link behavior and overflow. Owner visual review and repository release gate remain pending.
 -->
 
+<!-- PAGE DECISION RECORD ADDENDUM / 2026-12-20: THIRD EXPERIENCE PATH
+AI-Agent: Codex; Session: website-design-handoff-2026-12-20.
+Owner authorized adding the missing Creation Station homepage path in PR 170. Exact approved heading, sentence and button route to creation.html. Existing two paths, hero, programs, shared shell, booking and backend are protected.
+Job/audience: creative kids' parents recognize an option that supports creativity and gives parents breathing room. Asset: exact logo from creation.html; purple, rainbow and borderless primary gradient from Creation Station public visual authority. No RRM restyling of Creation Station.
+Composition: three columns on wide desktop; single column below 1001px; existing card hierarchy retained. No added offer list, prices or nonclickable pills. Earlier v1 full-homepage redesign remains rejected.
+Acceptance: inspect exact three paths, logo load, phone/desktop wrapping, no horizontal overflow, and follow See Creation Station to the actual branded destination. Independent visual review and owner release approval remain pending; no merge or deployment authorized.
+-->
 <section class="section" id="experience-rebel-ranch" aria-labelledby="experience-title">
 <div class="wrap">
 <div class="section-head"><h2 id="experience-title">Experience Rebel Ranch</h2></div>
 <div class="experience-paths">
 <article class="experience-path"><h3>Catch a Break</h3><p>For yourself, your partner, your family, your friends.</p><a class="button" href="experiences.html">Catch a Break <span aria-hidden="true">&rarr;</span></a></article>
 <article class="experience-path"><p class="eyebrow">Learn Your Way</p><h3>For the wild child. The old soul. The curious mind.</h3><p>Homeschoolers, unschoolers, free spirits—and families who want something different. Get your hands into something real. Ask questions. Explore how things work. Small groups, personal attention, room to follow your curiosity.</p><a class="button" href="rebel-ranch-academy.html#hands-on">Learn Your Way <span aria-hidden="true">&rarr;</span></a></article>
+<article class="experience-path experience-creation"><img class="experience-creation-logo" src="assets/creation-station-logo.png" alt="Creation Station" width="220" height="220" loading="lazy"><h3>Got creative kids?</h3><p>We support their creativity while you take a breather or catch up on laundry.</p><a class="button" href="creation.html">See Creation Station <span aria-hidden="true">&rarr;</span></a></article>
 </div>
 </div>
 </section>
