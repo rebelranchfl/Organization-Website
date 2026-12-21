@@ -1,7 +1,7 @@
 # Rebel Ranch Ministries Visual Rules
 
 **Status:** Approved and locked  
-**Version:** 2.4
+**Version:** 2.5 (2026-12-20: card content standard, responsive behavior standard, carousel standard)
 **Current rollout:** Phase 1 public surfaces plus the owner-approved Programs Hub extension (`programs.html`). This governs which pages receive the current RRM public styling and structural rebuilds; it does not restrict which already-approved program pages may be linked as destinations.  
 **Authority:** This document supersedes conflicting public-site surface guidance in `brand-guide.md` and `site-design-system.md`.
 
@@ -58,6 +58,46 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Form-specific borders, corner radii, fields, and spacing remain as established unless separately approved; only the form surface uses the standard fade.
 - All approved RRM cards use the same surface fade unless an owner-approved program-specific rule explicitly says otherwise.
 - Card-shadow treatment is intentionally deferred pending visual review; do not change it as part of this standard.
+
+### Card content standard (owner decision 2026-12-20)
+
+Cards that sit side by side as choices (paths, programs, offerings) must be built the same way. A card that is missing a part, or adds an extra part, fails.
+
+1. **Mark** — the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).
+2. **Title** — short, using the card heading size.
+3. **One-line description — required on every card.** One sentence, about 15 words or fewer. No card in a row may be missing it.
+4. **One action button** — its label says what happens next and does not repeat the title (for example "See Experiences", not a second "Catch a Break").
+
+Not allowed on choice cards: eyebrow labels above the title, multi-sentence paragraphs, lists, prices on home-page path cards, or extra buttons. Longer explanations belong on the page the card links to.
+
+- Every card in a row uses the same RRM card surface, border, top accent, radius and padding, even when the cards lead to programs with their own brands. The program is shown by its logo, not by changing the card's colors, unless the owner approves a specific exception.
+- Cards in one row are the same height; buttons line up along the bottom.
+- Pages must use the shared `.card` styles in `assets/css/public-surface.css` (and their `.card-grid` / `.path-grid` layouts). Do not write one-off card styles inside a page. If the shared styles are missing something a page needs, add it to the shared file so every page gets it.
+
+## Responsive behavior (owner decision 2026-12-20)
+
+Every RRM public page must adapt automatically to any screen size, and keep adapting while a window is resized, with no reload.
+
+- **Fluid at every width from 320px to 1920px**, not only at a few test sizes. Nothing may depend on the size the page was first opened at.
+- Use flexible layouts (CSS grid/flex, percentages, `min()`, `clamp()`, `aspect-ratio`). Do not use fixed pixel widths for content areas, cards or images. Do not use JavaScript to set sizes once on page load.
+- No sideways scrolling at any width. Text never overflows or is cut off. Images keep their shape (`aspect-ratio` with `object-fit: cover` and a set focal point) and are never stretched.
+- Columns step down naturally: cards in a row go from several columns on wide screens to one column on phones, and stay equal height within a row.
+- Buttons and other tap targets are at least 44×44px on phones.
+- **Required check before any page change is called done:** screenshots at 360, 390, 768, 1024, 1280 and 1440px wide, plus a live resize check — open the page wide, drag the window narrow and back, and confirm the layout follows without breaking, overlapping or leaving gaps. This adds to the phone and desktop checks in `site-design-system.md` section 10.
+
+## Carousels (owner decision 2026-12-20)
+
+Use a carousel only for a row of comparable cards that is too long to show at once on a small screen. Carousels follow the card content standard above.
+
+- **Phone:** about one card (≈85% of the screen width) shows at a time, with the edge of the next card visible so visitors can tell there is more. Cards snap into place when swiped (`scroll-snap`).
+- **Tablet:** about two and a half cards show.
+- **Desktop:** when the cards fit, show them all in a grid with no sliding. When they do not fit, show previous/next arrow buttons; arrows hide or disable at the ends.
+- Card width is set by the screen width and recalculates live as the window changes size (see Responsive behavior). Never fixed card widths.
+- All cards in a carousel are the same height.
+- No automatic sliding. Visitors move it themselves.
+- Works by swipe, mouse/trackpad scroll, arrow buttons and keyboard (Tab to each card; arrow buttons are real buttons with labels). Nothing important is reachable only by swiping.
+- Optional position dots are real clickable controls; if they are only decoration, leave them out.
+- Uses one shared carousel style in `assets/css/public-surface.css`, not page-specific code. That shared style does not exist yet (2026-12-20): the first page that needs a carousel adds it to the shared file, built to this standard, for every later page to reuse.
 
 ## Actions and program routing
 
