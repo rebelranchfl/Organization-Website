@@ -149,7 +149,8 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 </div>
 <p class="exp-pay-note">Payments go to Faith, Family &amp; Nature Church, Inc.</p>
 </div></section>
-<section class="section shift-section" id="shift-section" aria-labelledby="shift-title"><div class="wrap">
+<!-- HIDDEN 2026-12-23 by owner: the walk-in/walk-out section is hidden until an image-based design replaces the plain word swap. Handoff: Master Handoff Register key walk_in_walk_out_visual_handoff_2026_12_23. Remove the hidden attribute only with owner approval. -->
+<section class="section shift-section" id="shift-section" aria-labelledby="shift-title" hidden><div class="wrap">
 <div class="section-head"><h2 id="shift-title">You walk in. You walk out.</h2></div>
 <ul class="shift-list" id="shift-list">
 <li class="shift"><span class="shift-from">Drained</span><span class="shift-to">Energized</span></li>
@@ -169,7 +170,7 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
    next: "Drained" -> "Energized" -> "Overstimulated" -> "Calm" ... Visitor sets the pace; nothing runs on a timer.
    Reduced motion or no script: the plain list of pairs above stays (still version). */
 (()=>{const sec=document.getElementById('shift-section'),list=document.getElementById('shift-list');
-if(!sec||!list||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if(!sec||sec.hidden||!list||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const pairs=[...list.querySelectorAll('.shift')].map(li=>[li.querySelector('.shift-from').textContent,li.querySelector('.shift-to').textContent]);
 const wrap=document.createElement('div');wrap.className='scrolly';wrap.style.setProperty('--steps',pairs.length);wrap.setAttribute('aria-hidden','true');
 const stage=document.createElement('div');stage.className='scrolly-stage';
