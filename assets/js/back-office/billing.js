@@ -4,6 +4,7 @@
 // account server-side; nothing here is a security boundary. Records do not post to Zoho Books.
 // Saved items are owner-managed; courses and workshops come live from the website catalog (one price list).
 import { supabase } from "../supabase-client.js";
+import { emailHtml } from "./billing-email.js?v=1";
 
 const LOGO = "assets/brand/Faith%20Family%20Nature%20Church/ffn-church-logo.png";
 // Default wording. The owner can change every label; changes are stored in settings.lab.
@@ -11,7 +12,7 @@ const LABELS = {
   invoice: "Invoice", receipt: "Payment Receipt", invNo: "Invoice number", recNo: "Receipt number",
   invDate: "Invoice date", recDate: "Receipt date", dueDate: "Due date", terms: "Payment terms", forInv: "Applied to invoice",
   billTo: "Bill to", receivedFrom: "Received from", item: "Description", qty: "Quantity", rate: "Unit price", amount: "Amount",
-  sub: "Subtotal", disc: "Discount", total: "Total", paid: "Payments applied", bal: "Balance due", received: "Amount received",
+  sub: "Subtotal", disc: "Discount", salesTax: "Sales tax", total: "Total", paid: "Payments applied", bal: "Balance due", received: "Amount received",
   pay: "Payment details", tendered: "Cash tendered", change: "Change due", notes: "Memo", tc: "Terms and conditions", tax: "Tax ID",
   stPaid: "Paid in full", stPart: "Partially paid", stOpen: "Open", stVoid: "Void",
 };
@@ -21,6 +22,8 @@ const DEFAULTS = () => ({
   pre: { invoice: "FFN-INV-", receipt: "FFN-REC-" }, notes: "Thanks for your business.",
   tc: "We offer 10% cash discounts. 3% fee on all transactions. Payment Plans available upon request. Payment plans are subject to approval.",
   lab: { ...LABELS }, fields: [], sections: [],
+  // Florida 6% + Gilchrist surtax (Dept. of Revenue DR-15DSS: 1% for 2026, 2% for 2027). Owner edits these.
+  rates: [{ n: "Gilchrist County, FL 2026", r: "7" }, { n: "Gilchrist County, FL 2027", r: "8" }],
   m: [{ n: "Cash", cash: true, r: "" }, { n: "Cash App", r: "Cash App reference number" }, { n: "PayPal", r: "PayPal transaction ID" },
     { n: "Zelle", r: "Zelle confirmation number" }, { n: "Venmo", r: "Venmo transaction ID" }, { n: "Check", r: "Check number" },
     { n: "Card", r: "Card authorization code" }, { n: "Other", r: "Reference number" }],
@@ -44,8 +47,10 @@ const plain = (v) => (v / 100).toFixed(2);
 const lineTotal = (i) => Math.round((parseFloat(i.q) || 0) * cents(i.r));
 function calc(d) {
   const sub = d.items.reduce((s, i) => s + lineTotal(i), 0), dis = Math.round(sub * (parseFloat(d.disc) || 0) / 100), adj = cents(d.adj);
-  const total = sub - dis + adj, paid = d.pays.reduce((s, p) => s + cents(p.amt), 0);
-  return { sub, dis, adj, total, paid, bal: total - paid };
+  const rate = Math.max(0, parseFloat(d.taxRate) || 0), base = d.items.reduce((s, i) => s + (i.tx ? lineTotal(i) : 0), 0);
+  const tax = Math.round((base - Math.round(base * (parseFloat(d.disc) || 0) / 100)) * rate / 100 + 1e-9);
+  const total = sub - dis + adj + tax, paid = d.pays.reduce((s, p) => s + cents(p.amt), 0);
+  return { sub, dis, adj, rate, tax, total, paid, bal: total - paid };
 }
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const fmt = (s) => { if (!s) return ""; const [y, a, b] = s.split("-").map(Number); return new Date(Date.UTC(y, a - 1, b, 12)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
@@ -59,12 +64,14 @@ export async function renderBilling(helpers) {
     $("panel-billing").textContent = "Loading…";
     try { await load(); } catch (e) { $("panel-billing").textContent = ""; return notice(e.message, "error"); }
     addEventListener("beforeunload", (e) => { if (st.dirty) e.preventDefault(); });
-  }
+  } else freshen();
   draw();
 }
+// Website prices are re-read every time a document, the item list or this tab is opened.
+async function refreshItems() { const c = await rpc("rrm_bo_billing_items"); st.items = c.items || []; st.programs = c.programs || []; }
+const freshen = () => refreshItems().then(() => { if (st.view === "edit" && !$("bl-form")?.contains(document.activeElement)) form(); if (st.view === "items") draw(); }, (e) => notice("Website prices could not be refreshed: " + e.message, "error"));
 async function load() {
-  const [r, c] = await Promise.all([rpc("rrm_bo_billing_load"), rpc("rrm_bo_billing_items")]);
-  st.items = c.items || []; st.programs = c.programs || [];
+  const [r] = await Promise.all([rpc("rrm_bo_billing_load"), refreshItems()]);
   const base = DEFAULTS(), s = r.settings || {};
   st.set = { ...base, ...s, pre: { ...base.pre, ...s.pre }, lab: { ...base.lab, ...s.lab } };
   st.rows = r.documents || []; st.loaded = true;
@@ -78,9 +85,9 @@ function saveSettings() {
 }
 const say = (t) => { const n = $("bl-say"); if (n) n.textContent = t; };
 const touch = () => { st.dirty = true; say("Not saved yet."); };
-const fromRow = (r) => ({ ...copy(r.data), id: r.id, kind: r.kind, no: r.number, date: r.doc_date, to: r.customer, voided: !!r.voided_at, reason: r.void_reason, upd: r.updated_at });
+const fromRow = (r) => ({ ...copy(r.data), id: r.id, kind: r.kind, no: r.number, date: r.doc_date, to: r.customer, voided: !!r.voided_at, reason: r.void_reason, upd: r.updated_at, emails: r.emails || [] });
 async function saveDoc() {
-  const d = st.d, { id, kind, no, date, to, voided, reason, upd, ...data } = d;
+  const d = st.d, { id, kind, no, date, to, voided, reason, upd, emails, ...data } = d;
   const b = $("bl-save"); if (b) b.disabled = true;
   try {
     const r = await rpc("rrm_bo_billing_save", { p_id: id || null, p_kind: kind, p_number: no || null, p_doc_date: date || null, p_customer: to || "", p_data: data, p_expected: upd || null });
@@ -97,15 +104,15 @@ function guard(next) {
 const payment = (d) => { const m = st.set.m[0] || { n: "Other", r: "Reference number" }; return { m: m.n, cash: !!m.cash, rl: m.r, amt: plain(Math.max(0, calc(d).bal)), tend: "", ref: "", date: today() }; };
 function blank(kind) {
   const inv = kind === "invoice", s = st.set;
-  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", contact: "", items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
+  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", email: "", contact: "", taxRate: "", taxPlace: "", items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
     notes: s.notes, tc: inv ? s.tc : "", tax: false, fields: copy(s.fields), sections: copy(s.sections) };
   if (!inv) d.pays = [{ ...payment(d), amt: "" }];
   return d;
 }
-const show = (d, dirty) => { st.d = d; st.dirty = !!dirty; st.view = "edit"; draw(); };
+const show = (d, dirty) => { st.d = d; st.dirty = !!dirty; st.view = "edit"; draw(); freshen(); };
 const create = (k) => guard(() => show(blank(k), false));
 const duplicate = (kind, forInv) => guard(() => {
-  const src = st.d, n = copy(src); for (const k of ["id", "voided", "reason", "upd"]) delete n[k];
+  const src = st.d, n = copy(src); for (const k of ["id", "voided", "reason", "upd", "emails"]) delete n[k];
   Object.assign(n, { kind, no: "", date: today() });
   if (forInv) { Object.assign(n, { forInv: src.no, tc: "", due: "", terms: "" }); if (!n.pays.length) n.pays = [payment(n)]; }
   else { n.pays = []; delete n.forInv; if (kind === "invoice") n.due = today(); }
@@ -119,10 +126,11 @@ const L = (k) => editable(() => st.set.lab[k], (v) => { st.set.lab[k] = v; });
 const kv = (a, b, c = "") => el("div", { class: "bl-kv " + c }, el("span", {}, a), el("span", {}, b));
 const extra = (d, at) => d.fields.filter((f) => f.at === at && f.v).map((f) => kv(f.l, f.v));
 const extraSec = (d, at) => d.sections.filter((f) => f.at === at && (f.h || f.t)).map((f) => el("div", { class: "bl-sec" }, f.h ? el("h3", {}, f.h) : null, el("div", { class: "bl-pre" }, f.t)));
+const statusOf = (d, x) => (d.voided ? ["stVoid", "void"] : x.total > 0 && x.bal <= 0 ? ["stPaid", ""] : x.paid > 0 ? ["stPart", "due"] : ["stOpen", "due"]);
 function paper() {
   const P = $("bl-paper"); if (!P) return;
   const d = st.d, s = st.set, x = calc(d), R = d.kind === "receipt"; P.style.setProperty("--acc", s.acc);
-  const status = d.voided ? ["stVoid", "void"] : x.total > 0 && x.bal <= 0 ? ["stPaid", ""] : x.paid > 0 ? ["stPart", "due"] : ["stOpen", "due"];
+  const status = statusOf(d, x);
   fill(P,
     el("div", { class: "bl-lh" }, el("img", { src: s.logo || LOGO, alt: s.name + " logo" }), el("div", {},
       el("div", { class: "bl-n" }, editable(() => s.name, (v) => { s.name = v; })), s.tag ? el("div", { class: "bl-tg" }, editable(() => s.tag, (v) => { s.tag = v; })) : null,
@@ -135,7 +143,8 @@ function paper() {
       extraSec(d, "above"),
       el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, L("item")), el("th", { class: "bl-r" }, L("qty")), el("th", { class: "bl-r" }, L("rate")), el("th", { class: "bl-r" }, L("amount")))),
         el("tbody", {}, d.items.map((i) => el("tr", {}, el("td", {}, i.n || "—", i.d ? el("small", {}, i.d) : null), el("td", { class: "bl-r" }, i.q), el("td", { class: "bl-r" }, money(cents(i.r))), el("td", { class: "bl-r" }, money(lineTotal(i))))))),
-      el("div", { class: "bl-tot" }, x.dis || x.adj ? kv(L("sub"), money(x.sub)) : null, x.dis ? kv(el("span", {}, L("disc"), ` (${d.disc}%)`), "-" + money(x.dis)) : null, x.adj ? kv(d.adjL, money(x.adj)) : null,
+      el("div", { class: "bl-tot" }, x.dis || x.adj || x.rate ? kv(L("sub"), money(x.sub)) : null, x.dis ? kv(el("span", {}, L("disc"), ` (${d.disc}%)`), "-" + money(x.dis)) : null, x.adj ? kv(d.adjL, money(x.adj)) : null,
+        x.rate ? kv(el("span", {}, L("salesTax"), ` (${x.rate}%${d.taxPlace ? ", " + d.taxPlace : ""})`), money(x.tax)) : null,
         kv(L("total"), money(x.total)), x.paid ? kv(L("paid"), "-" + money(x.paid)) : null, kv(L("bal"), money(x.bal), "bl-big"), extra(d, "tot")),
       d.pays.length || extra(d, "pay").length ? el("div", { class: "bl-pay" }, el("h3", {}, L("pay")), d.pays.map((p) => {
         const t = cents(p.tend), a = cents(p.amt);
@@ -157,6 +166,7 @@ function field(o, k, label, { wide, area, set, after, ...attrs } = {}) {
 function choose(label, options, value, on) {
   return el("label", { class: "field" }, label, el("select", { onchange: (e) => on(e.target.value) }, options.map(([v, t]) => el("option", { value: v, selected: v === value }, t))));
 }
+const check = (label, on, change) => { const c = el("input", { type: "checkbox", onchange: (e) => change(e.target.checked) }); c.checked = !!on; return el("label", { class: "bl-chk bl-w" }, c, label); };
 const DEC = { inputmode: "decimal" };
 // Shared editor for owner-added fields and sections (one document, or the starting set for new documents).
 function extrasEditor(o, change, set) {
@@ -168,30 +178,43 @@ function extrasEditor(o, change, set) {
     el("div", { class: "row-actions" }, btn("Add a field", () => { o.fields.push({ l: "", v: "", at: "top" }); change(); }), btn("Add a section", () => { o.sections.push({ h: "", t: "", at: "below" }); change(); })),
   ];
 }
-const usable = () => [...st.programs.map((p, n) => ({ ...p, id: "p" + n, category: PROGRAMS })), ...st.items.filter((i) => i.active)];
+const usable = () => [...st.programs.map((p) => ({ ...p, id: p.key, category: PROGRAMS })), ...st.items.filter((i) => i.active)];
 // One line's item list: grouped choices. Choosing copies name, detail and price onto the line.
 function picker(line) {
   const groups = {}; for (const i of usable()) (groups[i.category] ||= []).push(i);
-  const pick = el("select", { onchange: () => { const i = usable().find((x) => x.id === pick.value); if (!i) return; line.n = i.name; line.d = i.detail || ""; line.r = plain(i.price_cents); if (!parseFloat(line.q)) line.q = "1"; redraw(); } },
+  const pick = el("select", { onchange: () => { const i = usable().find((x) => x.id === pick.value); if (!i) return; line.n = i.name; line.d = i.detail || ""; line.r = plain(i.price_cents); line.tx = !!i.taxable; if (i.key) line.k = i.key; else delete line.k; if (!parseFloat(line.q)) line.q = "1"; redraw(); } },
     el("option", { value: "" }, "Choose a saved item…"), Object.entries(groups).map(([g, list]) => el("optgroup", { label: g }, list.map((i) => el("option", { value: i.id }, `${i.name} · ${money(i.price_cents)}${i.per ? " " + i.per : ""}`)))));
   return el("label", { class: "field bl-w" }, "Saved items", pick);
 }
+// A line chosen from the website list is compared with the website each time it is shown. It is never changed
+// silently, because a customer may already have this document.
+function syncNote(line) {
+  if (!line.k) return null;
+  const p = st.programs.find((x) => x.key === line.k);
+  if (!p) return el("p", { class: "hint" }, "This is no longer offered on your website.");
+  const price = cents(line.r) !== p.price_cents, words = line.n !== p.name || (line.d || "") !== (p.detail || "");
+  if (!price && !words) return null;
+  return el("div", { class: "hint" }, price ? `Your website price is ${money(p.price_cents)}.` : "The wording on your website is different.",
+    el("div", { class: "row-actions" }, btn("Update to match website", () => { line.n = p.name; line.d = p.detail || ""; line.r = plain(p.price_cents); redraw(); }, "small")));
+}
 function itemDialog(item, after) {
-  const x = { name: item.name || "", detail: item.detail || "", category: item.category || "", price: item.price_cents == null ? "" : plain(item.price_cents), active: item.active !== false };
+  const x = { name: item.name || "", detail: item.detail || "", category: item.category || "", price: item.price_cents == null ? "" : plain(item.price_cents), active: item.active !== false, taxable: !!item.taxable };
   const F = (k, label, a = {}) => { const { area, ...r } = a, i = el(area ? "textarea" : "input", r); i.value = x[k]; i.addEventListener("input", () => { x[k] = i.value; }); return el("label", { class: "field bl-w", style: "margin-bottom:10px" }, label, i); };
   const on = el("input", { type: "checkbox", onchange: (e) => { x.active = e.target.checked; } }); on.checked = x.active;
+  const tx = el("input", { type: "checkbox", onchange: (e) => { x.taxable = e.target.checked; } }); tx.checked = x.taxable;
   const err = el("p", { class: "bl-err", role: "alert" });
   const cats = [...new Set(["Merch", "Ranch store", ...st.items.map((i) => i.category)])].sort();
   const save = btn(item.id ? "Save item" : "Add item", async () => {
     if (!/\d/.test(x.price)) { err.textContent = "Enter a price."; return; }
     save.disabled = true;
-    try { const r = await rpc("rrm_bo_billing_item_save", { p_id: item.id || null, p_name: x.name, p_detail: x.detail, p_category: x.category, p_price_cents: cents(x.price), p_active: x.active });
+    try { const r = await rpc("rrm_bo_billing_item_save", { p_id: item.id || null, p_name: x.name, p_detail: x.detail, p_category: x.category, p_price_cents: cents(x.price), p_active: x.active, p_taxable: x.taxable });
       const n = st.items.findIndex((i) => i.id === r.id); if (n < 0) st.items.push(r); else st.items[n] = r;
       st.items.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)); closeDialog(); notice(r.name + " saved to your items.", "success"); after(r);
     } catch (e) { err.textContent = e.message; } finally { save.disabled = false; }
   }, "primary");
   openDialog(el("h2", { id: "dialog-title" }, item.id ? "Edit item" : "Add a new item"), F("name", "Item name", { maxlength: "200" }), F("detail", "Detail shown under the name (optional)", { area: true, maxlength: "1000" }),
     F("category", "Category (pick one or type a new one)", { list: "bl-cats", maxlength: "80" }), el("datalist", { id: "bl-cats" }, cats.map((c) => el("option", { value: c }))), F("price", "Price", DEC),
+    el("label", { class: "bl-chk" }, tx, "Taxable when sales tax is turned on"),
     item.id ? el("label", { class: "bl-chk" }, on, "Show in the list on invoices and receipts") : null, err, el("div", { class: "row-actions" }, save, btn("Cancel", closeDialog)));
 }
 function itemsView() {
@@ -201,7 +224,7 @@ function itemsView() {
     const hit = (i) => i.name.toLowerCase().includes(q.value.trim().toLowerCase()), groups = {};
     for (const i of st.items) if (hit(i) && (!st.cat || st.cat === i.category)) (groups[i.category] ||= []).push(i);
     const progs = !st.cat || st.cat === PROGRAMS ? st.programs.filter(hit) : [];
-    fill(box, progs.length ? el("div", {}, el("h3", {}, PROGRAMS), el("p", { class: "muted" }, "These follow your website. Change them in the booking back office and they update here."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
+    fill(box, progs.length ? el("div", {}, el("h3", {}, PROGRAMS), el("p", { class: "muted" }, "These come straight from what you offer on your website: classes, field trips, picnics and pizza. Change them in the booking back office and they change here. Anything you stop offering leaves this list."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
       ...Object.entries(groups).map(([g, list]) => el("div", {}, el("h3", {}, g), list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, "Edit")))))),
       !progs.length && !Object.keys(groups).length ? el("p", { class: "hint" }, "No items match.") : null);
   };
@@ -225,15 +248,20 @@ function docForm() {
   const tax = el("input", { type: "checkbox", onchange: (e) => { d.tax = e.target.checked; touch(); paper(); } }); tax.checked = !!d.tax;
   const out = [
     el("h3", {}, "Customer and document"),
-    el("div", { class: "bl-f" }, field(d, "to", "Customer name", { wide: true, maxlength: "200" }), field(d, "contact", "Customer contact details (optional)", { wide: true, area: true }),
+    el("div", { class: "bl-f" }, field(d, "to", "Customer name", { wide: true, maxlength: "200" }), field(d, "email", "Customer email (not printed)", { wide: true, type: "email", maxlength: "320" }), field(d, "contact", "Customer contact details to print (optional)", { wide: true, area: true }),
       field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date" }),
       R ? field(d, "forInv", "Applied to invoice (optional)", { wide: true }) : [field(d, "terms", "Payment terms"), field(d, "due", "Due date", { type: "date" })]),
     el("h3", {}, "Line items"),
-    d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, picker(i), field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd })),
-      el("div", { class: "row-actions" }, btn("Save as a new item", () => itemDialog({ name: i.n, detail: i.d, price_cents: String(i.r).trim() ? cents(i.r) : null }, (r) => { i.n = r.name; i.d = r.detail || ""; i.r = plain(r.price_cents); redraw(); }), "small"),
+    d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, picker(i), el("div", { class: "bl-w" }, syncNote(i)), field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd }), check("Taxable", i.tx, (v) => { i.tx = v; touch(); paper(); upd(); })),
+      el("div", { class: "row-actions" }, btn("Save as a new item", () => itemDialog({ name: i.n, detail: i.d, price_cents: String(i.r).trim() ? cents(i.r) : null, taxable: i.tx }, (r) => { i.n = r.name; i.d = r.detail || ""; i.r = plain(r.price_cents); i.tx = r.taxable; delete i.k; redraw(); }), "small"),
         d.items.length > 1 ? btn("Remove line", () => { d.items.splice(n, 1); redraw(); }, "small") : null))),
     btn("Add line item", () => { d.items.push({ n: "", d: "", q: "1", r: "" }); redraw(); }),
     el("div", { class: "bl-f", style: "margin-top:12px" }, field(d, "disc", "Discount %", { ...DEC, after: upd }), field(d, "adj", "Adjustment (+ or -)", { ...DEC, after: upd }), field(d, "adjL", "Adjustment description", { wide: true })),
+    el("h3", {}, "Sales tax"), el("div", { class: "bl-f" },
+      choose("Tax location", [["", "No sales tax"], ...st.set.rates.map((r, n) => [String(n), `${r.n} (${r.r}%)`]), ["other", "Other location"]], d.taxPlace || d.taxRate ? String(st.set.rates.findIndex((r) => r.n === d.taxPlace && r.r === d.taxRate)).replace("-1", "other") : "",
+        (v) => { const r = st.set.rates[v]; d.taxPlace = r ? r.n : v ? "Other location" : ""; d.taxRate = r ? r.r : v ? "0" : ""; redraw(); }),
+      d.taxPlace || d.taxRate ? [field(d, "taxRate", "Tax rate %", { ...DEC, after: upd }), field(d, "taxPlace", "Location name printed on the document", { wide: true })] : null),
+    d.taxRate && !d.items.some((i) => i.tx) ? el("p", { class: "hint" }, "No line is marked Taxable, so no tax is being charged.") : null,
     el("h3", {}, "Payments"), pays, btn("Record a payment", () => { d.pays.push(payment(d)); redraw(); }), status,
     el("h3", {}, "Your own fields and sections"), el("p", { class: "muted" }, "Add anything else this document needs. A field is a name and a value, like a student name. A section is a heading with text under it."),
     extrasEditor(d, redraw), d.fields.length || d.sections.length ? btn("Use these on every new document", () => { st.set.fields = d.fields.map((f) => ({ ...f, v: "" })); st.set.sections = copy(d.sections); saveSettings(); notice("New documents will start with these fields and sections. Field values start blank.", "success"); }) : null,
@@ -257,6 +285,9 @@ function brandForm() {
     s.logo ? btn("Go back to the FFN logo", () => { s.logo = ""; saveSettings(); draw(); }) : null,
     el("h3", {}, "Payment methods"), s.m.map((m, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(m, "n", "Name", S), m.cash ? el("p", { class: "muted" }, "Shows cash tendered and change due") : field(m, "r", "Reference label", S)), el("div", { class: "row-actions" }, btn("Remove", () => { s.m.splice(n, 1); change(); }, "small")))),
     el("div", { class: "row-actions" }, btn("Add a payment method", () => { s.m.push({ n: "New method", r: "Reference number" }); change(); }), s.m.some((m) => m.cash) ? null : btn("Add cash", () => { s.m.unshift({ n: "Cash", cash: true, r: "" }); change(); })),
+    el("h3", {}, "Sales tax locations"), el("p", { class: "muted" }, "Add each place you sell, with its full rate. Tax is only charged when you choose a location on a document, and only on lines marked Taxable."),
+    s.rates.map((r, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(r, "n", "Location", S), field(r, "r", "Tax rate %", { ...S, ...DEC })), el("div", { class: "row-actions" }, btn("Remove", () => { s.rates.splice(n, 1); change(); }, "small")))),
+    btn("Add a location", () => { s.rates.push({ n: "", r: "" }); change(); }),
     el("h3", {}, "Fields and sections on every new document"), extrasEditor(s, change, true),
     el("h3", {}, "Starting text for new documents"), el("div", { class: "bl-f" }, field(s.pre, "invoice", "Invoice numbers start with", S), field(s.pre, "receipt", "Receipt numbers start with", S), field(s, "notes", "Memo", { ...S, wide: true, area: true }), field(s, "tc", "Invoice terms and conditions", { ...S, wide: true, area: true })),
     el("h3", {}, "Every label"), el("div", { class: "bl-f" }, Object.keys(LABELS).map((k) => field(s.lab, k, LABELS[k], S))),
@@ -270,6 +301,27 @@ function voidDoc() {
   const d = st.d, why = el("textarea", { maxlength: "500", required: true });
   openDialog(el("h2", { id: "dialog-title" }, "Void " + d.no + "?"), el("p", { class: "muted" }, "Voiding keeps the document on file, marked Void, with your reason. You can restore it later."), el("label", { class: "field" }, "Reason", why),
     el("div", { class: "row-actions" }, btn("Void document", async () => { try { const r = await rpc("rrm_bo_billing_void", { p_id: d.id, p_reason: why.value }); closeDialog(); putRow(r); show(fromRow(r)); notice(r.number + " is void.", "success"); } catch (e) { closeDialog(); notice(e.message, "error"); } }, "danger"), btn("Cancel", closeDialog)));
+}
+function emailDoc() {
+  const d = st.d, x = calc(d), s = st.set, inv = d.kind === "invoice", first = (d.to || "").trim().split(/\s+/)[0];
+  const to = el("input", { type: "email", maxlength: "320" }), sub = el("input", { type: "text", maxlength: "200" }), msg = el("textarea", { maxlength: "2000" }), err = el("p", { class: "bl-err", role: "alert" });
+  to.value = d.email || ""; sub.value = `${s.lab[d.kind]} ${d.no} from ${s.name}`;
+  msg.value = inv ? `Hello ${first},\n\nYour invoice is below. The balance due is ${money(x.bal)}${d.due ? ", due " + fmt(d.due) : ""}.` : `Hello ${first},\n\nThank you. Your receipt for ${money(x.paid)} is below.`;
+  const sendId = crypto.randomUUID(), replyTo = (s.contact.match(/[^\s@]+@[^\s@]+\.[^\s@]+/) || [""])[0];
+  const go = btn("Send email", async () => {
+    err.textContent = ""; if (!to.checkValidity() || !to.value.trim()) { err.textContent = "Enter the customer's email address."; return; }
+    go.disabled = true; go.textContent = "Sending…";
+    try {
+      const { data, error } = await supabase.functions.invoke("billing-email", { body: { id: d.id, to: to.value.trim(), subject: sub.value, replyTo, sendId, html: emailHtml(d, s, x, statusOf(d, x)[0], msg.value, { money, fmt, cents, lineTotal }) } });
+      if (data?.document) { putRow(data.document); st.d.emails = data.document.emails || []; }
+      if (error || data?.error) throw new Error(data?.error || "The email service could not be reached. Check your connection and try again.");
+      closeDialog(); draw(); notice(`${d.no} emailed to ${to.value.trim()}.`, "success");
+    } catch (e) { err.textContent = e.message; go.disabled = false; go.textContent = "Send email"; }
+  }, "primary");
+  const F = (label, i) => el("label", { class: "field", style: "margin-bottom:10px" }, label, i);
+  openDialog(el("h2", { id: "dialog-title" }, "Email " + d.no), F("To", to), F("Subject", sub), F("Message above the " + (inv ? "invoice" : "receipt"), msg),
+    el("p", { class: "muted" }, "The full document is in the email." + (replyTo ? ` Replies go to ${replyTo}.` : "") + (s.logo ? " Your replacement logo cannot be shown in emails, so the email goes without a logo." : "")), err,
+    el("div", { class: "row-actions" }, go, btn("Cancel", closeDialog)));
 }
 async function restoreDoc() { try { const r = await rpc("rrm_bo_billing_restore", { p_id: st.d.id }); putRow(r); show(fromRow(r)); notice(r.number + " restored.", "success"); } catch (e) { notice(e.message, "error"); } }
 function printDoc() { const t = document.title; document.title = st.d.no + " " + st.d.to; window.print(); document.title = t; }
@@ -297,9 +349,11 @@ function draw() {
   const saved = !!c.id, acts = v === "brand" ? [] : c.voided ? [btn("Restore", restoreDoc), btn("Print or save PDF", printDoc)] : [
     el("button", { class: "btn primary", id: "bl-save", type: "button", onclick: saveDoc }, "Save"),
     btn("Print or save PDF", async () => { if ((st.dirty || !st.d.id) && !(await saveDoc())) return; printDoc(); }),
+    btn("Email", async () => { if ((st.dirty || !st.d.id) && !(await saveDoc())) return; emailDoc(); }),
     saved && c.kind === "invoice" ? btn("Create receipt from this invoice", () => duplicate("receipt", true)) : null, saved ? btn("Duplicate", () => duplicate(c.kind)) : null, saved ? btn("Void", () => guard(voidDoc), "danger") : null];
   const f = el("div", { class: "bl-form", id: "bl-form" });
   fill($("panel-billing"), ...head, el("div", { class: "row-actions no-print" }, acts, el("span", { class: "muted", id: "bl-say", role: "status" }, st.dirty ? "Not saved yet." : "")),
+    v !== "brand" && c.emails?.length ? el("p", { class: "muted small no-print" }, "Emailed: " + c.emails.map((e) => `${e.to}, ${new Date(e.at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}${e.status === "sent" ? "" : " (not sent)"}`).join(" · ")) : null,
     el("div", { class: "bl-cols" }, c.voided && v !== "brand" ? el("div", { class: "bl-form hint" }, "This document is void. Reason: " + c.reason) : f,
       el("div", {}, el("article", { class: "bl-paper", id: "bl-paper" }), el("p", { class: "muted small no-print" }, "Click any heading or label on the document to reword it. New wording applies to every document."))));
   form(); paper();
