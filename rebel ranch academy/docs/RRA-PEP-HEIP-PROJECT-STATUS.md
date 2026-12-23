@@ -175,14 +175,16 @@ The fee schedule should not be a generic `$X–$Y` range when submitted as the a
 
 | Course | Introductory workshop | Four-session course |
 |---|---|---|
-| Animal Care & Husbandry | $75 | $250 |
+| Animal Husbandry | $75 | $250 |
 | Growing Food: Soil, Seeds & Plants | $75 | $250 |
 | Soil, Water & Natural Systems | $75 | $250 |
 | Farm to Table | $75 | $250 |
-| Hydroponics | $175 | $350 |
-| Aquaponics (live fish excluded) | $225 | $400 |
+| Hydroponics | $75 | Retired — replaced by the Lab Membership |
+| Aquaponics | $75 | Retired — replaced by the Lab Membership |
 
-Later the same day (December 9, 2026) the owner lowered the introductory workshop prices: $89 to $75 for the four core courses (commit 38101c2) and $14 off Hydroponics and Aquaponics, to $175 and $225 (commit c8d4d1e). The table above shows those current prices. Four-session prices did not change.
+Lab Membership (Hydroponics and Aquaponics; Solar when ready): $200 a month, one visit a week, private or small group of 4 at most; the $75 workshop comes first; all equipment and fish stay at the ranch and never appear on an invoice. Explore: $55.
+
+Price history: December 9, 2026 the introductory workshops went from $89 to $75 (core courses) and Hydroponics/Aquaponics to $175/$225 (commits 38101c2, c8d4d1e). December 20, 2026 the owner set every workshop to $75, retired the Hydroponics and Aquaponics four-session courses, and created the Lab Membership (decision DEC-028 in rrm_operations.compliance_decisions — the current price source).
 
 The September note that "arbitrary four-session structures are not approved" does not apply to these RBAP courses. Every other future offering still needs an exact price on the fee schedule before it is offered.
 
