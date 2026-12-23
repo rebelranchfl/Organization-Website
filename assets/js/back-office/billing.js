@@ -1,0 +1,260 @@
+// RRM Back Office — Invoices & Receipts tab (owner only).
+// AI-Agent: Claude (claude-opus-5-6) · Session: Zoho receipts and back office invoices (2026-12-23)
+// Every read and write goes through the rrm_bo_billing_* database functions, which require the owner
+// account server-side; nothing here is a security boundary. Records do not post to Zoho Books.
+import { supabase } from "../supabase-client.js";
+
+const LOGO = "assets/brand/Faith%20Family%20Nature%20Church/ffn-church-logo.png";
+// Default wording. The owner can change every label; changes are stored in settings.lab.
+const LABELS = {
+  invoice: "Invoice", receipt: "Payment Receipt", invNo: "Invoice number", recNo: "Receipt number",
+  invDate: "Invoice date", recDate: "Receipt date", dueDate: "Due date", terms: "Payment terms", forInv: "Applied to invoice",
+  billTo: "Bill to", receivedFrom: "Received from", item: "Description", qty: "Quantity", rate: "Unit price", amount: "Amount",
+  sub: "Subtotal", disc: "Discount", total: "Total", paid: "Payments applied", bal: "Balance due", received: "Amount received",
+  pay: "Payment details", tendered: "Cash tendered", change: "Change due", notes: "Memo", tc: "Terms and conditions", tax: "Tax ID",
+  stPaid: "Paid in full", stPart: "Partially paid", stOpen: "Open", stVoid: "Void",
+};
+const DEFAULTS = () => ({
+  name: "Faith, Family & Nature Church, Inc.", tag: "Faith, Family & Nature",
+  contact: "ffnchurch@proton.me\nrebelranchministries.org", logo: "", acc: "#24382b", tax: "42-2021682",
+  pre: { invoice: "FFN-INV-", receipt: "FFN-REC-" }, notes: "Thanks for your business.",
+  tc: "We offer 10% cash discounts. 3% fee on all transactions. Payment Plans available upon request. Payment plans are subject to approval.",
+  lab: { ...LABELS }, fields: [], sections: [],
+  m: [{ n: "Cash", cash: true, r: "" }, { n: "Cash App", r: "Cash App reference number" }, { n: "PayPal", r: "PayPal transaction ID" },
+    { n: "Zelle", r: "Zelle confirmation number" }, { n: "Venmo", r: "Venmo transaction ID" }, { n: "Check", r: "Check number" },
+    { n: "Card", r: "Card authorization code" }, { n: "Other", r: "Reference number" }],
+});
+const PLACES_F = [["top", "Top right, with the dates"], ["cust", "Under the customer name"], ["tot", "Under the total"], ["pay", "In payment details"]];
+const PLACES_S = [["above", "Above the line items"], ["below", "Below payment details"], ["end", "At the very bottom"]];
+const st = { loaded: false, set: null, rows: [], d: null, dirty: false, view: "list" };
+let el, fill, notice, openDialog, closeDialog, setTimer, setChain = Promise.resolve();
+const $ = (id) => document.getElementById(id);
+
+async function rpc(name, args = {}) {
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) throw new Error(error.message || "Request failed");
+  return data;
+}
+// ---- Money: whole cents only ------------------------------------------------
+const cents = (x) => { const n = parseFloat(String(x ?? "").replace(/[$,\s]/g, "")); return isFinite(n) ? Math.round((n + Number.EPSILON) * 100) : 0; };
+const money = (v) => (v < 0 ? "-" : "") + "$" + (Math.abs(v) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const plain = (v) => (v / 100).toFixed(2);
+const lineTotal = (i) => Math.round((parseFloat(i.q) || 0) * cents(i.r));
+function calc(d) {
+  const sub = d.items.reduce((s, i) => s + lineTotal(i), 0), dis = Math.round(sub * (parseFloat(d.disc) || 0) / 100), adj = cents(d.adj);
+  const total = sub - dis + adj, paid = d.pays.reduce((s, p) => s + cents(p.amt), 0);
+  return { sub, dis, adj, total, paid, bal: total - paid };
+}
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const fmt = (s) => { if (!s) return ""; const [y, a, b] = s.split("-").map(Number); return new Date(Date.UTC(y, a - 1, b, 12)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
+const copy = (x) => JSON.parse(JSON.stringify(x));
+const btn = (t, f, c = "") => el("button", { class: "btn " + c, type: "button", onclick: f }, t);
+
+// ---- Load and save ----------------------------------------------------------
+export async function renderBilling(helpers) {
+  ({ el, fill, notice, openDialog, closeDialog } = helpers);
+  if (!st.loaded) {
+    $("panel-billing").textContent = "Loading…";
+    try { await load(); } catch (e) { $("panel-billing").textContent = ""; return notice(e.message, "error"); }
+    addEventListener("beforeunload", (e) => { if (st.dirty) e.preventDefault(); });
+  }
+  draw();
+}
+async function load() {
+  const r = await rpc("rrm_bo_billing_load"), base = DEFAULTS(), s = r.settings || {};
+  st.set = { ...base, ...s, pre: { ...base.pre, ...s.pre }, lab: { ...base.lab, ...s.lab } };
+  st.rows = r.documents || []; st.loaded = true;
+}
+function saveSettings() {
+  clearTimeout(setTimer);
+  setTimer = setTimeout(() => {
+    const snap = copy(st.set);
+    setChain = setChain.then(() => rpc("rrm_bo_billing_save_settings", { p_data: snap })).then(() => say("Wording and branding saved."), (e) => notice("Branding was not saved: " + e.message, "error"));
+  }, 700);
+}
+const say = (t) => { const n = $("bl-say"); if (n) n.textContent = t; };
+const touch = () => { st.dirty = true; say("Not saved yet."); };
+const fromRow = (r) => ({ ...copy(r.data), id: r.id, kind: r.kind, no: r.number, date: r.doc_date, to: r.customer, voided: !!r.voided_at, reason: r.void_reason, upd: r.updated_at });
+async function saveDoc() {
+  const d = st.d, { id, kind, no, date, to, voided, reason, upd, ...data } = d;
+  const b = $("bl-save"); if (b) b.disabled = true;
+  try {
+    const r = await rpc("rrm_bo_billing_save", { p_id: id || null, p_kind: kind, p_number: no || null, p_doc_date: date || null, p_customer: to || "", p_data: data, p_expected: upd || null });
+    putRow(r); st.d = fromRow(r); st.dirty = false; draw(); say("Saved."); notice(r.number + " saved.", "success"); return true;
+  } catch (e) { notice(e.message, "error"); return false; } finally { const x = $("bl-save"); if (x) x.disabled = false; }
+}
+function putRow(r) { const i = st.rows.findIndex((x) => x.id === r.id); if (i < 0) st.rows.unshift(r); else st.rows[i] = r; }
+function guard(next) {
+  if (!st.dirty) return next();
+  openDialog(el("h2", { id: "dialog-title" }, "Save your changes first?"), el("p", {}, "This document has changes that are not saved."),
+    el("div", { class: "row-actions" }, btn("Save and continue", async () => { closeDialog(); if (await saveDoc()) next(); }, "primary"),
+      btn("Discard changes", () => { closeDialog(); st.dirty = false; next(); }, "danger"), btn("Keep editing", closeDialog)));
+}
+const payment = (d) => { const m = st.set.m[0] || { n: "Other", r: "Reference number" }; return { m: m.n, cash: !!m.cash, rl: m.r, amt: plain(Math.max(0, calc(d).bal)), tend: "", ref: "", date: today() }; };
+function blank(kind) {
+  const inv = kind === "invoice", s = st.set;
+  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", contact: "", items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
+    notes: s.notes, tc: inv ? s.tc : "", tax: false, fields: copy(s.fields), sections: copy(s.sections) };
+  if (!inv) d.pays = [{ ...payment(d), amt: "" }];
+  return d;
+}
+const show = (d, dirty) => { st.d = d; st.dirty = !!dirty; st.view = "edit"; draw(); };
+const create = (k) => guard(() => show(blank(k), false));
+const duplicate = (kind, forInv) => guard(() => {
+  const src = st.d, n = copy(src); for (const k of ["id", "voided", "reason", "upd"]) delete n[k];
+  Object.assign(n, { kind, no: "", date: today() });
+  if (forInv) { Object.assign(n, { forInv: src.no, tc: "", due: "", terms: "" }); if (!n.pays.length) n.pays = [payment(n)]; }
+  else { n.pays = []; delete n.forInv; if (kind === "invoice") n.due = today(); }
+  show(n, true);
+});
+
+// ---- Printed document -------------------------------------------------------
+const editable = (get, set) => el("span", { contenteditable: "plaintext-only", spellcheck: "false", onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } },
+  onblur: (e) => { const v = e.target.textContent.trim(); if (v && v !== get()) { set(v); saveSettings(); paper(); } else e.target.textContent = get(); } }, get());
+const L = (k) => editable(() => st.set.lab[k], (v) => { st.set.lab[k] = v; });
+const kv = (a, b, c = "") => el("div", { class: "bl-kv " + c }, el("span", {}, a), el("span", {}, b));
+const extra = (d, at) => d.fields.filter((f) => f.at === at && f.v).map((f) => kv(f.l, f.v));
+const extraSec = (d, at) => d.sections.filter((f) => f.at === at && (f.h || f.t)).map((f) => el("div", { class: "bl-sec" }, f.h ? el("h3", {}, f.h) : null, el("div", { class: "bl-pre" }, f.t)));
+function paper() {
+  const P = $("bl-paper"); if (!P) return;
+  const d = st.d, s = st.set, x = calc(d), R = d.kind === "receipt"; P.style.setProperty("--acc", s.acc);
+  const status = d.voided ? ["stVoid", "void"] : x.total > 0 && x.bal <= 0 ? ["stPaid", ""] : x.paid > 0 ? ["stPart", "due"] : ["stOpen", "due"];
+  fill(P,
+    el("div", { class: "bl-lh" }, el("img", { src: s.logo || LOGO, alt: s.name + " logo" }), el("div", {},
+      el("div", { class: "bl-n" }, editable(() => s.name, (v) => { s.name = v; })), s.tag ? el("div", { class: "bl-tg" }, editable(() => s.tag, (v) => { s.tag = v; })) : null,
+      el("div", { class: "bl-c" }, s.contact), d.tax ? el("div", { class: "bl-c" }, L("tax"), ": " + s.tax) : null)),
+    el("div", { class: "bl-bd" },
+      el("div", { class: "bl-hd" }, el("div", { class: "bl-ti" }, L(d.kind)), el("div", { class: "bl-amt" }, el("span", { class: "bl-k" }, L(R ? "received" : "bal")), el("b", {}, money(R ? x.paid : x.bal)), el("span", { class: "bl-st " + status[1] }, L(status[0])))),
+      el("div", { class: "bl-meta" },
+        el("div", {}, el("div", { class: "bl-k" }, L(R ? "receivedFrom" : "billTo")), el("div", { class: "bl-strong" }, d.to || "—"), d.contact ? el("div", { class: "bl-pre" }, d.contact) : null, extra(d, "cust")),
+        el("div", {}, kv(L(R ? "recNo" : "invNo"), d.no || "Assigned when saved"), kv(L(R ? "recDate" : "invDate"), fmt(d.date)), !R && d.terms ? kv(L("terms"), d.terms) : null, !R && d.due ? kv(L("dueDate"), fmt(d.due)) : null, d.forInv ? kv(L("forInv"), d.forInv) : null, extra(d, "top"))),
+      extraSec(d, "above"),
+      el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, L("item")), el("th", { class: "bl-r" }, L("qty")), el("th", { class: "bl-r" }, L("rate")), el("th", { class: "bl-r" }, L("amount")))),
+        el("tbody", {}, d.items.map((i) => el("tr", {}, el("td", {}, i.n || "—", i.d ? el("small", {}, i.d) : null), el("td", { class: "bl-r" }, i.q), el("td", { class: "bl-r" }, money(cents(i.r))), el("td", { class: "bl-r" }, money(lineTotal(i))))))),
+      el("div", { class: "bl-tot" }, x.dis || x.adj ? kv(L("sub"), money(x.sub)) : null, x.dis ? kv(el("span", {}, L("disc"), ` (${d.disc}%)`), "-" + money(x.dis)) : null, x.adj ? kv(d.adjL, money(x.adj)) : null,
+        kv(L("total"), money(x.total)), x.paid ? kv(L("paid"), "-" + money(x.paid)) : null, kv(L("bal"), money(x.bal), "bl-big"), extra(d, "tot")),
+      d.pays.length || extra(d, "pay").length ? el("div", { class: "bl-pay" }, el("h3", {}, L("pay")), d.pays.map((p) => {
+        const t = cents(p.tend), a = cents(p.amt);
+        return el("div", { class: "bl-pm" }, kv(p.m + (p.date ? ", " + fmt(p.date) : ""), money(a)), p.cash ? (t && t >= a ? [kv(L("tendered"), money(t)), kv(L("change"), money(t - a), "bl-strong")] : null) : p.ref ? kv(p.rl || "Reference number", p.ref) : null);
+      }), extra(d, "pay")) : null,
+      extraSec(d, "below"),
+      d.notes ? el("div", { class: "bl-sec" }, el("h3", {}, L("notes")), el("div", { class: "bl-pre" }, d.notes)) : null,
+      d.tc ? el("div", { class: "bl-sec" }, el("h3", {}, L("tc")), el("div", { class: "bl-pre" }, d.tc)) : null,
+      extraSec(d, "end")));
+}
+
+// ---- Forms --------------------------------------------------------------------
+const redraw = () => { touch(); paper(); form(); };
+function field(o, k, label, { wide, area, set, after, ...attrs } = {}) {
+  const i = el(area ? "textarea" : "input", attrs); i.value = o[k] ?? "";
+  i.addEventListener("input", () => { o[k] = i.value; if (set) saveSettings(); else touch(); paper(); if (after) after(); });
+  return el("label", { class: "field" + (wide ? " bl-w" : "") }, label, i);
+}
+function choose(label, options, value, on) {
+  return el("label", { class: "field" }, label, el("select", { onchange: (e) => on(e.target.value) }, options.map(([v, t]) => el("option", { value: v, selected: v === value }, t))));
+}
+const DEC = { inputmode: "decimal" };
+// Shared editor for owner-added fields and sections (one document, or the starting set for new documents).
+function extrasEditor(o, change, set) {
+  const row = (arr, n, kids) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, kids), el("div", { class: "row-actions" },
+    n > 0 ? btn("Move up", () => { arr.splice(n - 1, 0, arr.splice(n, 1)[0]); change(); }, "small") : null, btn("Remove", () => { arr.splice(n, 1); change(); }, "small")));
+  return [
+    o.fields.map((f, n) => row(o.fields, n, [field(f, "l", "Field name", { set, maxlength: "80" }), choose("Where it goes", PLACES_F, f.at, (v) => { f.at = v; change(); }), field(f, "v", "What it says", { wide: true, set })])),
+    o.sections.map((f, n) => row(o.sections, n, [field(f, "h", "Section heading", { set, maxlength: "80" }), choose("Where it goes", PLACES_S, f.at, (v) => { f.at = v; change(); }), field(f, "t", "Section text", { wide: true, area: true, set })])),
+    el("div", { class: "row-actions" }, btn("Add a field", () => { o.fields.push({ l: "", v: "", at: "top" }); change(); }), btn("Add a section", () => { o.sections.push({ h: "", t: "", at: "below" }); change(); })),
+  ];
+}
+function docForm() {
+  const d = st.d, R = d.kind === "receipt", live = [], upd = () => live.forEach((f) => f());
+  const status = el("p", { class: "muted", "aria-live": "polite" });
+  live.push(() => { const y = calc(d); status.className = "muted" + (y.bal < 0 ? " bl-err" : ""); status.textContent = y.bal < 0 ? `Payments exceed the total by ${money(-y.bal)}. For cash, enter the extra under "Cash tendered" instead.` : `Total ${money(y.total)} · Payments applied ${money(y.paid)} · Balance due ${money(y.bal)}`; });
+  const pays = d.pays.map((p, n) => {
+    const out = el("p", { class: "bl-chg", "aria-live": "polite" });
+    if (p.cash) live.push(() => { const t = cents(p.tend), a = cents(p.amt), short = t && t < a; out.className = "bl-chg" + (short ? " bl-err" : ""); out.textContent = !t ? "Enter the cash tendered to calculate change." : short ? `Short by ${money(a - t)}. Lower the amount applied or add a second payment.` : "Change due: " + money(t - a); });
+    const names = st.set.m.map((m) => m.n); if (!names.includes(p.m)) names.push(p.m);
+    return el("div", { class: "bl-box" }, el("div", { class: "bl-f" },
+      choose("Payment method", names.map((x) => [x, x]), p.m, (v) => { const m = st.set.m.find((q) => q.n === v); p.m = v; if (m) { p.cash = !!m.cash; p.rl = m.r; } p.tend = ""; p.ref = ""; redraw(); }),
+      field(p, "date", "Payment date", { type: "date" }), field(p, "amt", "Amount applied", { ...DEC, after: upd }),
+      p.cash ? field(p, "tend", "Cash tendered", { ...DEC, after: upd }) : field(p, "ref", p.rl || "Reference number")),
+    p.cash ? out : null, el("div", { class: "row-actions" }, btn("Apply full balance", () => { p.amt = ""; p.amt = plain(Math.max(0, calc(d).bal)); redraw(); }, "small"), btn("Remove payment", () => { d.pays.splice(n, 1); redraw(); }, "small")));
+  });
+  const tax = el("input", { type: "checkbox", onchange: (e) => { d.tax = e.target.checked; touch(); paper(); } }); tax.checked = !!d.tax;
+  const out = [
+    el("h3", {}, "Customer and document"),
+    el("div", { class: "bl-f" }, field(d, "to", "Customer name", { wide: true, maxlength: "200" }), field(d, "contact", "Customer contact details (optional)", { wide: true, area: true }),
+      field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date" }),
+      R ? field(d, "forInv", "Applied to invoice (optional)", { wide: true }) : [field(d, "terms", "Payment terms"), field(d, "due", "Due date", { type: "date" })]),
+    el("h3", {}, "Line items"),
+    d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd })),
+      d.items.length > 1 ? el("div", { class: "row-actions" }, btn("Remove line", () => { d.items.splice(n, 1); redraw(); }, "small")) : null)),
+    btn("Add line item", () => { d.items.push({ n: "", d: "", q: "1", r: "" }); redraw(); }),
+    el("div", { class: "bl-f", style: "margin-top:12px" }, field(d, "disc", "Discount %", { ...DEC, after: upd }), field(d, "adj", "Adjustment (+ or -)", { ...DEC, after: upd }), field(d, "adjL", "Adjustment description", { wide: true })),
+    el("h3", {}, "Payments"), pays, btn("Record a payment", () => { d.pays.push(payment(d)); redraw(); }), status,
+    el("h3", {}, "Your own fields and sections"), el("p", { class: "muted" }, "Add anything else this document needs. A field is a name and a value, like a student name. A section is a heading with text under it."),
+    extrasEditor(d, redraw), d.fields.length || d.sections.length ? btn("Use these on every new document", () => { st.set.fields = d.fields.map((f) => ({ ...f, v: "" })); st.set.sections = copy(d.sections); saveSettings(); notice("New documents will start with these fields and sections. Field values start blank.", "success"); }) : null,
+    el("h3", {}, "Memo and terms"), el("div", { class: "bl-f" }, field(d, "notes", "Memo", { wide: true, area: true }), field(d, "tc", "Terms and conditions", { wide: true, area: true }), el("label", { class: "bl-chk bl-w" }, tax, "Show the Tax ID on this document")),
+  ];
+  upd(); return out;
+}
+async function pickLogo(file) {
+  if (!file) return;
+  try {
+    const b = await createImageBitmap(file), k = Math.min(1, 600 / Math.max(b.width, b.height)), c = document.createElement("canvas");
+    c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);
+    st.set.logo = c.toDataURL("image/png"); saveSettings(); draw();
+  } catch { notice("That picture could not be opened. Use a PNG, JPG or WebP file.", "error"); }
+}
+function brandForm() {
+  const s = st.set, S = { set: true }, change = () => { saveSettings(); form(); paper(); };
+  return [
+    el("h3", {}, "Letterhead"), el("div", { class: "bl-f" }, field(s, "name", "Organization name", { ...S, wide: true }), field(s, "tag", "Tagline", { ...S, wide: true }), field(s, "contact", "Contact lines", { ...S, wide: true, area: true }), field(s, "tax", "Tax ID (hidden unless turned on for a document)", { ...S, wide: true }),
+      el("label", { class: "field bl-w" }, "Replace the logo", el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", onchange: (e) => pickLogo(e.target.files[0]) })), field(s, "acc", "Main color", { ...S, type: "color" })),
+    s.logo ? btn("Go back to the FFN logo", () => { s.logo = ""; saveSettings(); draw(); }) : null,
+    el("h3", {}, "Payment methods"), s.m.map((m, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(m, "n", "Name", S), m.cash ? el("p", { class: "muted" }, "Shows cash tendered and change due") : field(m, "r", "Reference label", S)), el("div", { class: "row-actions" }, btn("Remove", () => { s.m.splice(n, 1); change(); }, "small")))),
+    el("div", { class: "row-actions" }, btn("Add a payment method", () => { s.m.push({ n: "New method", r: "Reference number" }); change(); }), s.m.some((m) => m.cash) ? null : btn("Add cash", () => { s.m.unshift({ n: "Cash", cash: true, r: "" }); change(); })),
+    el("h3", {}, "Fields and sections on every new document"), extrasEditor(s, change, true),
+    el("h3", {}, "Starting text for new documents"), el("div", { class: "bl-f" }, field(s.pre, "invoice", "Invoice numbers start with", S), field(s.pre, "receipt", "Receipt numbers start with", S), field(s, "notes", "Memo", { ...S, wide: true, area: true }), field(s, "tc", "Invoice terms and conditions", { ...S, wide: true, area: true })),
+    el("h3", {}, "Every label"), el("div", { class: "bl-f" }, Object.keys(LABELS).map((k) => field(s.lab, k, LABELS[k], S))),
+    btn("Reset labels to standard accounting terms", () => { s.lab = { ...LABELS }; change(); }),
+  ];
+}
+function form() { const f = $("bl-form"); if (f) fill(f, ...(st.view === "brand" ? brandForm() : docForm()).flat(9)); }
+
+// ---- Actions and layout ---------------------------------------------------------
+function voidDoc() {
+  const d = st.d, why = el("textarea", { maxlength: "500", required: true });
+  openDialog(el("h2", { id: "dialog-title" }, "Void " + d.no + "?"), el("p", { class: "muted" }, "Voiding keeps the document on file, marked Void, with your reason. You can restore it later."), el("label", { class: "field" }, "Reason", why),
+    el("div", { class: "row-actions" }, btn("Void document", async () => { try { const r = await rpc("rrm_bo_billing_void", { p_id: d.id, p_reason: why.value }); closeDialog(); putRow(r); show(fromRow(r)); notice(r.number + " is void.", "success"); } catch (e) { closeDialog(); notice(e.message, "error"); } }, "danger"), btn("Cancel", closeDialog)));
+}
+async function restoreDoc() { try { const r = await rpc("rrm_bo_billing_restore", { p_id: st.d.id }); putRow(r); show(fromRow(r)); notice(r.number + " restored.", "success"); } catch (e) { notice(e.message, "error"); } }
+function printDoc() { const t = document.title; document.title = st.d.no + " " + st.d.to; window.print(); document.title = t; }
+function list() {
+  const box = el("div", {}), q = el("input", { type: "search", placeholder: "Name, number or payment method" });
+  const paint = () => {
+    const rows = st.rows.filter((r) => [r.number, r.customer, ...r.data.pays.flatMap((p) => [p.m, p.ref])].join(" ").toLowerCase().includes(q.value.trim().toLowerCase()));
+    fill(box, ...(rows.length ? rows.map((r) => { const x = calc(r.data);
+      return el("button", { class: "btn bl-item", type: "button", onclick: () => show(fromRow(r)) }, el("span", {}, r.number + (r.voided_at ? " (void)" : ""), el("small", {}, [r.customer, fmt(r.doc_date), [...new Set(r.data.pays.map((p) => p.m))].join(" + ")].filter(Boolean).join(" · "))), el("span", {}, money(x.total), el("small", {}, r.voided_at ? "Void" : x.bal > 0 ? money(x.bal) + " due" : "Paid in full"))); })
+      : [el("p", { class: "hint" }, st.rows.length ? "No documents match." : "No documents yet. Start with New receipt or New invoice.")]));
+  };
+  q.addEventListener("input", paint); paint();
+  return [el("div", { class: "filters" }, el("label", { class: "field" }, "Search", q)), box];
+}
+function draw() {
+  const d = st.d, v = st.view;
+  if (v === "brand" && !d) st.d = blank("receipt");
+  const c = st.d, head = [el("h2", {}, "Invoices and receipts"),
+    el("p", { class: "muted no-print" }, "Private records. Only the owner account can see this. Zoho Books stays the official books, so record each sale there too."),
+    el("div", { class: "row-actions no-print" }, btn("New receipt", () => create("receipt"), "primary"), btn("New invoice", () => create("invoice"), "primary"),
+      v !== "list" ? btn("All documents", () => guard(() => { st.view = "list"; st.d = null; draw(); })) : null, v !== "brand" ? btn("Branding and wording", () => guard(() => { st.view = "brand"; st.d = st.d || blank("receipt"); draw(); })) : null)];
+  head[0].classList.add("no-print");
+  if (v === "list") return fill($("panel-billing"), ...head, ...list());
+  const saved = !!c.id, acts = v === "brand" ? [] : c.voided ? [btn("Restore", restoreDoc), btn("Print or save PDF", printDoc)] : [
+    el("button", { class: "btn primary", id: "bl-save", type: "button", onclick: saveDoc }, "Save"),
+    btn("Print or save PDF", async () => { if ((st.dirty || !st.d.id) && !(await saveDoc())) return; printDoc(); }),
+    saved && c.kind === "invoice" ? btn("Create receipt from this invoice", () => duplicate("receipt", true)) : null, saved ? btn("Duplicate", () => duplicate(c.kind)) : null, saved ? btn("Void", () => guard(voidDoc), "danger") : null];
+  const f = el("div", { class: "bl-form", id: "bl-form" });
+  fill($("panel-billing"), ...head, el("div", { class: "row-actions no-print" }, acts, el("span", { class: "muted", id: "bl-say", role: "status" }, st.dirty ? "Not saved yet." : "")),
+    el("div", { class: "bl-cols" }, c.voided && v !== "brand" ? el("div", { class: "bl-form hint" }, "This document is void. Reason: " + c.reason) : f,
+      el("div", {}, el("article", { class: "bl-paper", id: "bl-paper" }), el("p", { class: "muted small no-print" }, "Click any heading or label on the document to reword it. New wording applies to every document."))));
+  form(); paper();
+}

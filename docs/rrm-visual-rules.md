@@ -1,7 +1,7 @@
 # Rebel Ranch Ministries Visual Rules
 
 **Status:** Approved and locked  
-**Version:** 2.5 (2026-12-20: card content standard, responsive behavior standard, carousel standard)
+**Version:** 2.6 (2026-12-20: card content, responsive behavior, carousel and motion standards)
 **Current rollout:** Phase 1 public surfaces plus the owner-approved Programs Hub extension (`programs.html`). This governs which pages receive the current RRM public styling and structural rebuilds; it does not restrict which already-approved program pages may be linked as destinations.  
 **Authority:** This document supersedes conflicting public-site surface guidance in `brand-guide.md` and `site-design-system.md`.
 
@@ -98,6 +98,19 @@ Use a carousel only for a row of comparable cards that is too long to show at on
 - Works by swipe, mouse/trackpad scroll, arrow buttons and keyboard (Tab to each card; arrow buttons are real buttons with labels). Nothing important is reachable only by swiping.
 - Optional position dots are real clickable controls; if they are only decoration, leave them out.
 - Uses the one shared carousel: layout in `assets/css/rrm-carousel.css` and behavior in `assets/js/rrm-carousel.js` (added 2026-12-20). They hold layout and motion only, so any program brand can use them and style its own cards and buttons. No page-specific carousel code.
+
+## Motion and animation (owner decision 2026-12-20)
+
+Animation is allowed when it helps the message (for example a headline that cycles, comparison pairs that change, cards that slide). Every animation must follow these rules.
+
+- **Short or stoppable.** Anything that moves on its own must finish within about 5 seconds and then stay still, or have a clearly visible pause/stop control (accessibility requirement). Preferred: play once, then rest on the final state. Example: the Experiences headline cycles "Find your peace." → "Catch your break." → "Reconnect with what matters." once and stops on the last line.
+- **A designed still version is required.** Visitors whose phone or computer is set to reduce motion (the `prefers-reduced-motion` setting) must see a complete, intentional, finished-looking version, never a frozen or half-finished animation. For each animation, define and check what that still version shows:
+  - cycling headline → the final line, with its final image, fully composed;
+  - changing comparison pairs → every pair shown at once as a clean list, both sides visible;
+  - carousels → same cards and controls, moving without the sliding effect.
+- **Readable at every moment.** Text over a changing image keeps enough contrast in every frame (use a dark fade behind text). No frame may show overlapping or half-visible words.
+- **Works with no animation at all.** If scripts fail to load, the page still shows the final still version, not an empty space.
+- **Required check before any animated section is called done:** screenshots of the animated version (start, middle, end) and of the reduced-motion version at phone and desktop widths, plus confirmation that the animation stops or can be stopped.
 
 ## Actions and program routing
 
