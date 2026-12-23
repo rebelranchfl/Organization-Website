@@ -91,6 +91,7 @@ Use the authoritative document for the subject instead of maintaining duplicate 
 
 - `docs/digital-experience-first.md` — shared RRM digital-experience architecture.
 - `docs/site-design-system.md` — shared page/UX construction principles. It must not be used as a substitute for a program's own brand/visual rules.
+- **Site-wide standards for every program (owner decisions 2026-12-20 and 2026-12-23):** carousels, the mobile card rule, responsive behavior, motion and transitions are defined once in `docs/rrm-visual-rules.md` (sections "Carousels", "Responsive behavior", "Motion and animation", "Transition standard") and apply to RRM **and every program page** (Rebel Ranch Academy, Roots, Boots & Animal Poops, Creation Station and all others). Programs keep their own colors, fonts and card styling; carousel movement, layout and arrows, and motion timing are identical everywhere. Shared code: `assets/css/rrm-carousel.css`, `assets/js/rrm-carousel.js`, `assets/css/rrm-motion.css`. Read these sections before any public-page change in any program.
 
 For every public-page visual, layout, responsive-design, concept, or image-generation task, agents must read the **Visual acceptance, concept fidelity, and drift recovery** section in `docs/site-design-system.md` before proposing, generating, implementing, reviewing, or approving visual work. They must also read the applicable program brand/visual authority and page decision record. Passing code, link, loading, or overflow checks does not establish visual approval.
 
