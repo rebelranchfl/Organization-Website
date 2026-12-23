@@ -29,3 +29,7 @@ verify_jwt = false
 # docs/rrm-back-office/org-records-agent-procedure.md.
 [functions.org-records-intake]
 verify_jwt = false
+
+# Back office invoices and receipts email (added 2026-12-23, Claude). Owner sign-in required.
+[functions.billing-email]
+verify_jwt = true
