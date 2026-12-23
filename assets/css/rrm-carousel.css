@@ -1,0 +1,82 @@
+/* Shared carousel layout — docs/rrm-visual-rules.md "Carousels" (owner decision 2026-12-20).
+   Layout and motion only: no colors, fonts or brand. Every brand (RRM, Rebel Ranch Academy, …)
+   uses this same file and styles its own cards and buttons.
+   AI-Agent: Claude (claude-opus-5-5) · Session: PEP/HEIP structure for RBAP & RRA offerings (2026-12-20)
+
+   Markup:
+   <div class="rrm-carousel" data-desktop="grid" style="--desktop-cols:3" aria-roledescription="carousel" aria-label="…">
+     <div class="rrm-carousel__track"> <article>…</article> … </div>
+     <div class="rrm-carousel__controls">
+       <button class="rrm-carousel__btn" data-dir="-1" aria-label="Previous">…</button>
+       <button class="rrm-carousel__btn" data-dir="1" aria-label="Next">…</button>
+     </div>
+   </div>
+   Phone: one card ≈85% wide, next card peeks in. Tablet: ≈2.5 cards. Desktop (≥1024px) with
+   data-desktop="grid": every card shows in a grid, no sliding. Widths follow the window live. */
+
+.rrm-carousel { --carousel-gap: 16px; position: relative; min-width: 0; }
+
+.rrm-carousel__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 85%;
+  gap: var(--carousel-gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 4px 2px 8px;
+  margin: -4px -2px 0;
+  scrollbar-width: none;
+}
+.rrm-carousel__track::-webkit-scrollbar { display: none; }
+.rrm-carousel__track > * { scroll-snap-align: start; min-width: 0; height: 100%; }
+
+@media (min-width: 600px) {
+  .rrm-carousel__track { grid-auto-columns: calc((100% - 2 * var(--carousel-gap)) / 2.5); }
+}
+
+@media (min-width: 1024px) {
+  .rrm-carousel[data-desktop="grid"] .rrm-carousel__track {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--desktop-cols, 3), minmax(0, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rrm-carousel[data-desktop="grid"] .rrm-carousel__controls { display: none; }
+}
+
+/* Arrow buttons appear only when the script is running and the row actually overflows. */
+.rrm-carousel__controls { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.rrm-carousel:not(.is-ready) .rrm-carousel__controls,
+.rrm-carousel.no-overflow .rrm-carousel__controls { display: none; }
+/* Arrow buttons: one design for the whole site. Programs change ONLY these four colors:
+   --carousel-btn-bg, --carousel-btn-fg, --carousel-btn-border, --carousel-btn-focus.
+   Shape, size, position (centered under the cards), spacing and disabled look are fixed here. */
+.rrm-carousel__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--carousel-btn-border, currentColor);
+  border-radius: 50%;
+  background: var(--carousel-btn-bg, transparent);
+  color: var(--carousel-btn-fg, inherit);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: opacity var(--rrm-motion-fast, 150ms) var(--rrm-ease-standard, ease), transform var(--rrm-motion-fast, 150ms) var(--rrm-ease-standard, ease);
+}
+.rrm-carousel__btn:hover:not(:disabled) { transform: scale(1.06); }
+.rrm-carousel__btn:focus-visible { outline: 3px solid var(--carousel-btn-focus, currentColor); outline-offset: 3px; }
+.rrm-carousel__btn:disabled { opacity: .4; cursor: default; }
+/* Card shadows are cut off by a sliding row and show as a dark box; cards in a sliding row have none. */
+.rrm-carousel__track > * { box-shadow: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rrm-carousel__track { scroll-behavior: auto; }
+}

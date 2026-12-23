@@ -275,3 +275,40 @@ body.rrm-phase-one .contact-card {
   background:linear-gradient(180deg,#1D4024 0%,#122A18 100%) !important;
 }
 
+
+/* Shared RRM choice card — docs/rrm-visual-rules.md "Card content standard" (owner decision 2026-12-20).
+   Use with .card for the shared border and top accent:
+   <article class="card rrm-choice-card"> [mark] <h3>Title</h3> <p class="rrm-choice-card__line">…</p> [price] <a class="button">Action</a> </article>
+   Every card in a row: same surface, same mark size, equal height, buttons aligned at the bottom.
+   AI-Agent: Claude (claude-opus-5-5) · Session: PEP/HEIP structure for RBAP & RRA offerings (2026-12-20) */
+.card.rrm-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  padding: 24px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #1D4024 0%, #122A18 100%);
+  text-align: left;
+}
+.rrm-choice-card__mark {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 0 18px;
+  object-fit: contain;
+}
+.rrm-choice-card h3 {
+  margin: 0 0 12px;
+  color: #F0EDD8;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.15;
+}
+.rrm-choice-card__line { margin: 0 0 20px; color: #D7D1B3; }
+.rrm-choice-card :is(.button, .btn) > span[aria-hidden="true"] { margin-left: .45em; }
+/* Logos drawn with extra empty space inside the file are scaled up so every mark looks the same size. */
+.rrm-choice-card__mark--padded { transform: scale(1.55); }
+.rrm-choice-card__price { margin: 0 0 4px; color: #F0EDD8; font-size: 1.1rem; font-weight: 800; }
+.rrm-choice-card__note { margin: 0 0 4px; color: #D7D1B3; font-size: 1rem; }
+.rrm-choice-card > :nth-last-child(2) { margin-bottom: 20px; }
+.rrm-choice-card > :is(.button, .btn):last-child { margin-top: auto; align-self: stretch; }

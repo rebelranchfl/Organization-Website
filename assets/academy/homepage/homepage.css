@@ -245,3 +245,72 @@ header .brand span{font-family:'Barlow Condensed','Arial Narrow',Impact,sans-ser
 header nav .parent-return{margin:0;border:0;grid-column:auto;grid-row:auto;white-space:normal}
 @media(max-width:850px){header{grid-template-rows:auto;align-items:center}header .brand{grid-row:1;grid-column:1}header .menu{grid-row:1;grid-column:2;align-self:center}header nav .parent-return{flex-basis:100%;text-align:left;justify-content:flex-start;font-size:14px;padding:10px 0}}
 .features>.agriculture .rbap-form,.features>.agriculture .rbap-form label{color:#490609}
+
+/* =====================================================================================================
+   REBEL RANCH ACADEMY — TYPE & HEADER STANDARD v1 (owner decision 2026-12-23)
+   Authority: rebel ranch academy/docs/ACADEMY-TYPE-AND-HEADER-STANDARD.md. Applies to every Academy page.
+   This block is LAST in the file on purpose: it overrides the older layered rules above. Change sizes only
+   here, through these variables; never add page-specific font sizes.
+   AI-Agent: Claude (claude-opus-5-5) · Session: PEP/HEIP structure for RBAP & RRA offerings
+   ===================================================================================================== */
+:root{
+  --rra-text-min:16px;                         /* nothing on an Academy page is smaller than this */
+  --rra-text-body:18px;                        /* paragraphs */
+  --rra-text-eyebrow:20px;                     /* small labels above headings */
+  --rra-text-lead:clamp(22px,2.4vw,30px);      /* lead lines under a headline */
+  --rra-text-button:18px;
+  --rra-text-nav:16px;
+  --rra-brand-name:26px;                       /* "REBEL RANCH ACADEMY" beside the logo */
+  --rra-logo:52px;
+}
+body{font-size:var(--rra-text-body)}
+.eyebrow{font-size:var(--rra-text-eyebrow)!important;letter-spacing:.12em!important}
+.intro,.lede{font-weight:500}
+.poster-hero-copy .intro{font-size:var(--rra-text-lead)!important;font-weight:500}
+.poster-hero-title{font-size:var(--rra-text-eyebrow)!important;letter-spacing:.12em!important}
+.button{font-size:var(--rra-text-button)}
+.areas p,#curriculum .areas p,#curriculum .area .price,.hands-option p,.hands-note,.areas h3+p{font-size:var(--rra-text-min)!important}
+
+/* Header: logo + one-line name on the left; menu links and a normal-size Contact Us button on the right. */
+header .brand{flex-direction:row!important;align-items:center!important;gap:12px;width:auto!important}
+header .brand .brand-logo{width:var(--rra-logo);height:var(--rra-logo);flex:none}
+header .brand strong,header .brand span{display:inline!important;margin:0!important;font-family:'Barlow Condensed','Arial Narrow',Impact,sans-serif!important;font-size:var(--rra-brand-name)!important;font-weight:800!important;letter-spacing:1px!important;line-height:1!important;text-transform:uppercase;text-align:left!important;color:var(--cream)}
+header .brand span{color:var(--amber)!important}
+header nav a{font-size:var(--rra-text-nav)!important}
+@media(min-width:1024px){
+  header{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;height:auto!important;min-height:80px;padding:12px 4%!important;gap:24px!important}
+  header nav{display:flex!important;width:auto!important;justify-content:flex-end!important;align-items:center!important;gap:28px!important;height:auto!important;margin-left:auto}
+  header nav>a:not(.button),header nav .parent-return{height:auto!important;padding:8px 0!important;margin:0!important;border:0!important}
+  header nav .library{padding:10px 18px!important;margin-left:8px!important}
+  header nav .library span{font-size:18px!important}
+}
+@media(max-width:850px){
+  :root{--rra-logo:44px;--rra-brand-name:22px}
+}
+@media(max-width:380px){
+  :root{--rra-logo:38px;--rra-brand-name:19px}
+}
+/* Card buttons and footer follow the same 16px minimum. */
+.areas .button,.hands-option .button,.rrm-carousel .button{font-size:var(--rra-text-min)!important}
+footer a,footer p,footer .footer-home{font-size:var(--rra-text-min)!important}
+/* Brand name sits on one baseline; the logo is centered. The approved logo has thin gold lines, so it is shown at 64px on computers. */
+:root{--rra-logo:64px}
+header .brand{align-items:baseline!important}
+header .brand .brand-logo{align-self:center}
+header .brand strong,header .brand span{padding:0!important;vertical-align:baseline!important;position:static!important;transform:none!important}
+@media(max-width:850px){:root{--rra-logo:48px}}
+@media(max-width:380px){:root{--rra-logo:42px}}
+header .brand strong,header .brand span{align-self:baseline!important;height:auto!important}
+/* Brand row: logo and name centered on one line; the name never breaks. Condensed font reads small, so links are 18px. */
+:root{--rra-text-nav:18px}
+header .brand{align-items:center!important}
+header .brand strong,header .brand span{align-self:center!important;white-space:nowrap}
+@media(max-width:380px){:root{--rra-brand-name:17px;--rra-logo:38px} header .brand{gap:8px}}
+/* 851–1023px: the full menu doesn't fit beside the logo, so these widths use the Menu button like phones. */
+@media(min-width:851px) and (max-width:1023.98px){
+  header{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;position:relative;height:auto!important;min-height:72px;padding:10px 4%!important}
+  header .menu{display:block!important;min-height:44px;background:transparent;color:var(--cream);border:1px solid #b47b3e;border-radius:4px;padding:8px 14px;font-weight:700;font-size:18px}
+  header nav{display:none!important}
+  header .menu[aria-expanded=true]+nav{display:flex!important;flex-direction:column;align-items:flex-start;position:absolute;left:0;right:0;top:100%;background:#300507;padding:18px 4%;gap:6px;z-index:20;height:auto!important}
+  header nav>a:not(.button),header nav .parent-return{height:auto!important;padding:10px 0!important;margin:0!important;border:0!important}
+}

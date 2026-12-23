@@ -126,6 +126,7 @@ No Academy production automation may be treated as active merely because old cod
 - `/rebel ranch academy/docs/production/ACADEMY-LEARNER-EXPERIENCE-LANGUAGE-VISUAL-STANDARD.md`
 - `/rebel ranch academy/docs/production/ACADEMY-CHATGPT-IMAGE-PRODUCTION-STANDARD.md`
 - `/rebel ranch academy/docs/production/ACADEMY-VISUAL-PRODUCTION-AGENT-STANDARD.md`
+- `/rebel ranch academy/docs/production/ACADEMY-TYPE-AND-HEADER-STANDARD.md` — **required for any Academy web page change**: font sizes (16px minimum), header layout and logo, hero buttons, "learning" / "skills" wording (owner decision 2026-12-23)
 
 #### QA / owner acceptance
 - `/rebel ranch academy/docs/qa/ACADEMY-RENDERED-PRODUCT-QA-STANDARD.md`
