@@ -23,6 +23,14 @@
 - Agents upload and read through the `org-records-intake` Edge Function with one-time passes from `rrm_operations.agent_records_pass`, and file with `rrm_operations.agent_file_record`. Full procedure: `docs/rrm-back-office/org-records-agent-procedure.md`.
 - Migrations: `20261219180000_rrm_org_records.sql`, `20261219183000_rrm_org_records_agent_intake.sql`.
 
+## Invoices and receipts (added 2026-12-23)
+- **Invoices & Receipts** tab (owner/admin only), script `assets/js/back-office/billing.js`, styles `assets/css/billing.css`. FFN letterhead, no mailing address, Tax ID hidden unless turned on for one document.
+- Tables `rrm_operations.billing_documents` (audited) and `rrm_operations.billing_settings`; the page uses only `public.rrm_bo_billing_*`. Documents are voided with a reason and restored, never deleted.
+- Labels use standard accounting terms; the owner can reword every label and add fields and sections per document or for all new documents.
+- Zoho Books stays the official books. Nothing here posts to Zoho.
+- Owner direction 2026-12-23: class invoices do not need the class location line. It was never a 2026-27 PEP requirement, so it is not built in; it can be added as a field.
+- Migration: `20261223170000_rrm_back_office_billing.sql`.
+
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.
 - Independent verification is done by a separate agent (owner rule). The builder does not certify this system.
