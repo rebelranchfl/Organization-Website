@@ -52,17 +52,30 @@
 .rrm-carousel__controls { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
 .rrm-carousel:not(.is-ready) .rrm-carousel__controls,
 .rrm-carousel.no-overflow .rrm-carousel__controls { display: none; }
+/* Arrow buttons: one design for the whole site. Programs change ONLY these four colors:
+   --carousel-btn-bg, --carousel-btn-fg, --carousel-btn-border, --carousel-btn-focus.
+   Shape, size, position (centered under the cards), spacing and disabled look are fixed here. */
 .rrm-carousel__btn {
   display: inline-grid;
   place-items: center;
   width: 48px;
   height: 48px;
   padding: 0;
+  border: 1px solid var(--carousel-btn-border, currentColor);
+  border-radius: 50%;
+  background: var(--carousel-btn-bg, transparent);
+  color: var(--carousel-btn-fg, inherit);
   cursor: pointer;
   font: inherit;
+  font-size: 1.35rem;
   line-height: 1;
+  transition: opacity var(--rrm-motion-fast, 150ms) var(--rrm-ease-standard, ease), transform var(--rrm-motion-fast, 150ms) var(--rrm-ease-standard, ease);
 }
+.rrm-carousel__btn:hover:not(:disabled) { transform: scale(1.06); }
+.rrm-carousel__btn:focus-visible { outline: 3px solid var(--carousel-btn-focus, currentColor); outline-offset: 3px; }
 .rrm-carousel__btn:disabled { opacity: .4; cursor: default; }
+/* Card shadows are cut off by a sliding row and show as a dark box; cards in a sliding row have none. */
+.rrm-carousel__track > * { box-shadow: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .rrm-carousel__track { scroll-behavior: auto; }

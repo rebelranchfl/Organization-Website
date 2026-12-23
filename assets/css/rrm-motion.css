@@ -1,0 +1,26 @@
+/* Shared motion timing — docs/rrm-visual-rules.md "Motion and animation" (owner decisions 2026-12-20/23).
+   One set of durations and easing curves for every page and every program brand, following the
+   Material Design 3 easing/duration system, so all movement on the site feels the same.
+   Brand-neutral: no colors or fonts. Load it before page styles and use the variables; never type
+   raw durations or curves into a page.
+   AI-Agent: Claude (claude-opus-5-5) · Session: PEP/HEIP structure for RBAP & RRA offerings (2026-12-23) */
+:root {
+  /* Durations */
+  --rrm-motion-fast: 150ms;    /* hover, button press, small state changes */
+  --rrm-motion-medium: 300ms;  /* cards, menus, carousel snaps */
+  --rrm-motion-slow: 600ms;    /* content changing in place: headline photos, walk-in/walk-out pairs */
+  /* Easing curves (Material Design 3) */
+  --rrm-ease-standard: cubic-bezier(0.2, 0, 0, 1);   /* things moving or changing on screen */
+  --rrm-ease-enter: cubic-bezier(0, 0, 0, 1);        /* things appearing */
+  --rrm-ease-exit: cubic-bezier(0.3, 0, 1, 1);       /* things leaving */
+}
+
+/* Visitors who ask their device to reduce motion get the still, finished version everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

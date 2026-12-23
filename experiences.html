@@ -57,7 +57,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .exp-frame picture{grid-area:1/1;opacity:0}
 .exp-frame picture.is-on{opacity:1}
 .exp-frame img{width:100%;height:100%;object-fit:cover}
-.is-animating .cycle-line,.is-animating .exp-frame picture{transition:opacity .6s ease}
+.is-animating .cycle-line,.is-animating .exp-frame picture{transition:opacity var(--rrm-motion-slow) var(--rrm-ease-standard)}
 .exp-copy p{font-size:clamp(1.05rem,1.8vw,1.2rem)}
 .exp-copy .button-row{margin-top:1.4rem}
 @media(min-width:56rem){
@@ -69,8 +69,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 #experience-options .rrm-carousel{--desktop-cols:3}
 @media(min-width:1200px){#experience-options .rrm-carousel{--desktop-cols:4}}
 .exp-pay-note{margin:24px 0 0;text-align:center;font-size:1rem}
-.rrm-carousel__btn{border:1px solid var(--support-border);border-radius:50%;background:var(--support);color:var(--cream);font-size:1.4rem}
-.rrm-carousel__btn:focus-visible{outline:3px solid var(--gold-bright);outline-offset:3px}
+.rrm-carousel{--carousel-btn-bg:var(--support);--carousel-btn-fg:var(--cream);--carousel-btn-border:var(--support-border);--carousel-btn-focus:var(--gold-bright)}
 /* You walk in / You walk out: final (still) state is the default; the animated state is added by script. */
 .shift-list{display:grid;grid-template-columns:1fr;gap:0;max-width:1160px;margin:0 auto;padding:0;list-style:none}
 @media(min-width:700px){.shift-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1.5rem,4vw,3rem)}}
@@ -79,7 +78,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .shift-from{color:#D7D1B3;font-size:1rem;line-height:1.3;transform-origin:left top}
 .shift-from::after{content:" \2192";color:var(--gold-bright)}
 .shift-to{color:#F0EDD8;font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:800;line-height:1.2}
-.will-shift .shift-from,.will-shift .shift-to{transition:transform .7s ease,opacity .7s ease,color .7s ease}
+.will-shift .shift-from,.will-shift .shift-to{transition:transform var(--rrm-motion-slow) var(--rrm-ease-standard),opacity var(--rrm-motion-slow) var(--rrm-ease-enter),color var(--rrm-motion-slow) var(--rrm-ease-standard)}
 .will-shift .shift:not(.shifted) .shift-from{transform:scale(1.6);color:#F0EDD8}
 .will-shift .shift:not(.shifted) .shift-from::after{opacity:0}
 .will-shift .shift:not(.shifted) .shift-to{opacity:0;transform:translateY(.4rem)}
@@ -90,6 +89,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .exp-closer .exp-more{display:inline-block;margin-top:1rem;padding:.6rem 0;color:var(--gold-bright);font-weight:700;min-height:44px}
 @media(max-width:700px){.exp-hero .button-row{display:grid}}
 </style>
+<link rel="stylesheet" href="assets/css/rrm-motion.css">
 <link rel="stylesheet" href="assets/css/rrm-carousel.css">
 <meta name="robots" content="noindex,nofollow">
 </head>
