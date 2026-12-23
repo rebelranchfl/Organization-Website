@@ -1,7 +1,7 @@
 # Rebel Ranch Ministries Visual Rules
 
 **Status:** Approved and locked  
-**Version:** 2.6 (2026-12-20: card content, responsive behavior, carousel and motion standards)
+**Version:** 2.7 (2026-12-23: site-wide carousel and transition standards for every program; mobile card rule)
 **Current rollout:** Phase 1 public surfaces plus the owner-approved Programs Hub extension (`programs.html`). This governs which pages receive the current RRM public styling and structural rebuilds; it does not restrict which already-approved program pages may be linked as destinations.  
 **Authority:** This document supersedes conflicting public-site surface guidance in `brand-guide.md` and `site-design-system.md`.
 
@@ -87,7 +87,9 @@ Every RRM public page must adapt automatically to any screen size, and keep adap
 
 ## Carousels (owner decision 2026-12-20)
 
-Use a carousel only for a row of comparable cards that is too long to show at once on a small screen. Carousels follow the card content standard above.
+**Applies to every page and every program on the website** (RRM, Rebel Ranch Academy, Roots, Boots & Animal Poops, Creation Station and all others). Programs keep their own colors and card styling; how a carousel moves, how it is laid out and where its arrows sit are the same everywhere. Carousels follow the card content standard above.
+
+- **Mobile card rule (owner decision 2026-12-23):** on a phone, any group of two or more cards side by side (choices, offerings, programs, skills, steps) must use the shared carousel. Cards are never stacked one under another on phones. This keeps phone pages short.
 
 - **Phone:** about one card (≈85% of the screen width) shows at a time, with the edge of the next card visible so visitors can tell there is more. Cards snap into place when swiped (`scroll-snap`).
 - **Tablet:** about two and a half cards show.
@@ -96,7 +98,8 @@ Use a carousel only for a row of comparable cards that is too long to show at on
 - All cards in a carousel are the same height.
 - No automatic sliding. Visitors move it themselves.
 - Works by swipe, mouse/trackpad scroll, arrow buttons and keyboard (Tab to each card; arrow buttons are real buttons with labels). Nothing important is reachable only by swiping.
-- Optional position dots are real clickable controls; if they are only decoration, leave them out.
+- **Arrows are identical on every page:** round 48px buttons, centered under the cards, 12px apart, left arrow then right arrow, faded at the ends, shown only when the row overflows. A program changes only four colors (`--carousel-btn-bg`, `--carousel-btn-fg`, `--carousel-btn-border`, `--carousel-btn-focus`). No page may restyle, move or resize the arrows, add counters, or add position dots.
+- Cards in a sliding row have no drop shadow (a shadow is cut off by the sliding row and shows as a dark box).
 - Uses the one shared carousel: layout in `assets/css/rrm-carousel.css` and behavior in `assets/js/rrm-carousel.js` (added 2026-12-20). They hold layout and motion only, so any program brand can use them and style its own cards and buttons. No page-specific carousel code.
 
 ## Motion and animation (owner decision 2026-12-20)
@@ -110,7 +113,21 @@ Animation is allowed when it helps the message (for example a headline that cycl
   - carousels → same cards and controls, moving without the sliding effect.
 - **Readable at every moment.** Text over a changing image keeps enough contrast in every frame (use a dark fade behind text). No frame may show overlapping or half-visible words.
 - **Works with no animation at all.** If scripts fail to load, the page still shows the final still version, not an empty space.
-- **Required check before any animated section is called done:** screenshots of the animated version (start, middle, end) and of the reduced-motion version at phone and desktop widths, plus confirmation that the animation stops or can be stopped.
+- **Required check before any animated section is called done:** screenshots of the animated version (start, middle, end) and of the reduced-motion version at phone and desktop widths, plus confirmation that the animation stops or can be stopped. Because still screenshots cannot show movement, the owner also gets a short screen recording of every animated section before approval.
+
+### Transition standard (owner decision 2026-12-23)
+
+Every transition on the site, in every program, uses the same professional system rather than one-off timing. It follows the Material Design 3 easing-and-duration system and the W3C accessibility guidance on motion (WCAG 2.2.2 Pause, Stop, Hide; 2.3.3 Animation from Interactions).
+
+- **One shared timing file:** `assets/css/rrm-motion.css`. Pages use its variables; they never type their own durations or curves.
+  - `--rrm-motion-fast` (150ms): hover, button press, small state changes.
+  - `--rrm-motion-medium` (300ms): cards, menus, carousel snaps.
+  - `--rrm-motion-slow` (600ms): content changing in place (headline photos, walk-in/walk-out pairs).
+  - `--rrm-ease-standard` for things changing on screen, `--rrm-ease-enter` for things appearing, `--rrm-ease-exit` for things leaving.
+- **Animate only fading (opacity) and moving/scaling (transform).** Never animate size, position in the layout, or color of large areas: those make pages jump and stutter on phones.
+- **Content reveals are triggered by scrolling,** one item at a time as it comes into view (the walk-in/walk-out pairs), not on a timer, so visitors control the pace.
+- **The visitor's reduce-motion setting turns every animation off** site-wide through the shared file, showing the finished still version.
+- **Nothing moves the layout while it animates.** Space for the longest headline line, every photo frame and every card is reserved before the animation starts.
 
 ## Actions and program routing
 
