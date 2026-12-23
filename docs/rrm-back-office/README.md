@@ -29,7 +29,8 @@
 - Labels use standard accounting terms; the owner can reword every label and add fields and sections per document or for all new documents.
 - Zoho Books stays the official books. Nothing here posts to Zoho.
 - Owner direction 2026-12-23: class invoices do not need the class location line. It was never a 2026-27 PEP requirement, so it is not built in; it can be added as a field.
-- Migration: `20261223170000_rrm_back_office_billing.sql`.
+- **Items and prices:** owner-managed items in `rrm_operations.billing_items` (audited), first loaded from Zoho Books on 2026-12-23. Courses and workshops are read live from `public.rbap_offerings`, never copied, so there is one price list (current source: DEC-028).
+- Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`.
 
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.

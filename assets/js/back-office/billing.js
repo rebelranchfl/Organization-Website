@@ -2,6 +2,7 @@
 // AI-Agent: Claude (claude-opus-5-6) · Session: Zoho receipts and back office invoices (2026-12-23)
 // Every read and write goes through the rrm_bo_billing_* database functions, which require the owner
 // account server-side; nothing here is a security boundary. Records do not post to Zoho Books.
+// Saved items are owner-managed; courses and workshops come live from the website catalog (one price list).
 import { supabase } from "../supabase-client.js";
 
 const LOGO = "assets/brand/Faith%20Family%20Nature%20Church/ffn-church-logo.png";
@@ -26,7 +27,8 @@ const DEFAULTS = () => ({
 });
 const PLACES_F = [["top", "Top right, with the dates"], ["cust", "Under the customer name"], ["tot", "Under the total"], ["pay", "In payment details"]];
 const PLACES_S = [["above", "Above the line items"], ["below", "Below payment details"], ["end", "At the very bottom"]];
-const st = { loaded: false, set: null, rows: [], d: null, dirty: false, view: "list" };
+const st = { loaded: false, set: null, rows: [], d: null, dirty: false, view: "list", items: [], programs: [], cat: "" };
+const PROGRAMS = "Classes and programs (website prices)";
 let el, fill, notice, openDialog, closeDialog, setTimer, setChain = Promise.resolve();
 const $ = (id) => document.getElementById(id);
 
@@ -61,7 +63,9 @@ export async function renderBilling(helpers) {
   draw();
 }
 async function load() {
-  const r = await rpc("rrm_bo_billing_load"), base = DEFAULTS(), s = r.settings || {};
+  const [r, c] = await Promise.all([rpc("rrm_bo_billing_load"), rpc("rrm_bo_billing_items")]);
+  st.items = c.items || []; st.programs = c.programs || [];
+  const base = DEFAULTS(), s = r.settings || {};
   st.set = { ...base, ...s, pre: { ...base.pre, ...s.pre }, lab: { ...base.lab, ...s.lab } };
   st.rows = r.documents || []; st.loaded = true;
 }
@@ -164,6 +168,46 @@ function extrasEditor(o, change, set) {
     el("div", { class: "row-actions" }, btn("Add a field", () => { o.fields.push({ l: "", v: "", at: "top" }); change(); }), btn("Add a section", () => { o.sections.push({ h: "", t: "", at: "below" }); change(); })),
   ];
 }
+const usable = () => [...st.programs.map((p, n) => ({ ...p, id: "p" + n, category: PROGRAMS })), ...st.items.filter((i) => i.active)];
+// One line's item list: grouped choices. Choosing copies name, detail and price onto the line.
+function picker(line) {
+  const groups = {}; for (const i of usable()) (groups[i.category] ||= []).push(i);
+  const pick = el("select", { onchange: () => { const i = usable().find((x) => x.id === pick.value); if (!i) return; line.n = i.name; line.d = i.detail || ""; line.r = plain(i.price_cents); if (!parseFloat(line.q)) line.q = "1"; redraw(); } },
+    el("option", { value: "" }, "Choose a saved item…"), Object.entries(groups).map(([g, list]) => el("optgroup", { label: g }, list.map((i) => el("option", { value: i.id }, `${i.name} · ${money(i.price_cents)}${i.per ? " " + i.per : ""}`)))));
+  return el("label", { class: "field bl-w" }, "Saved items", pick);
+}
+function itemDialog(item, after) {
+  const x = { name: item.name || "", detail: item.detail || "", category: item.category || "", price: item.price_cents == null ? "" : plain(item.price_cents), active: item.active !== false };
+  const F = (k, label, a = {}) => { const { area, ...r } = a, i = el(area ? "textarea" : "input", r); i.value = x[k]; i.addEventListener("input", () => { x[k] = i.value; }); return el("label", { class: "field bl-w", style: "margin-bottom:10px" }, label, i); };
+  const on = el("input", { type: "checkbox", onchange: (e) => { x.active = e.target.checked; } }); on.checked = x.active;
+  const err = el("p", { class: "bl-err", role: "alert" });
+  const cats = [...new Set(["Merch", "Ranch store", ...st.items.map((i) => i.category)])].sort();
+  const save = btn(item.id ? "Save item" : "Add item", async () => {
+    if (!/\d/.test(x.price)) { err.textContent = "Enter a price."; return; }
+    save.disabled = true;
+    try { const r = await rpc("rrm_bo_billing_item_save", { p_id: item.id || null, p_name: x.name, p_detail: x.detail, p_category: x.category, p_price_cents: cents(x.price), p_active: x.active });
+      const n = st.items.findIndex((i) => i.id === r.id); if (n < 0) st.items.push(r); else st.items[n] = r;
+      st.items.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name)); closeDialog(); notice(r.name + " saved to your items.", "success"); after(r);
+    } catch (e) { err.textContent = e.message; } finally { save.disabled = false; }
+  }, "primary");
+  openDialog(el("h2", { id: "dialog-title" }, item.id ? "Edit item" : "Add a new item"), F("name", "Item name", { maxlength: "200" }), F("detail", "Detail shown under the name (optional)", { area: true, maxlength: "1000" }),
+    F("category", "Category (pick one or type a new one)", { list: "bl-cats", maxlength: "80" }), el("datalist", { id: "bl-cats" }, cats.map((c) => el("option", { value: c }))), F("price", "Price", DEC),
+    item.id ? el("label", { class: "bl-chk" }, on, "Show in the list on invoices and receipts") : null, err, el("div", { class: "row-actions" }, save, btn("Cancel", closeDialog)));
+}
+function itemsView() {
+  const box = el("div", {}), q = el("input", { type: "search", placeholder: "Item name" });
+  const cat = el("select", { onchange: () => { st.cat = cat.value; paint(); } }, [["", "All categories"], [PROGRAMS, PROGRAMS], ...[...new Set(st.items.map((i) => i.category))].map((c) => [c, c])].map(([v, t]) => el("option", { value: v, selected: v === st.cat }, t)));
+  const paint = () => {
+    const hit = (i) => i.name.toLowerCase().includes(q.value.trim().toLowerCase()), groups = {};
+    for (const i of st.items) if (hit(i) && (!st.cat || st.cat === i.category)) (groups[i.category] ||= []).push(i);
+    const progs = !st.cat || st.cat === PROGRAMS ? st.programs.filter(hit) : [];
+    fill(box, progs.length ? el("div", {}, el("h3", {}, PROGRAMS), el("p", { class: "muted" }, "These follow your website. Change them in the booking back office and they update here."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
+      ...Object.entries(groups).map(([g, list]) => el("div", {}, el("h3", {}, g), list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, "Edit")))))),
+      !progs.length && !Object.keys(groups).length ? el("p", { class: "hint" }, "No items match.") : null);
+  };
+  q.addEventListener("input", paint); paint();
+  return [el("div", { class: "row-actions" }, btn("Add a new item", () => itemDialog({ category: st.cat === PROGRAMS ? "" : st.cat }, draw), "primary")), el("div", { class: "filters" }, el("label", { class: "field" }, "Search", q), el("label", { class: "field" }, "Category", cat)), box];
+}
 function docForm() {
   const d = st.d, R = d.kind === "receipt", live = [], upd = () => live.forEach((f) => f());
   const status = el("p", { class: "muted", "aria-live": "polite" });
@@ -185,8 +229,9 @@ function docForm() {
       field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date" }),
       R ? field(d, "forInv", "Applied to invoice (optional)", { wide: true }) : [field(d, "terms", "Payment terms"), field(d, "due", "Due date", { type: "date" })]),
     el("h3", {}, "Line items"),
-    d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd })),
-      d.items.length > 1 ? el("div", { class: "row-actions" }, btn("Remove line", () => { d.items.splice(n, 1); redraw(); }, "small")) : null)),
+    d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, picker(i), field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd })),
+      el("div", { class: "row-actions" }, btn("Save as a new item", () => itemDialog({ name: i.n, detail: i.d, price_cents: String(i.r).trim() ? cents(i.r) : null }, (r) => { i.n = r.name; i.d = r.detail || ""; i.r = plain(r.price_cents); redraw(); }), "small"),
+        d.items.length > 1 ? btn("Remove line", () => { d.items.splice(n, 1); redraw(); }, "small") : null))),
     btn("Add line item", () => { d.items.push({ n: "", d: "", q: "1", r: "" }); redraw(); }),
     el("div", { class: "bl-f", style: "margin-top:12px" }, field(d, "disc", "Discount %", { ...DEC, after: upd }), field(d, "adj", "Adjustment (+ or -)", { ...DEC, after: upd }), field(d, "adjL", "Adjustment description", { wide: true })),
     el("h3", {}, "Payments"), pays, btn("Record a payment", () => { d.pays.push(payment(d)); redraw(); }), status,
@@ -245,9 +290,10 @@ function draw() {
   const c = st.d, head = [el("h2", {}, "Invoices and receipts"),
     el("p", { class: "muted no-print" }, "Private records. Only the owner account can see this. Zoho Books stays the official books, so record each sale there too."),
     el("div", { class: "row-actions no-print" }, btn("New receipt", () => create("receipt"), "primary"), btn("New invoice", () => create("invoice"), "primary"),
-      v !== "list" ? btn("All documents", () => guard(() => { st.view = "list"; st.d = null; draw(); })) : null, v !== "brand" ? btn("Branding and wording", () => guard(() => { st.view = "brand"; st.d = st.d || blank("receipt"); draw(); })) : null)];
+      v !== "list" ? btn("All documents", () => guard(() => { st.view = "list"; st.d = null; draw(); })) : null, v !== "items" ? btn("Items and prices", () => guard(() => { st.view = "items"; st.d = null; draw(); })) : null, v !== "brand" ? btn("Branding and wording", () => guard(() => { st.view = "brand"; st.d = st.d || blank("receipt"); draw(); })) : null)];
   head[0].classList.add("no-print");
   if (v === "list") return fill($("panel-billing"), ...head, ...list());
+  if (v === "items") return fill($("panel-billing"), ...head, ...itemsView());
   const saved = !!c.id, acts = v === "brand" ? [] : c.voided ? [btn("Restore", restoreDoc), btn("Print or save PDF", printDoc)] : [
     el("button", { class: "btn primary", id: "bl-save", type: "button", onclick: saveDoc }, "Save"),
     btn("Print or save PDF", async () => { if ((st.dirty || !st.d.id) && !(await saveDoc())) return; printDoc(); }),
