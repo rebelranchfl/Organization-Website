@@ -6,8 +6,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-// The name is quoted because it contains commas.
-const FROM = '"Faith, Family & Nature Church, Inc." <noreply@rebelranchministries.org>';
+// State-registered name (Sunbiz N26000005298); quoted because it contains a comma.
+const FROM = '"Faith Family & Nature Church, Inc." <noreply@rebelranchministries.org>';
 const SITE = "https://rebelranchministries.org";
 const ORIGINS = new Set([SITE, "https://www.rebelranchministries.org"]);
 const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;

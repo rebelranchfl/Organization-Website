@@ -32,8 +32,10 @@
 - **Items and prices:** owner-managed items in `rrm_operations.billing_items` (audited), first loaded from Zoho Books on 2026-12-23. Courses and workshops are read live from `public.rbap_offerings`, never copied, so there is one price list (current source: DEC-028).
 - **Website sync:** program choices (active offerings, published field trips, picnic, add-on, pizza) are re-read whenever a document or the list opens. A line that no longer matches the website shows a notice with a one-tap update; it is never changed silently.
 - **Email:** Edge Function `billing-email` (owner sign-in required, Resend, from noreply@rebelranchministries.org, replies to the letterhead email). Every attempt is kept in `billing_documents.emails`.
-- **Sales tax:** off unless a location is chosen on the document; charged only on lines marked Taxable, after the discount. Owner edits the locations and rates. FFN holds no Consumer's Certificate of Exemption (DR-14) as of 2026-12-23.
-- Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`.
+- **Name:** documents use the state-registered name, Faith Family & Nature Church, Inc. (no comma after Faith). The tagline keeps its comma.
+- **Processing cost:** `settings.markup` (3%) is built into the price of every saved item and never printed as a fee. Stored item prices stay before the markup. Website programs are not marked up here: their published price must change on the website first.
+- **Sales tax:** new documents use the home location and the rate in force on the document date (Gilchrist 7%, 8% from 2027-01-01); charged only on lines marked Taxable, after the discount. Owner edits the locations and rates. FFN holds no Consumer's Certificate of Exemption (DR-14) as of 2026-12-23.
+- Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`, `20261223230000_rrm_back_office_billing_picnic_tax.sql`.
 
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.

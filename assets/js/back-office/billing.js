@@ -4,7 +4,7 @@
 // account server-side; nothing here is a security boundary. Records do not post to Zoho Books.
 // Saved items are owner-managed; courses and workshops come live from the website catalog (one price list).
 import { supabase } from "../supabase-client.js";
-import { emailHtml } from "./billing-email.js?v=1";
+import { emailHtml } from "./billing-email.js?v=2";
 
 const LOGO = "assets/brand/Faith%20Family%20Nature%20Church/ffn-church-logo.png";
 // Default wording. The owner can change every label; changes are stored in settings.lab.
@@ -17,13 +17,16 @@ const LABELS = {
   stPaid: "Paid in full", stPart: "Partially paid", stOpen: "Open", stVoid: "Void",
 };
 const DEFAULTS = () => ({
-  name: "Faith, Family & Nature Church, Inc.", tag: "Faith, Family & Nature",
+  name: "Faith Family & Nature Church, Inc.", tag: "Faith, Family & Nature",
   contact: "ffnchurch@proton.me\nrebelranchministries.org", logo: "", acc: "#24382b", tax: "42-2021682",
   pre: { invoice: "FFN-INV-", receipt: "FFN-REC-" }, notes: "Thanks for your business.",
-  tc: "We offer 10% cash discounts. 3% fee on all transactions. Payment Plans available upon request. Payment plans are subject to approval.",
+  tc: "We offer 10% cash discounts. Payment Plans available upon request. Payment plans are subject to approval.",
   lab: { ...LABELS }, fields: [], sections: [],
   // Florida 6% + Gilchrist surtax (Dept. of Revenue DR-15DSS: 1% for 2026, 2% for 2027). Owner edits these.
-  rates: [{ n: "Gilchrist County, FL 2026", r: "7" }, { n: "Gilchrist County, FL 2027", r: "8" }],
+  // "home" rates are chosen by the document date and applied to every new document (owner decision 2026-12-23).
+  rates: [{ n: "Gilchrist County, FL", r: "7", from: "", home: true }, { n: "Gilchrist County, FL", r: "8", from: "2027-01-01", home: true }],
+  // Processing cost built into the price of every saved item. Website programs keep their published price.
+  markup: "3",
   m: [{ n: "Cash", cash: true, r: "" }, { n: "Cash App", r: "Cash App reference number" }, { n: "PayPal", r: "PayPal transaction ID" },
     { n: "Zelle", r: "Zelle confirmation number" }, { n: "Venmo", r: "Venmo transaction ID" }, { n: "Check", r: "Check number" },
     { n: "Card", r: "Card authorization code" }, { n: "Other", r: "Reference number" }],
@@ -48,10 +51,14 @@ const lineTotal = (i) => Math.round((parseFloat(i.q) || 0) * cents(i.r));
 function calc(d) {
   const sub = d.items.reduce((s, i) => s + lineTotal(i), 0), dis = Math.round(sub * (parseFloat(d.disc) || 0) / 100), adj = cents(d.adj);
   const rate = Math.max(0, parseFloat(d.taxRate) || 0), base = d.items.reduce((s, i) => s + (i.tx ? lineTotal(i) : 0), 0);
-  const tax = Math.round((base - Math.round(base * (parseFloat(d.disc) || 0) / 100)) * rate / 100 + 1e-9);
+  const tax = !rate || !base ? 0 : Math.round((base - Math.round(base * (parseFloat(d.disc) || 0) / 100)) * rate / 100 + 1e-9);
   const total = sub - dis + adj + tax, paid = d.pays.reduce((s, p) => s + cents(p.amt), 0);
-  return { sub, dis, adj, rate, tax, total, paid, bal: total - paid };
+  return { sub, dis, adj, rate: base ? rate : 0, tax, total, paid, bal: total - paid };
 }
+const sell = (c) => Math.round(c * (1 + Math.max(0, parseFloat(st.set.markup) || 0) / 100) + 1e-6);
+// The home tax rate in force on a date: the latest one that has started.
+const homeRate = (date) => st.set.rates.filter((r) => r.home && (r.from || "") <= (date || "")).sort((a, b) => (a.from || "").localeCompare(b.from || "")).pop();
+function autoTax(d) { if (!d.taxAuto) return; const r = homeRate(d.date); d.taxRate = r ? r.r : ""; d.taxPlace = r ? r.n : ""; }
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const fmt = (s) => { if (!s) return ""; const [y, a, b] = s.split("-").map(Number); return new Date(Date.UTC(y, a - 1, b, 12)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
 const copy = (x) => JSON.parse(JSON.stringify(x));
@@ -104,8 +111,9 @@ function guard(next) {
 const payment = (d) => { const m = st.set.m[0] || { n: "Other", r: "Reference number" }; return { m: m.n, cash: !!m.cash, rl: m.r, amt: plain(Math.max(0, calc(d).bal)), tend: "", ref: "", date: today() }; };
 function blank(kind) {
   const inv = kind === "invoice", s = st.set;
-  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", email: "", contact: "", taxRate: "", taxPlace: "", items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
+  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", email: "", contact: "", taxRate: "", taxPlace: "", taxAuto: true, items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
     notes: s.notes, tc: inv ? s.tc : "", tax: false, fields: copy(s.fields), sections: copy(s.sections) };
+  autoTax(d);
   if (!inv) d.pays = [{ ...payment(d), amt: "" }];
   return d;
 }
@@ -114,6 +122,7 @@ const create = (k) => guard(() => show(blank(k), false));
 const duplicate = (kind, forInv) => guard(() => {
   const src = st.d, n = copy(src); for (const k of ["id", "voided", "reason", "upd", "emails"]) delete n[k];
   Object.assign(n, { kind, no: "", date: today() });
+  if (!forInv) autoTax(n);
   if (forInv) { Object.assign(n, { forInv: src.no, tc: "", due: "", terms: "" }); if (!n.pays.length) n.pays = [payment(n)]; }
   else { n.pays = []; delete n.forInv; if (kind === "invoice") n.due = today(); }
   show(n, true);
@@ -178,7 +187,7 @@ function extrasEditor(o, change, set) {
     el("div", { class: "row-actions" }, btn("Add a field", () => { o.fields.push({ l: "", v: "", at: "top" }); change(); }), btn("Add a section", () => { o.sections.push({ h: "", t: "", at: "below" }); change(); })),
   ];
 }
-const usable = () => [...st.programs.map((p) => ({ ...p, id: p.key, category: PROGRAMS })), ...st.items.filter((i) => i.active)];
+const usable = () => [...st.programs.map((p) => ({ ...p, id: p.key, category: PROGRAMS })), ...st.items.filter((i) => i.active).map((i) => ({ ...i, price_cents: sell(i.price_cents) }))];
 // One line's item list: grouped choices. Choosing copies name, detail and price onto the line.
 function picker(line) {
   const groups = {}; for (const i of usable()) (groups[i.category] ||= []).push(i);
@@ -199,10 +208,11 @@ function syncNote(line) {
 }
 function itemDialog(item, after) {
   const x = { name: item.name || "", detail: item.detail || "", category: item.category || "", price: item.price_cents == null ? "" : plain(item.price_cents), active: item.active !== false, taxable: !!item.taxable };
-  const F = (k, label, a = {}) => { const { area, ...r } = a, i = el(area ? "textarea" : "input", r); i.value = x[k]; i.addEventListener("input", () => { x[k] = i.value; }); return el("label", { class: "field bl-w", style: "margin-bottom:10px" }, label, i); };
+  const F = (k, label, a = {}) => { const { area, ...r } = a, i = el(area ? "textarea" : "input", r); i.value = x[k]; i.addEventListener("input", () => { x[k] = i.value; showBuilt(); }); return el("label", { class: "field bl-w", style: "margin-bottom:10px" }, label, i); };
   const on = el("input", { type: "checkbox", onchange: (e) => { x.active = e.target.checked; } }); on.checked = x.active;
   const tx = el("input", { type: "checkbox", onchange: (e) => { x.taxable = e.target.checked; } }); tx.checked = x.taxable;
-  const err = el("p", { class: "bl-err", role: "alert" });
+  const err = el("p", { class: "bl-err", role: "alert" }), built = el("p", { class: "muted", "aria-live": "polite" });
+  const showBuilt = () => { built.textContent = `Customers pay ${money(sell(cents(x.price)))} (${parseFloat(st.set.markup) || 0}% built in).`; }; showBuilt();
   const cats = [...new Set(["Merch", "Ranch store", ...st.items.map((i) => i.category)])].sort();
   const save = btn(item.id ? "Save item" : "Add item", async () => {
     if (!/\d/.test(x.price)) { err.textContent = "Enter a price."; return; }
@@ -213,7 +223,7 @@ function itemDialog(item, after) {
     } catch (e) { err.textContent = e.message; } finally { save.disabled = false; }
   }, "primary");
   openDialog(el("h2", { id: "dialog-title" }, item.id ? "Edit item" : "Add a new item"), F("name", "Item name", { maxlength: "200" }), F("detail", "Detail shown under the name (optional)", { area: true, maxlength: "1000" }),
-    F("category", "Category (pick one or type a new one)", { list: "bl-cats", maxlength: "80" }), el("datalist", { id: "bl-cats" }, cats.map((c) => el("option", { value: c }))), F("price", "Price", DEC),
+    F("category", "Category (pick one or type a new one)", { list: "bl-cats", maxlength: "80" }), el("datalist", { id: "bl-cats" }, cats.map((c) => el("option", { value: c }))), F("price", "Your price before the processing cost", DEC), built,
     el("label", { class: "bl-chk" }, tx, "Taxable when sales tax is turned on"),
     item.id ? el("label", { class: "bl-chk" }, on, "Show in the list on invoices and receipts") : null, err, el("div", { class: "row-actions" }, save, btn("Cancel", closeDialog)));
 }
@@ -225,11 +235,13 @@ function itemsView() {
     for (const i of st.items) if (hit(i) && (!st.cat || st.cat === i.category)) (groups[i.category] ||= []).push(i);
     const progs = !st.cat || st.cat === PROGRAMS ? st.programs.filter(hit) : [];
     fill(box, progs.length ? el("div", {}, el("h3", {}, PROGRAMS), el("p", { class: "muted" }, "These come straight from what you offer on your website: classes, field trips, picnics and pizza. Change them in the booking back office and they change here. Anything you stop offering leaves this list."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
-      ...Object.entries(groups).map(([g, list]) => el("div", {}, el("h3", {}, g), list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, "Edit")))))),
+      ...Object.entries(groups).map(([g, list]) => el("div", {}, el("h3", {}, g), list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(sell(i.price_cents)), el("small", {}, sell(i.price_cents) === i.price_cents ? "Edit" : `${money(i.price_cents)} + ${parseFloat(st.set.markup)}%`)))))),
       !progs.length && !Object.keys(groups).length ? el("p", { class: "hint" }, "No items match.") : null);
   };
   q.addEventListener("input", paint); paint();
-  return [el("div", { class: "row-actions" }, btn("Add a new item", () => itemDialog({ category: st.cat === PROGRAMS ? "" : st.cat }, draw), "primary")), el("div", { class: "filters" }, el("label", { class: "field" }, "Search", q), el("label", { class: "field" }, "Category", cat)), box];
+  const rate = field(st.set, "markup", "Processing cost built into prices, %", { ...DEC, set: true, after: paint });
+  return [el("div", { class: "bl-f", style: "max-width:560px" }, rate), el("p", { class: "muted" }, "Added to every saved item below, so customers see one price. It never appears as a fee. Documents already saved keep their prices."),
+    el("div", { class: "row-actions" }, btn("Add a new item", () => itemDialog({ category: st.cat === PROGRAMS ? "" : st.cat }, draw), "primary")), el("div", { class: "filters" }, el("label", { class: "field" }, "Search", q), el("label", { class: "field" }, "Category", cat)), box];
 }
 function docForm() {
   const d = st.d, R = d.kind === "receipt", live = [], upd = () => live.forEach((f) => f());
@@ -249,19 +261,19 @@ function docForm() {
   const out = [
     el("h3", {}, "Customer and document"),
     el("div", { class: "bl-f" }, field(d, "to", "Customer name", { wide: true, maxlength: "200" }), field(d, "email", "Customer email (not printed)", { wide: true, type: "email", maxlength: "320" }), field(d, "contact", "Customer contact details to print (optional)", { wide: true, area: true }),
-      field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date" }),
+      field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date", after: () => { const was = d.taxRate; autoTax(d); if (d.taxRate !== was) { paper(); form(); } } }),
       R ? field(d, "forInv", "Applied to invoice (optional)", { wide: true }) : [field(d, "terms", "Payment terms"), field(d, "due", "Due date", { type: "date" })]),
     el("h3", {}, "Line items"),
     d.items.map((i, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, picker(i), el("div", { class: "bl-w" }, syncNote(i)), field(i, "n", "Item", { wide: true }), field(i, "d", "Detail (optional)", { wide: true, area: true }), field(i, "q", "Quantity", { ...DEC, after: upd }), field(i, "r", "Unit price", { ...DEC, after: upd }), check("Taxable", i.tx, (v) => { i.tx = v; touch(); paper(); upd(); })),
-      el("div", { class: "row-actions" }, btn("Save as a new item", () => itemDialog({ name: i.n, detail: i.d, price_cents: String(i.r).trim() ? cents(i.r) : null, taxable: i.tx }, (r) => { i.n = r.name; i.d = r.detail || ""; i.r = plain(r.price_cents); i.tx = r.taxable; delete i.k; redraw(); }), "small"),
+      el("div", { class: "row-actions" }, btn("Save as a new item", () => itemDialog({ name: i.n, detail: i.d, price_cents: String(i.r).trim() ? cents(i.r) : null, taxable: i.tx }, (r) => { i.n = r.name; i.d = r.detail || ""; i.r = plain(sell(r.price_cents)); i.tx = r.taxable; delete i.k; redraw(); }), "small"),
         d.items.length > 1 ? btn("Remove line", () => { d.items.splice(n, 1); redraw(); }, "small") : null))),
     btn("Add line item", () => { d.items.push({ n: "", d: "", q: "1", r: "" }); redraw(); }),
     el("div", { class: "bl-f", style: "margin-top:12px" }, field(d, "disc", "Discount %", { ...DEC, after: upd }), field(d, "adj", "Adjustment (+ or -)", { ...DEC, after: upd }), field(d, "adjL", "Adjustment description", { wide: true })),
     el("h3", {}, "Sales tax"), el("div", { class: "bl-f" },
-      choose("Tax location", [["", "No sales tax"], ...st.set.rates.map((r, n) => [String(n), `${r.n} (${r.r}%)`]), ["other", "Other location"]], d.taxPlace || d.taxRate ? String(st.set.rates.findIndex((r) => r.n === d.taxPlace && r.r === d.taxRate)).replace("-1", "other") : "",
-        (v) => { const r = st.set.rates[v]; d.taxPlace = r ? r.n : v ? "Other location" : ""; d.taxRate = r ? r.r : v ? "0" : ""; redraw(); }),
+      choose("Tax location", [["", "No sales tax"], ...st.set.rates.map((r, n) => [String(n), `${r.n} (${r.r}%)${r.from ? " from " + fmt(r.from) : ""}`]), ["other", "Other location"]], d.taxPlace || d.taxRate ? String(st.set.rates.findIndex((r) => r.n === d.taxPlace && r.r === d.taxRate)).replace("-1", "other") : "",
+        (v) => { const r = st.set.rates[v]; d.taxAuto = false; d.taxPlace = r ? r.n : v ? "Other location" : ""; d.taxRate = r ? r.r : v ? "0" : ""; redraw(); }),
       d.taxPlace || d.taxRate ? [field(d, "taxRate", "Tax rate %", { ...DEC, after: upd }), field(d, "taxPlace", "Location name printed on the document", { wide: true })] : null),
-    d.taxRate && !d.items.some((i) => i.tx) ? el("p", { class: "hint" }, "No line is marked Taxable, so no tax is being charged.") : null,
+    d.taxRate && !d.items.some((i) => i.tx) ? el("p", { class: "muted" }, "No line is marked Taxable, so no tax is charged or printed.") : null,
     el("h3", {}, "Payments"), pays, btn("Record a payment", () => { d.pays.push(payment(d)); redraw(); }), status,
     el("h3", {}, "Your own fields and sections"), el("p", { class: "muted" }, "Add anything else this document needs. A field is a name and a value, like a student name. A section is a heading with text under it."),
     extrasEditor(d, redraw), d.fields.length || d.sections.length ? btn("Use these on every new document", () => { st.set.fields = d.fields.map((f) => ({ ...f, v: "" })); st.set.sections = copy(d.sections); saveSettings(); notice("New documents will start with these fields and sections. Field values start blank.", "success"); }) : null,
@@ -285,9 +297,9 @@ function brandForm() {
     s.logo ? btn("Go back to the FFN logo", () => { s.logo = ""; saveSettings(); draw(); }) : null,
     el("h3", {}, "Payment methods"), s.m.map((m, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(m, "n", "Name", S), m.cash ? el("p", { class: "muted" }, "Shows cash tendered and change due") : field(m, "r", "Reference label", S)), el("div", { class: "row-actions" }, btn("Remove", () => { s.m.splice(n, 1); change(); }, "small")))),
     el("div", { class: "row-actions" }, btn("Add a payment method", () => { s.m.push({ n: "New method", r: "Reference number" }); change(); }), s.m.some((m) => m.cash) ? null : btn("Add cash", () => { s.m.unshift({ n: "Cash", cash: true, r: "" }); change(); })),
-    el("h3", {}, "Sales tax locations"), el("p", { class: "muted" }, "Add each place you sell, with its full rate. Tax is only charged when you choose a location on a document, and only on lines marked Taxable."),
-    s.rates.map((r, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(r, "n", "Location", S), field(r, "r", "Tax rate %", { ...S, ...DEC })), el("div", { class: "row-actions" }, btn("Remove", () => { s.rates.splice(n, 1); change(); }, "small")))),
-    btn("Add a location", () => { s.rates.push({ n: "", r: "" }); change(); }),
+    el("h3", {}, "Sales tax locations"), el("p", { class: "muted" }, "Add each place you sell, with its full rate. New documents use your home location and the rate in force on the document date. You can change it on any document. Only lines marked Taxable are taxed."),
+    s.rates.map((r, n) => el("div", { class: "bl-box" }, el("div", { class: "bl-f" }, field(r, "n", "Location", S), field(r, "r", "Tax rate %", { ...S, ...DEC }), field(r, "from", "Starts on (optional)", { ...S, type: "date" }), (() => { const c = el("input", { type: "checkbox", onchange: (e) => { r.home = e.target.checked; saveSettings(); } }); c.checked = !!r.home; return el("label", { class: "bl-chk" }, c, "Use on new documents"); })()), el("div", { class: "row-actions" }, btn("Remove", () => { s.rates.splice(n, 1); change(); }, "small")))),
+    btn("Add a location", () => { s.rates.push({ n: "", r: "", from: "", home: false }); change(); }),
     el("h3", {}, "Fields and sections on every new document"), extrasEditor(s, change, true),
     el("h3", {}, "Starting text for new documents"), el("div", { class: "bl-f" }, field(s.pre, "invoice", "Invoice numbers start with", S), field(s.pre, "receipt", "Receipt numbers start with", S), field(s, "notes", "Memo", { ...S, wide: true, area: true }), field(s, "tc", "Invoice terms and conditions", { ...S, wide: true, area: true })),
     el("h3", {}, "Every label"), el("div", { class: "bl-f" }, Object.keys(LABELS).map((k) => field(s.lab, k, LABELS[k], S))),
