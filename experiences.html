@@ -78,10 +78,21 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .shift-from{color:#D7D1B3;font-size:1rem;line-height:1.3;transform-origin:left top}
 .shift-from::after{content:" \2192";color:var(--gold-bright)}
 .shift-to{color:#F0EDD8;font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:800;line-height:1.2}
-.will-shift .shift-from,.will-shift .shift-to{transition:transform var(--rrm-motion-slow) var(--rrm-ease-standard),opacity var(--rrm-motion-slow) var(--rrm-ease-enter),color var(--rrm-motion-slow) var(--rrm-ease-standard)}
-.will-shift .shift:not(.shifted) .shift-from{transform:scale(1.6);color:#F0EDD8}
-.will-shift .shift:not(.shifted) .shift-from::after{opacity:0}
-.will-shift .shift:not(.shifted) .shift-to{opacity:0;transform:translateY(.4rem)}
+/* Scroll-driven word swap (built by script; the list above is the still version). */
+.shift-section.has-scrolly{padding-bottom:0!important}
+.shift-section.has-scrolly .shift-list{display:none}
+.experience-page main{overflow:visible;overflow-x:clip}
+.scrolly{position:relative;height:calc(100svh + var(--steps) * 30svh)}
+.scrolly-stage{position:sticky;top:var(--shell-header-h,64px);height:calc(100svh - var(--shell-header-h,64px));display:grid;place-content:center;justify-items:center;gap:1rem;text-align:center;padding:0 6%}
+.scrolly-label,.scrolly-words{display:grid}
+.scrolly-label>.lab,.scrolly-words>.scrolly-word{grid-area:1/1}
+.scrolly-label{color:var(--gold-bright);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(.95rem,1.6vw,1.1rem)}
+.scrolly-word{color:#F0EDD8;font-weight:800;line-height:1.1;font-size:clamp(2.4rem,8vw,5.5rem);max-width:16ch}
+.scrolly-word.is-from{color:#D7D1B3}
+/* The old word fully dissolves first, then the new word fades in: no frame shows two words at once. */
+.lab,.scrolly-word{opacity:0;transform:translateY(-10px);transition:opacity var(--rrm-motion-medium) var(--rrm-ease-exit),transform var(--rrm-motion-medium) var(--rrm-ease-exit)}
+.lab.is-on,.scrolly-word.is-on{opacity:1;transform:none;transition:opacity var(--rrm-motion-medium) var(--rrm-ease-enter) var(--rrm-motion-medium),transform var(--rrm-motion-medium) var(--rrm-ease-enter) var(--rrm-motion-medium)}
+.scrolly-word:not(.is-on){transform:translateY(-10px)}
 .exp-closer{text-align:center}
 .exp-closer h2{max-width:950px;margin:0 auto 1rem}
 .exp-closer p{max-width:40rem;margin:0 auto}
@@ -99,7 +110,7 @@ AI-Agent: Claude (claude-opus-5-5). Session: PEP/HEIP structure for RBAP & RRA o
 Authority: DEC-029, DEC-031, copy doc #51 as updated 2026-12-20, prices DEC-028 (Private Picnic at its live rbap_settings price), docs/rrm-visual-rules.md v2.6.
 Headline: cycles once (Find your peace. -> Catch your break. -> Reconnect with what matters.) in under 5 seconds and stops; one 5:4 frame, text beside it on desktop, stacked on phone, no text on photos. Photos: trail by the pond, hammock, sunset (all owner photos). Reduced motion / no script: sunset + "Reconnect with what matters." shown still.
 Cards: shared RRM card + shared carousel. Experiences 1-5 are not bookable online yet; their button opens Contact (owner to decide the launch action). Private Picnic and gift certificates use their existing live booking/payment paths.
-Comparisons: final state shows every pair (small "from", large "to"); with motion allowed, each pair changes in place as it scrolls into view.
+Comparisons (owner decision 2026-12-23): scroll-driven word swap. A stage stays on screen while the visitor scrolls; each step fully dissolves the current word, then fades in the next (Drained -> Energized -> Overstimulated -> Calm ...). About 30% of a screen of scrolling per pair. Reduced motion / no script: the plain list of pairs.
 REJECTED, do not revive: Pause headline button; "Reconnect with yourself again."; "This is how we rebel against the work week and the rat race."; "Traffic and sirens -> Birdsong, turtles, wild rabbits"; "...and they start asking..." closer line; "Responsible Rebellion" closer button; empty Gifts card; "Booking information" placeholder panels.
 Status: branch for owner review; noindex until launch; not merged, not deployed.
 -->
@@ -138,7 +149,7 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 </div>
 <p class="exp-pay-note">Payments go to Faith, Family &amp; Nature Church, Inc.</p>
 </div></section>
-<section class="section" aria-labelledby="shift-title"><div class="wrap">
+<section class="section shift-section" id="shift-section" aria-labelledby="shift-title"><div class="wrap">
 <div class="section-head"><h2 id="shift-title">You walk in. You walk out.</h2></div>
 <ul class="shift-list" id="shift-list">
 <li class="shift"><span class="shift-from">Drained</span><span class="shift-to">Energized</span></li>
@@ -153,10 +164,27 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 </ul>
 </div></section>
 <script>
-/* Each pair changes in place as it scrolls into view (under 1 second each). Still list if reduced motion or no support. */
-(()=>{const list=document.getElementById('shift-list');if(!list||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-list.classList.add('will-shift');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;setTimeout(()=>el.classList.add('shifted'),250);io.unobserve(el);}}),{threshold:.6});
-list.querySelectorAll('.shift').forEach(li=>io.observe(li));})();
+/* You walk in / You walk out — scroll-driven word swap (owner decision 2026-12-23).
+   The stage stays on screen while the visitor scrolls; each step dissolves the current word and fades in the
+   next: "Drained" -> "Energized" -> "Overstimulated" -> "Calm" ... Visitor sets the pace; nothing runs on a timer.
+   Reduced motion or no script: the plain list of pairs above stays (still version). */
+(()=>{const sec=document.getElementById('shift-section'),list=document.getElementById('shift-list');
+if(!sec||!list||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const pairs=[...list.querySelectorAll('.shift')].map(li=>[li.querySelector('.shift-from').textContent,li.querySelector('.shift-to').textContent]);
+const wrap=document.createElement('div');wrap.className='scrolly';wrap.style.setProperty('--steps',pairs.length);wrap.setAttribute('aria-hidden','true');
+const stage=document.createElement('div');stage.className='scrolly-stage';
+stage.innerHTML='<p class="scrolly-label"><span class="lab lab-in is-on">You walk in</span><span class="lab lab-out">You walk out</span></p><div class="scrolly-words"></div>';
+const box=stage.querySelector('.scrolly-words');const words=[];
+pairs.forEach(([f,t])=>{[f,t].forEach((w,i)=>{const el=document.createElement('span');el.className='scrolly-word '+(i?'is-to':'is-from');el.textContent=w;box.appendChild(el);words.push(el);});});
+wrap.appendChild(stage);list.after(wrap);sec.classList.add('has-scrolly');
+const labIn=stage.querySelector('.lab-in'),labOut=stage.querySelector('.lab-out');let cur=-1,ticking=false;
+const fitHeader=()=>{const h=document.querySelector('header');wrap.style.setProperty('--shell-header-h',(h&&getComputedStyle(h).position!=='static'?Math.round(h.getBoundingClientRect().height):0)+'px');};fitHeader();window.addEventListener('resize',fitHeader);
+const update=()=>{ticking=false;const r=wrap.getBoundingClientRect(),total=wrap.offsetHeight-window.innerHeight;
+ const prog=Math.min(Math.max(-r.top/Math.max(total,1),0),0.9999);const idx=Math.floor(prog*words.length);
+ if(idx===cur)return;cur=idx;words.forEach((w,n)=>w.classList.toggle('is-on',n===idx));
+ const out=idx%2===1;labIn.classList.toggle('is-on',!out);labOut.classList.toggle('is-on',out);};
+const onScroll=()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}};
+window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);update();})();
 </script>
 <section class="section exp-closer" aria-labelledby="closer-title"><div class="wrap">
 <h2 id="closer-title">You’ll come to get away.<br>You won’t want to go home.</h2>
