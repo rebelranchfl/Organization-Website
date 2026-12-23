@@ -34,11 +34,11 @@ Rules:
 
 ## 3. Header
 
-**Computer (1024px and wider):**
+**Computer (1100px and wider):**
 - **Left:** the approved Academy logo, then "REBEL RANCH ACADEMY" on **one line**. "REBEL RANCH" is cream; "ACADEMY" is amber. Logo and name are centered together.
 - **Right:** ← Rebel Ranch Ministries · Home · Curriculum · Get Involved, then a **normal-size Contact Us button at the far right**.
 
-**Tablet and phone (narrower than 1024px):** logo and name on the left; **Menu** button on the right. The menu opens below the header. The full menu does not fit beside the logo below 1024px, so the Menu button starts there.
+**Tablet, small laptop and phone (narrower than 1100px):** logo and name on the left; **Menu** button on the right. The menu opens below the header. The full header needs about 1,065px on one line (including a scrollbar), so the Menu button is used below 1100px. Menu links never break onto two lines.
 
 **Logo:**
 - File: `assets/rebel_ranch_academy_logo_transparent-cropped.png`. This is the approved RRA mark (listed in `docs/brand-guide.md`), cropped to its edges.
@@ -71,6 +71,7 @@ Word choice (owner-approved 2026-12-23):
   - **0 visible text under 16px**;
   - logo and brand name on one line and centered together;
   - the menu does not overlap the brand.
-- Below 1024px the Menu button opens the menu.
+- Below 1100px the Menu button opens the menu.
+- Test with a scrollbar showing as well (a real browser window), not only without one: the scrollbar takes about 15px of width. A 2026-12-23 header shipped with links wrapping at 1024–1065px because the tests ran without a scrollbar.
 - No script errors.
 - Owner sees screenshots at 1440, 1024 and 390 before merge. The builder can't approve their own visual work (`AGENTS.md`).

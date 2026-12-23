@@ -277,7 +277,7 @@ header .brand .brand-logo{width:var(--rra-logo);height:var(--rra-logo);flex:none
 header .brand strong,header .brand span{display:inline!important;margin:0!important;font-family:'Barlow Condensed','Arial Narrow',Impact,sans-serif!important;font-size:var(--rra-brand-name)!important;font-weight:800!important;letter-spacing:1px!important;line-height:1!important;text-transform:uppercase;text-align:left!important;color:var(--cream)}
 header .brand span{color:var(--amber)!important}
 header nav a{font-size:var(--rra-text-nav)!important}
-@media(min-width:1024px){
+@media(min-width:1100px){
   header{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;height:auto!important;min-height:80px;padding:12px 4%!important;gap:24px!important}
   header nav{display:flex!important;width:auto!important;justify-content:flex-end!important;align-items:center!important;gap:28px!important;height:auto!important;margin-left:auto}
   header nav>a:not(.button),header nav .parent-return{height:auto!important;padding:8px 0!important;margin:0!important;border:0!important}
@@ -306,11 +306,12 @@ header .brand strong,header .brand span{align-self:baseline!important;height:aut
 header .brand{align-items:center!important}
 header .brand strong,header .brand span{align-self:center!important;white-space:nowrap}
 @media(max-width:380px){:root{--rra-brand-name:17px;--rra-logo:38px} header .brand{gap:8px}}
-/* 851–1023px: the full menu doesn't fit beside the logo, so these widths use the Menu button like phones. */
-@media(min-width:851px) and (max-width:1023.98px){
+/* 851–1099px: the full menu doesn't fit beside the logo, so these widths use the Menu button like phones. */
+@media(min-width:851px) and (max-width:1099.98px){
   header{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;position:relative;height:auto!important;min-height:72px;padding:10px 4%!important}
   header .menu{display:block!important;min-height:44px;background:transparent;color:var(--cream);border:1px solid #b47b3e;border-radius:4px;padding:8px 14px;font-weight:700;font-size:18px}
   header nav{display:none!important}
   header .menu[aria-expanded=true]+nav{display:flex!important;flex-direction:column;align-items:flex-start;position:absolute;left:0;right:0;top:100%;background:#300507;padding:18px 4%;gap:6px;z-index:20;height:auto!important}
   header nav>a:not(.button),header nav .parent-return{height:auto!important;padding:10px 0!important;margin:0!important;border:0!important}
 }
+header nav a{white-space:nowrap}
