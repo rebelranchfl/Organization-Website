@@ -4,6 +4,7 @@
 // account server-side. Nothing here is a security boundary.
 import { supabase } from "../supabase-client.js";
 import { renderRecords } from "./records.js?v=2";
+import { renderBilling } from "./billing.js?v=1";
 
 const TZ = "America/New_York";
 const $ = (id) => document.getElementById(id);
@@ -71,7 +72,7 @@ function fmtDate(d) {
 
 // ---- Tabs -------------------------------------------------------------------
 function showTab(name) {
-  for (const t of ["today", "board", "reports", "records", "settings"]) {
+  for (const t of ["today", "board", "reports", "records", "billing", "settings"]) {
     const tab = $("tab-" + t), panel = $("panel-" + t);
     const on = t === name;
     tab.setAttribute("aria-selected", on ? "true" : "false");
@@ -81,6 +82,8 @@ function showTab(name) {
   if (name === "reports" && !$("panel-reports").dataset.ready) renderReportShell();
   if (name === "settings") renderSettings();
   if (name === "records") renderRecords({ el, fill, notice, openDialog, closeDialog });
+  document.body.classList.toggle("print-billing", name === "billing");
+  if (name === "billing") renderBilling({ el, fill, notice, openDialog, closeDialog });
 }
 
 // ---- Data -------------------------------------------------------------------
@@ -435,8 +438,8 @@ async function start() {
   }
   await loadBoard();
   $("whoami").textContent = `Signed in as ${state.me.name}${state.me.can_confirm ? " · can confirm labor" : " · view only"}${state.me.is_owner ? " · owner" : ""}`;
-  if (state.me.is_owner) { $("tab-settings").classList.remove("hidden"); $("tab-records").classList.remove("hidden"); }
-  for (const t of ["today", "board", "reports", "records", "settings"]) $("tab-" + t).addEventListener("click", () => showTab(t));
+  if (state.me.is_owner) { $("tab-settings").classList.remove("hidden"); $("tab-records").classList.remove("hidden"); $("tab-billing").classList.remove("hidden"); }
+  for (const t of ["today", "board", "reports", "records", "billing", "settings"]) $("tab-" + t).addEventListener("click", () => showTab(t));
   $("loading").classList.add("hidden");
   $("content").classList.remove("hidden");
 }

@@ -1,0 +1,52 @@
+/* Invoices & Receipts tab (back-office.html). Screen controls reuse back-office.css; .bl-paper is the printed document.
+   AI-Agent: Claude (claude-opus-5-6) · Session: Zoho receipts and back office invoices (2026-12-23) */
+.bl-cols{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px}
+.bl-cols>*{min-width:0}
+.bl-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bl-w{grid-column:1/-1}
+#panel-billing .field input,#panel-billing .field select,#panel-billing .field textarea{width:100%;min-width:0;min-height:42px}
+#panel-billing .field{font-size:.8rem;text-transform:none;letter-spacing:0;min-width:0}
+#panel-billing .field input[type=color]{width:64px;padding:2px}
+.bl-chk{display:flex;gap:10px;align-items:center;min-height:42px}.bl-chk input{width:20px;height:20px}
+.bl-box{border:1px solid #3b5a40;border-radius:8px;padding:12px;margin-bottom:10px;background:#18351f}
+.bl-chg{margin:10px 0 0;font-size:1.1rem;font-weight:800}.bl-err{color:#ffab98}
+.bl-item{display:flex;justify-content:space-between;gap:12px;width:100%;margin-bottom:8px;text-align:left}
+.bl-item small{display:block;font-weight:400;color:var(--rrm-muted)}
+.bl-paper{--acc:#24382b;--cream:#f5f1e8;background:#fff;color:#22281f;border-radius:4px;overflow:hidden;font:15px/1.45 "Source Sans 3",Arial,sans-serif;container-type:inline-size;color-scheme:light}
+.bl-lh{background:var(--cream);display:flex;gap:20px;align-items:center;padding:20px 32px;border-bottom:3px solid var(--acc)}
+.bl-lh img{width:118px;height:118px;object-fit:contain;flex:none}
+.bl-n{font:700 21px/1.2 "Libre Caslon Text",Georgia,serif;color:var(--acc)}
+.bl-tg{font:400 14px/1.4 "Libre Caslon Text",Georgia,serif;color:#6b5f42;margin:4px 0 8px}
+.bl-c{font-size:14px;color:#4a5147;white-space:pre-wrap}
+.bl-bd{padding:26px 32px 30px}
+.bl-hd{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+.bl-ti{font:400 34px/1.05 "Libre Caslon Text",Georgia,serif;color:var(--acc)}
+.bl-amt{text-align:right}.bl-amt b{display:block;font-size:26px;line-height:1.15;color:var(--acc)}
+.bl-st{display:inline-block;margin-top:6px;border:2px solid currentColor;padding:1px 9px;font-weight:700;color:#2d6a3e}.bl-st.due{color:#8a4b0c}.bl-st.void{color:#a12d1c}
+.bl-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 36px;margin-bottom:20px}.bl-meta>div{flex:1 1 220px;min-width:0}
+.bl-k{color:#676d63;font-size:14px}.bl-pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.bl-kv{display:flex;justify-content:space-between;gap:12px;padding:2px 0}.bl-kv>:last-child{text-align:right;overflow-wrap:anywhere}
+.bl-paper table{margin:0}
+.bl-paper th{background:var(--acc);color:#fff;font-size:14px;text-transform:none;letter-spacing:0;padding:8px 10px;border:0}
+.bl-paper td{color:#22281f;font-size:15px;padding:10px;border-bottom:1px solid #ddd8c9}
+.bl-paper .bl-r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bl-paper td small{display:block;color:#676d63;font-size:13.5px;white-space:pre-wrap}
+.bl-tot{margin:12px 0 0 auto;max-width:320px}.bl-tot .bl-kv{padding:5px 10px}
+.bl-tot .bl-big{background:var(--cream);font-weight:700;font-size:17px;padding:9px 10px;margin-top:4px}
+.bl-pay{margin-top:24px;border:1px solid #d5cdb6;padding:14px 16px}
+.bl-paper h3{margin:0 0 6px;font:700 16px "Libre Caslon Text",Georgia,serif;color:var(--acc)}
+.bl-pm+.bl-pm{border-top:1px solid #ddd8c9;margin-top:8px;padding-top:8px}.bl-pm .bl-kv:first-child,.bl-strong{font-weight:700}
+.bl-sec{margin:20px 0}
+.bl-paper [contenteditable]{border-radius:3px}.bl-paper [contenteditable]:hover{background:#efd9a4;color:#22281f}
+.bl-paper [contenteditable]:focus{background:#fff3cf;color:#22281f;outline:2px solid #a8690f}
+@container (max-width:520px){.bl-lh{padding:16px;gap:12px}.bl-lh img{width:84px;height:84px}.bl-n{font-size:17px}.bl-bd{padding:18px 16px}.bl-ti{font-size:26px}.bl-paper th,.bl-paper td{padding:8px 6px}.bl-amt b{font-size:22px}}
+@media(max-width:1000px){.bl-cols{grid-template-columns:minmax(0,1fr)}}
+@media print{@page{margin:12mm}
+body.print-billing{min-height:0}
+body.print-billing main{width:auto;padding:0;margin:0}
+body.print-billing .panel{margin:0}
+body.print-billing :is(.topbar,#whoami,.tabs,.bl-form,.no-print,#panel-reports){display:none!important}
+body.print-billing .bl-cols{display:block;margin:0}
+body.print-billing .bl-paper{border-radius:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.print-billing .bl-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.print-billing :is(.bl-pay,.bl-paper tr,.bl-tot){break-inside:avoid}
+body.print-billing .bl-paper th{color:#fff}}
