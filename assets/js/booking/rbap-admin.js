@@ -115,7 +115,7 @@ export function registerRbapAdmin(ctx) {
       extra: input({ type: 'text', inputmode: 'decimal', value: dollars(v.extra_person_cents), placeholder: 'No extra guests' }),
       maxPeople: input({ type: 'number', min: '1', max: '50', value: v.max_people ?? '' }),
     };
-    const active = checkbox(standalone ? 'Ready (listed on the website once the website update is done)' : 'Shown', v.active);
+    const active = checkbox(standalone ? 'Shown on the website' : 'Shown', v.active);
     const label = o ? (o.title || o.format) : 'this offering';
     const saveBtn = el('button', { class: 'btn primary', type: 'button' }, o ? 'Save' : (standalone ? 'Add offering' : 'Add format'));
     saveBtn.addEventListener('click', () => {
@@ -435,6 +435,8 @@ export function registerRbapAdmin(ctx) {
     limitOn.box.addEventListener('change', syncLimit);
     syncLimit();
     const picnicOn = checkbox('Private Picnic is offered', s.picnic_active);
+    const hasVisit = 'visit_active' in s;
+    const visitOn = checkbox('Pig Adventures is offered', !!s.visit_active);
     const addonOn = checkbox('Offer the picnic add-on to morning class families', s.addon_active);
     const saveBtn = el('button', { class: 'btn primary', type: 'button' }, 'Save');
     saveBtn.addEventListener('click', () => {
@@ -452,6 +454,7 @@ export function registerRbapAdmin(ctx) {
         addon_active: addonOn.box.checked,
         addon_price_cents: toCents(f.addon.value),
       };
+      if (hasVisit) row.visit_active = visitOn.box.checked;
       if (hasPizza) Object.assign(row, {
         pizza_active: pizzaOn.box.checked,
         pizza_cheese_cents: toCents(f.cheese.value),
@@ -468,6 +471,9 @@ export function registerRbapAdmin(ctx) {
     const example = `Example: ${money(s.picnic_base_cents)} covers ${s.picnic_included_guests}; a group of ${s.picnic_max_guests} pays ${money(s.picnic_base_cents + Math.max(0, s.picnic_max_guests - s.picnic_included_guests) * s.picnic_extra_guest_cents)}.`;
     panel.replaceChildren(
       el('h2', {}, 'Picnic & Groups'),
+      el('h3', {}, 'What the website offers'),
+      el('p', { class: 'muted' }, 'Turn one off and it disappears from the website. Turn it on and it comes back.'),
+      el('div', { class: 'actions' }, picnicOn.label, hasVisit ? visitOn.label : null),
       el('p', { class: 'muted' }, 'Picnic times and days come from the picnic booking type in Weekly Hours (for example, weekdays and weekends 12:00–1:30). Turn days off there or in Blocked Dates.'),
       el('h3', {}, 'Groups per day'),
       el('p', { class: 'muted' }, 'A group is one class booking or one picnic (held requests count too). When a day reaches your number, every other time that day shows “Booked.” Example: a weekday number of 2 lets you run a morning class and an afternoon class on the same day. Turn the switch off to allow as many groups as your hours fit.'),
@@ -477,7 +483,6 @@ export function registerRbapAdmin(ctx) {
         field('Most groups on a weekend day (Sat–Sun)', f.weekendGroups),
         field('Most students per class group', f.students)),
       el('h3', {}, 'Private Picnic on the Farm'),
-      el('div', { class: 'actions' }, picnicOn.label),
       el('div', { class: 'form-grid' },
         field('Picnic booking type', f.picnicType),
         field('Price per group ($)', f.base),
