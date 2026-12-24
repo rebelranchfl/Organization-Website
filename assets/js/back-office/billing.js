@@ -35,7 +35,7 @@ const PLACES_F = [["top", "Top right, with the dates"], ["cust", "Under the cust
 const PLACES_S = [["above", "Above the line items"], ["below", "Below payment details"], ["end", "At the very bottom"]];
 const st = { loaded: false, set: null, rows: [], d: null, dirty: false, view: "list", items: [], programs: [], cat: "" };
 const PROGRAMS = "Classes and programs (website prices)";
-let el, fill, notice, openDialog, closeDialog, setTimer, setChain = Promise.resolve();
+let el, fill, notice, openDialog, closeDialog, group, groupBy, setTimer, setChain = Promise.resolve();
 const $ = (id) => document.getElementById(id);
 
 async function rpc(name, args = {}) {
@@ -66,7 +66,7 @@ const btn = (t, f, c = "") => el("button", { class: "btn " + c, type: "button", 
 
 // ---- Load and save ----------------------------------------------------------
 export async function renderBilling(helpers) {
-  ({ el, fill, notice, openDialog, closeDialog } = helpers);
+  ({ el, fill, notice, openDialog, closeDialog, group, groupBy } = helpers);
   if (!st.loaded) {
     $("panel-billing").textContent = "Loading…";
     try { await load(); } catch (e) { $("panel-billing").textContent = ""; return notice(e.message, "error"); }
@@ -234,8 +234,8 @@ function itemsView() {
     const hit = (i) => i.name.toLowerCase().includes(q.value.trim().toLowerCase()), groups = {};
     for (const i of st.items) if (hit(i) && (!st.cat || st.cat === i.category)) (groups[i.category] ||= []).push(i);
     const progs = !st.cat || st.cat === PROGRAMS ? st.programs.filter(hit) : [];
-    fill(box, progs.length ? el("div", {}, el("h3", {}, PROGRAMS), el("p", { class: "muted" }, "These come straight from what you offer on your website: classes, field trips, picnics and pizza. Change them in the booking back office and they change here. Anything you stop offering leaves this list."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
-      ...Object.entries(groups).map(([g, list]) => el("div", {}, el("h3", {}, g), list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(sell(i.price_cents)), el("small", {}, sell(i.price_cents) === i.price_cents ? "Edit" : `${money(i.price_cents)} + ${parseFloat(st.set.markup)}%`)))))),
+    fill(box, progs.length ? group("items/" + PROGRAMS, PROGRAMS, progs.length, !!q.value || !!st.cat, el("p", { class: "muted" }, "These come straight from what you offer on your website: classes, field trips, picnics and pizza. Change them in the booking back office and they change here. Anything you stop offering leaves this list."), progs.map((i) => el("div", { class: "bl-item bl-box" }, el("span", {}, i.name, el("small", {}, i.detail || "")), el("span", {}, money(i.price_cents), el("small", {}, i.per || ""))))) : null,
+      ...Object.entries(groups).map(([g, list]) => group("items/" + g, g, list.length, !!q.value || !!st.cat, list.map((i) => el("button", { class: "btn bl-item", type: "button", onclick: () => itemDialog(i, draw) }, el("span", {}, i.name + (i.active ? "" : " (hidden)"), el("small", {}, i.detail || "")), el("span", {}, money(sell(i.price_cents)), el("small", {}, sell(i.price_cents) === i.price_cents ? "Edit" : `${money(i.price_cents)} + ${parseFloat(st.set.markup)}%`)))))),
       !progs.length && !Object.keys(groups).length ? el("p", { class: "hint" }, "No items match.") : null);
   };
   q.addEventListener("input", paint); paint();
@@ -342,8 +342,11 @@ function list() {
   const box = el("div", {}), q = el("input", { type: "search", placeholder: "Name, number or payment method" });
   const paint = () => {
     const rows = st.rows.filter((r) => [r.number, r.customer, ...r.data.pays.flatMap((p) => [p.m, p.ref])].join(" ").toLowerCase().includes(q.value.trim().toLowerCase()));
-    fill(box, ...(rows.length ? rows.map((r) => { const x = calc(r.data);
-      return el("button", { class: "btn bl-item", type: "button", onclick: () => show(fromRow(r)) }, el("span", {}, r.number + (r.voided_at ? " (void)" : ""), el("small", {}, [r.customer, fmt(r.doc_date), [...new Set(r.data.pays.map((p) => p.m))].join(" + ")].filter(Boolean).join(" · "))), el("span", {}, money(x.total), el("small", {}, r.voided_at ? "Void" : x.bal > 0 ? money(x.bal) + " due" : "Paid in full"))); })
+    const place = (r) => (r.voided_at ? "Void" : calc(r.data).bal > 0 ? "Waiting for payment" : "Paid, " + (r.doc_date ? new Date(r.doc_date + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" }) : "no date"));
+    const line = (r) => { const x = calc(r.data);
+      return el("button", { class: "btn bl-item", type: "button", onclick: () => show(fromRow(r)) }, el("span", {}, r.number + (r.voided_at ? " (void)" : ""), el("small", {}, [r.customer, fmt(r.doc_date), [...new Set(r.data.pays.map((p) => p.m))].join(" + ")].filter(Boolean).join(" · "))), el("span", {}, money(x.total), el("small", {}, r.voided_at ? "Void" : x.bal > 0 ? money(x.bal) + " due" : "Paid in full"))); };
+    const rank = (k) => (k === "Waiting for payment" ? 0 : k === "Void" ? 2 : 1);
+    fill(box, ...(rows.length ? groupBy(rows, place).sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, list], i) => group("billing/" + k, k, list.length, i === 0 || !!q.value, ...list.map(line)))
       : [el("p", { class: "hint" }, st.rows.length ? "No documents match." : "No documents yet. Start with New receipt or New invoice.")]));
   };
   q.addEventListener("input", paint); paint();

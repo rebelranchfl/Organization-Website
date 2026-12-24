@@ -17,6 +17,24 @@
 - One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
 - The nightly job retries each hour until 4 AM Eastern.
 
+## Screen standards (owner decision 2026-12-24: these apply to every tab and every new back office screen)
+Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
+1. **Long lists are grouped by category, with a count, and collapsed** (`group`, `groupBy`). Repeats of the same item become one line that opens. Only what needs attention starts open.
+2. **One tap saves.** Primary action first ("Done"). No required reasons, times or confirmations on tasks. Offer **Undo** instead of "are you sure" (`notice` with an action). Permanent deletion is the exception and asks once.
+3. **One flag control**, not several checkboxes: Needs attention, Problem, Escalate, with an optional note.
+4. **Pop-ups close when you click outside them** or press Escape. If something was typed, the message offers "Open it again".
+5. **Dates are chosen on the calendar** (`calendar`), with the relevant dates marked. Tapping a day saves.
+6. **Details stay available but out of the way**, under "More".
+7. Status is always a written label as well as a colour; tap targets are at least 40 px.
+
+### Quick actions
+- `rrm_bo_done` closes a task without hours; for a rotation it saves the move date (today, or the day tapped). `rrm_bo_undo` reverses it. `rrm_bo_flag`, `rrm_bo_reschedule`, `rrm_bo_rotation_log`, `rrm_bo_reminder_move`, `rrm_bo_log_done` support the board. A flagged task is never closed automatically. Escalate moves a card to the top in red; it does not send a message.
+- Migration: `20261224160000_rrm_back_office_quick_actions.sql`.
+
+### Site photos
+- Every photo on the public pages listed in `assets/js/back-office/site-photos-admin.js` can be replaced in the Site Photos tab. The tab reads each page to find its pictures, so new pictures appear by themselves; a **new page** must be added to `PAGES` and load `assets/js/site-image-swap.js`.
+- Keys are made from page + file name (`imageKey`), stored in `public.site_photos.spot` as `img-…`. Renaming an image file orphans its replacement. Logos, icons and drawings are never listed. Uploads are trimmed to the original's shape so layouts hold.
+
 ## Normal days, bulk actions and extra time (owner decision 2026-12-24)
 - **Build mode** (`rrm_operations.system_mode`) is on until the owner turns it off in Settings. While on, the 7-day limits and "not before the task date" rules do not apply. Entries still carry their real recorded time.
 - Service hours (`rrm_operations.service_hours`, owner edits in Settings): ranch operations 6 AM to 6 PM; admin and specialty services (computer, accounting, HR) 9 AM to 5 PM; animal care on site 24 hours; animal security (cameras and people on site) 24/7. All 7 days a week.
@@ -25,8 +43,8 @@
 - Task status `standard`, shown as "normal operations": routine work treated as done in normal hours. It is **not** a labor record. It has no person, times or actual minutes and never adds to confirmed hours; the monthly report shows it separately. `closed_by` is empty when the system closed it.
 - `rrm_close_normal_days` (hourly at :10) closes daily chores from earlier days, from `auto_from` forward (set to the oldest open task at launch, by owner instruction), and logs coverage. Anything marked `exception`, including reopened tasks, waits for a person.
 - Today tab: filter by chore or day, select one, a day or all shown, then **Ran as normal**, **Enter times** or **Did not happen**. Each bulk action saves everything or nothing.
-- Pig and duck rotations never close in bulk or automatically. **Record move** saves the real date (`rrm_bo_rotation_moved`), which sets the next deadline without recording hours.
-- **Log extra time** creates a one-off task with real start and end times. The report counts minutes outside the hours of that type of work, using the hours in force when the report is run.
+- Pig and duck rotations never close in bulk or automatically. **Done**, or a day tapped on the calendar, saves the real date, which sets the next deadline without recording hours.
+- **Log extra work** creates a one-off task; start and end times are optional. The report counts minutes outside the hours of that type of work, using the hours in force when the report is run.
 - **Editing:** Edit a time entry (the old version is voided and kept), Reopen a closed task, Edit task (one day), and add, edit or pause chores and rotations in Settings.
 - The overlap check, no-future-hours rule and audit chain are unchanged.
 - Migration: `20261224140000_rrm_back_office_normal_days_and_bulk.sql` (applied to production in three parts, `rrm_back_office_normal_days_1` to `_3`).
@@ -50,6 +68,9 @@
 - **Processing cost:** `settings.markup` (3%) is built into the price of every saved item and never printed as a fee. Stored item prices stay before the markup. Website programs are not marked up here: their published price must change on the website first.
 - **Sales tax:** new documents use the home location and the rate in force on the document date (Gilchrist 7%, 8% from 2027-01-01); charged only on lines marked Taxable, after the discount. Owner edits the locations and rates. FFN holds no Consumer's Certificate of Exemption (DR-14) as of 2026-12-23.
 - Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`, `20261223230000_rrm_back_office_billing_picnic_tax.sql`.
+
+## Lean Six Sigma sweep
+The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in the Master Handoff Register in Supabase, key `back_office_lean_six_sigma_sweep_2026_12_24` (owner copy: https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj)
 
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.

@@ -40,5 +40,6 @@
     document.querySelectorAll('.selector-button').forEach((button)=>button.addEventListener('click',()=>{document.querySelectorAll('.selector-button').forEach((item)=>item.setAttribute('aria-selected',String(item===button)));const [label,title,customer,moving,owner,summary]=details[button.dataset.choice];document.querySelector('#selected-label').textContent=label;document.querySelector('#selected-title').textContent=title;document.querySelector('#customer-receives').textContent=customer;document.querySelector('#keeps-moving').textContent=moving;document.querySelector('#owner-handles').textContent=owner;document.querySelector('#selector-summary').textContent=summary;}));
   </script>
   <script src="assets/js/public-shell.js"></script>
+<script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body>
 </html>

@@ -4,8 +4,9 @@
 // Every read and write goes through the rrm_bo_* database functions, which check the signed-in
 // account server-side. Nothing here is a security boundary.
 import { supabase } from "../supabase-client.js";
-import { renderRecords } from "./records.js?v=2";
-import { renderBilling } from "./billing.js?v=5";
+import { el, fill, notice, openDialog, closeDialog, group, groupBy, sentence, calendar } from "./ui.js?v=1";
+import { renderRecords } from "./records.js?v=3";
+import { renderBilling } from "./billing.js?v=6";
 
 const TZ = "America/New_York";
 const $ = (id) => document.getElementById(id);
@@ -14,29 +15,11 @@ const LANES = [
   ["attention", "Needs attention"],
   ["review", "Today"],
   ["scheduled", "Scheduled"],
-  ["completed", "Confirmed"],
+  ["completed", "Done"],
   ["inactive", "Not done / cancelled"],
 ];
-const COLOR_WORD = { red: "Critical", orange: "Attention", yellow: "Today", blue: "Scheduled", green: "Confirmed", gray: "Inactive" };
+const COLOR_WORD = { red: "Critical", orange: "Attention", yellow: "Today", blue: "Scheduled", green: "Hours recorded", gray: "Inactive" };
 
-function el(tag, attrs = {}, ...kids) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v == null || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
-  return e;
-}
-const fill = (node, ...kids) => node.replaceChildren(...kids.filter((x) => x != null && x !== false));
-function notice(msg, kind = "") {
-  const n = $("notice");
-  n.textContent = msg || "";
-  n.className = "notice" + (msg ? " visible " + kind : "");
-  if (msg) n.scrollIntoView({ block: "nearest" });
-}
 async function rpc(name, args = {}) {
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw new Error(error.message || "Request failed");
@@ -82,10 +65,10 @@ function showTab(name) {
   }
   if (name === "reports" && !$("panel-reports").dataset.ready) renderReportShell();
   if (name === "settings") renderSettings();
-  if (name === "records") renderRecords({ el, fill, notice, openDialog, closeDialog });
+  if (name === "records") renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
   document.body.classList.toggle("print-billing", name === "billing");
-  if (name === "billing") renderBilling({ el, fill, notice, openDialog, closeDialog });
-  if (name === "photos") import("./site-photos-admin.js?v=1").then((m) => m.renderSitePhotos({ el, fill, notice, openDialog, closeDialog })).catch((e) => notice(e.message, "error"));
+  if (name === "billing") renderBilling({ el, fill, notice, openDialog, closeDialog, group, groupBy });
+  if (name === "photos") import("./site-photos-admin.js?v=2").then((m) => m.renderSitePhotos({ el, fill, notice, openDialog, closeDialog, group, groupBy })).catch((e) => notice(e.message, "error"));
 }
 
 // ---- Data -------------------------------------------------------------------
@@ -95,18 +78,67 @@ async function loadBoard() {
   renderBoard();
 }
 
+const FLAGS = { escalated: ["red", "Escalated"], problem: ["orange", "Problem"], attention: ["yellow", "Needs attention"] };
+const flagOf = (c) => (c.task_id ? state.board.flags[c.task_id] : null);
+const colorOf = (c) => (flagOf(c) ? FLAGS[flagOf(c).flag][0] : c.color);
+const laneOf = (c) => (flagOf(c) ? "attention" : c.lane);
 function cardMeta(c) {
   const bits = [];
-  if (c.due_date) bits.push((c.card_kind === "rotation" ? "Deadline " : "") + fmtDate(c.due_date));
+  if (c.actual_date && c.status === "normal operations") bits.push("Moved " + fmtDate(c.actual_date));
+  else if (c.due_date) bits.push((c.card_kind === "rotation" ? "Due " : "") + fmtDate(c.due_date));
   if (c.assigned_person) bits.push(personName(c.assigned_person));
-  if (c.planned_minutes) bits.push("Planned " + mins(c.planned_minutes));
-  if (c.actual_minutes) bits.push("Confirmed " + mins(c.actual_minutes));
+  if (c.actual_minutes) bits.push(mins(c.actual_minutes));
   if (c.entity_code) bits.push(c.entity_code);
   return bits.join(" · ");
 }
 function statusTag(c) {
-  if (c.status === "normal operations") return el("span", { class: "tag c-green" }, "Normal operations: hours not recorded");
-  return el("span", { class: "tag c-" + c.color }, `${COLOR_WORD[c.color] || c.color}: ${c.status}`);
+  const f = flagOf(c);
+  if (f) return el("span", { class: "tag c-" + FLAGS[f.flag][0] }, FLAGS[f.flag][1] + (f.note ? ": " + f.note : ""));
+  if (c.status === "normal operations") return el("span", { class: "tag c-green" }, "Done");
+  return el("span", { class: "tag c-" + c.color }, c.color === "red" ? "Overdue" : c.color === "orange" && c.card_kind === "task" && c.due_date < state.board.today ? "Late" : COLOR_WORD[c.color] || sentence(c.status));
+}
+
+// ---- One-tap actions. Each saves at once and offers Undo. ------------------------
+async function act(work, message, undo) {
+  try {
+    const v = await work();
+    if ($("dialog").open) closeDialog();
+    await loadBoard();
+    notice(message, "success", undo ? { label: "Undo", run: () => act(() => undo(v), "Undone.") } : null);
+  } catch (e) { if ($("dialog").open) closeDialog(); notice(e.message, "error"); }
+}
+const reminderIdOf = (c) => Number(String(c.card_id).split(":")[1]);
+const plusDays = (d, n) => new Date(Date.parse(d + "T12:00:00Z") + n * 86400000).toISOString().slice(0, 10);
+const isOpenTask = (c) => c.card_kind === "task" && ["scheduled", "exception"].includes(c.status);
+function doneAction(c) {
+  const today = state.board.today;
+  if (!state.me.can_confirm) return null;
+  if (isOpenTask(c)) return ["Done", () => act(() => rpc("rrm_bo_done", { p_task_id: c.task_id }), `Done: ${c.title}.`, () => rpc("rrm_bo_undo", { p_task_id: c.task_id }))];
+  if (c.card_kind === "rotation") return ["Done", () => act(() => rpc("rrm_bo_rotation_log", { p_template_id: c.template_id, p_date: today, p_done: true }), `Done: ${c.title}.`, (id) => rpc("rrm_bo_undo", { p_task_id: id }))];
+  if (c.card_kind === "reminder" && state.me.is_owner) return ["Done", () => act(() => rpc("rrm_bo_reminder_done", { p_id: reminderIdOf(c) }), `Done: ${c.title}.`)];
+  if (c.card_kind === "care_review") return ["Still needed", () => act(() => rpc("rrm_bo_review_temporary_care", { p_template_id: c.template_id, p_next_review: plusDays(today, 7), p_end_date: null, p_reason: null }), `Reviewed. Next review ${fmtDate(plusDays(today, 7))}.`)];
+  if (c.card_kind === "records" && state.me.is_owner) return ["Open Records", () => { if ($("dialog").open) closeDialog(); showTab("records"); }];
+  return null;
+}
+const setFlag = (c, f, note) => { const old = flagOf(c); return act(() => rpc("rrm_bo_flag", { p_task_id: c.task_id, p_flag: f, p_note: note || null }), f ? `${FLAGS[f][1]}: ${c.title}.` : `Flag cleared: ${c.title}.`, () => rpc("rrm_bo_flag", { p_task_id: c.task_id, p_flag: old?.flag || null, p_note: old?.note || null })); };
+function flagChoices(c, note) {
+  const now = flagOf(c)?.flag;
+  return [["attention", "Needs attention"], ["problem", "Problem"], ["escalated", "Escalate"]].filter(([f]) => f !== now)
+    .map(([f, t]) => el("button", { class: "btn small flag-" + f, type: "button", onclick: () => setFlag(c, f, note?.value) }, t))
+    .concat(now ? [el("button", { class: "btn small", type: "button", onclick: () => setFlag(c, null) }, "Clear flag")] : []);
+}
+// The one card used on Today and Board: tap the text to open it, Done to finish it, Flag to say something is wrong.
+function taskCard(c) {
+  const done = doneAction(c), canFlag = c.card_kind === "task" && state.me.can_confirm && (isOpenTask(c) || flagOf(c));
+  const more = el("div", { class: "flag-row hidden" });
+  const flagBtn = canFlag && el("button", { class: "btn small", type: "button", "aria-expanded": "false", "aria-label": "Flag " + c.title, onclick: () => {
+    const show = more.classList.contains("hidden");
+    if (show) fill(more, ...flagChoices(c));
+    more.classList.toggle("hidden", !show); flagBtn.setAttribute("aria-expanded", String(show));
+  } }, "Flag");
+  return el("div", { class: "card c-" + colorOf(c) },
+    el("button", { class: "card-open", type: "button", onclick: () => openCard(c) }, el("span", { class: "t" }, c.title), el("span", { class: "m" }, cardMeta(c)), statusTag(c)),
+    done || canFlag ? el("div", { class: "card-actions" }, done && el("button", { class: "btn small primary", type: "button", "aria-label": `${done[0]}: ${c.title}`, onclick: (e) => { e.currentTarget.disabled = true; done[1](); } }, done[0]), flagBtn) : null, more);
 }
 function filtered(cards) {
   const f = state.filters;
@@ -148,43 +180,32 @@ function renderToday() {
   const today = state.board.today, mode = state.board.mode, can = state.me.can_confirm;
   const open = state.board.cards.filter(isOpen);
   const rotations = open.filter(isRotation);
-  const chores = open.filter((c) => !isRotation(c));
+  const chores = open.filter((c) => !isRotation(c) && !flagOf(c));
   const auto = (c) => mode.auto_close && isRoutine(c) && c.status === "scheduled" && c.due_date >= mode.auto_from;
   const waiting = open.filter((c) => !auto(c));
-  const alerts = state.board.cards.filter((c) => c.card_kind !== "task" && c.lane === "attention");
-  const done = state.board.cards.filter((c) => c.card_kind === "task" && c.status === "completed" && c.due_date === today);
+  const flagged = state.board.cards.filter((c) => flagOf(c) && !rotations.includes(c));
+  const alerts = flagged.concat(state.board.cards.filter((c) => c.card_kind !== "task" && c.lane === "attention"));
+  const done = state.board.cards.filter((c) => c.card_kind === "task" && ["completed", "normal operations"].includes(c.status) && (c.due_date === today || c.actual_date === today));
   $("count-today").textContent = waiting.length ? `(${waiting.length})` : "";
   state.picked = new Set([...state.picked].filter((id) => chores.some((c) => c.task_id === id)));
 
-  const row = (c, ...actions) => el("div", { class: "today-row c-" + c.color },
-    el("div", {}, el("div", { class: "t" }, c.title), el("div", { class: "m" }, cardMeta(c)), statusTag(c)),
-    el("div", { class: "actions" }, actions));
   const list = el("div", { id: "pick-list" });
   fill(p,
     el("h2", {}, "Today, " + fmtDate(today)),
     serviceStrip(),
-    mode.build_mode ? el("p", { class: "hint" }, "Build mode is on: nothing is locked. You can enter older hours, edit times and reopen anything. Turn it off in Settings when the system is finished.") : null,
-    el("p", { class: "muted" }, mode.auto_close
-      ? "A normal day needs no sign-off: daily chores close overnight as normal operations. Record only what was different, like extra time or something that did not happen."
-      : "Automatic closing is off. Daily chores stay open until someone closes them."),
-    can ? el("div", { class: "row-actions" }, el("button", { class: "btn primary", type: "button", onclick: extraWorkForm }, "+ Log extra time"))
+    can ? el("div", { class: "row-actions" }, el("button", { class: "btn primary", type: "button", onclick: extraWorkForm }, "+ Log extra work"))
       : el("p", { class: "muted" }, "You can view the board. Only the owner and Amber can confirm labor."),
-    rotations.length ? el("div", {}, el("h3", {}, `Rotations to record (${rotations.length})`),
-      el("p", { class: "muted" }, "The move date sets the next deadline, so each one is recorded on its own."),
-      el("div", { class: "today-list" }, rotations.map((c) => row(c, can && el("button", { class: "btn primary", type: "button", onclick: () => rotationForm(c) }, "Record move"),
-        el("button", { class: "btn", type: "button", onclick: () => openTask(c.task_id) }, "Details"))))) : null,
-    alerts.length ? el("div", {}, el("h3", {}, "Also needs attention"), el("div", { class: "today-list" }, alerts.map((c) =>
-      el("button", { class: "card c-" + c.color, type: "button", onclick: () => openCard(c) }, el("div", { class: "t" }, c.title), el("div", { class: "m" }, c.notes || cardMeta(c)), statusTag(c))))) : null,
+    rotations.length ? el("div", {}, el("h3", {}, `Rotations due (${rotations.length})`), el("div", { class: "today-list" }, rotations.map(taskCard))) : null,
+    alerts.length ? el("div", {}, el("h3", {}, `Needs attention (${alerts.length})`), el("div", { class: "today-list" }, alerts.map(taskCard))) : null,
     list,
-    done.length ? el("div", {}, el("h3", {}, `Confirmed today (${done.length})`), el("div", { class: "today-list" }, done.map((c) =>
-      el("button", { class: "card c-green", type: "button", onclick: () => openTask(c.task_id) }, el("div", { class: "t" }, c.title), el("div", { class: "m" }, cardMeta(c)))))) : null,
+    done.length ? group("today-done", "Done today", done.length, false, el("div", { class: "today-list" }, done.map(taskCard))) : null,
   );
   drawChores(list, chores);
 }
 
 function drawChores(box, chores) {
   const can = state.me.can_confirm, today = state.board.today, mode = state.board.mode, f = state.pick;
-  if (!chores.length) return fill(box, el("p", { class: "hint" }, "No open chores."));
+  if (!chores.length) return fill(box, el("p", { class: "muted" }, "No open chores."));
   const titles = [...new Set(chores.map((c) => c.title))].sort();
   const allDays = [...new Set(chores.map((c) => c.due_date))].sort().reverse();
   if (!titles.includes(f.title)) f.title = "";
@@ -226,10 +247,10 @@ function drawChores(box, chores) {
       return el("section", { class: "day" },
         el("div", { class: "day-head" }, can ? group(rows.map((c) => c.task_id), label) : el("strong", {}, label),
           el("span", { class: "muted small" }, auto ? "Closes by itself overnight" : tooOldForHours(d) ? "Over 7 days old: hours can no longer be recorded" : "Waiting for you")),
-        rows.map((c) => el("div", { class: "chore" },
+        (days.length > 1 ? (x) => group("chores/" + d, "Show chores", rows.length, false, x) : (x) => x)(rows.map((c) => el("div", { class: "chore" },
           can ? group([c.task_id], c.title) : el("span", {}, c.title),
           el("span", { class: "muted small" }, [c.planned_minutes ? "Planned " + mins(c.planned_minutes) : "", c.status === "exception" ? "Needs review" : ""].filter(Boolean).join(" · ")),
-          el("button", { class: "btn small", type: "button", "aria-label": "Details: " + c.title, onclick: () => openTask(c.task_id) }, "Details"))));
+          el("button", { class: "btn small", type: "button", "aria-label": "Open " + c.title, onclick: () => openTask(c.task_id) }, "Open")))));
     }).reduce((frag, n) => { frag.append(n); return frag; }, document.createDocumentFragment()),
     can ? bar : null);
   sync();
@@ -252,6 +273,7 @@ function onSubmit(form, button, work) {
     button.disabled = false;
   });
 }
+const NO_REASON = "No reason given";
 const plural = (n) => `${n} task${n === 1 ? "" : "s"}`;
 function summaryList(cards) {
   const by = new Map();
@@ -269,11 +291,11 @@ function bulkNormal(cards) {
   openDialog(form);
 }
 function bulkNotDone(cards) {
-  const reason = el("textarea", { required: true, maxlength: "300", placeholder: "For example: weather, nobody available" });
+  const reason = el("textarea", { maxlength: "300", placeholder: "For example: weather, nobody available" });
   const go = el("button", { class: "btn primary", type: "submit" }, `Record ${plural(cards.length)} as not done`);
   const form = el("form", {}, el("h2", { id: "dialog-title" }, "Did not happen"), summaryList(cards),
-    el("label", { class: "field" }, "Why (required, used for all of them)", reason), el("div", { class: "row-actions" }, go, cancelBtn()));
-  onSubmit(form, go, async () => `Recorded ${plural(await rpc("rrm_bo_bulk_not_done", { p_task_ids: cards.map((c) => c.task_id), p_reason: reason.value }))} as not done.`);
+    el("label", { class: "field" }, "Why (optional)", reason), el("div", { class: "row-actions" }, go, cancelBtn()));
+  onSubmit(form, go, async () => `Recorded ${plural(await rpc("rrm_bo_bulk_not_done", { p_task_ids: cards.map((c) => c.task_id), p_reason: reason.value.trim() || NO_REASON }))} as not done.`);
   openDialog(form);
 }
 const personSelect = (code) => el("select", { name: "person" }, state.board.people.map((p) => { const o = el("option", { value: p.code }, p.name); if (p.code === code) o.selected = true; return o; }));
@@ -314,17 +336,6 @@ function bulkTimes(cards) {
   });
   openDialog(form);
 }
-function rotationForm(c) {
-  const id = c.task_id ?? c.id, from = c.due_date ?? c.work_date;
-  const date = el("input", { type: "date", required: true, min: state.board.mode.build_mode ? null : from, max: state.board.today });
-  const go = el("button", { class: "btn primary", type: "submit" }, "Save move date");
-  const form = el("form", {}, el("h2", { id: "dialog-title" }, c.title),
-    el("p", {}, "What day were they really moved? This date sets the next deadline. No labor hours are recorded."),
-    el("label", { class: "field" }, "Date moved", date),
-    el("div", { class: "row-actions" }, go, el("button", { class: "btn", type: "button", onclick: () => openTask(id) }, "Enter hours or not done"), cancelBtn()));
-  onSubmit(form, go, async () => { await rpc("rrm_bo_rotation_moved", { p_task_id: id, p_date: date.value }); return `Saved: ${c.title}.`; });
-  openDialog(form);
-}
 function extraWorkForm() {
   const today = state.board.today;
   const cats = [...new Set(state.board.cards.filter((c) => c.card_kind === "task").map((c) => c.category).filter(Boolean).concat("extra work"))].sort();
@@ -336,21 +347,25 @@ function extraWorkForm() {
   const rows = el("div", {});
   const add = (person) => { const r = el("div", { class: "contrib" }, el("label", { class: "field" }, "Who did it", personSelect(person)),
     el("label", { class: "field" }, "Date", el("input", { type: "date", name: "date", value: today, max: today, required: true })),
-    el("label", { class: "field" }, "Start", el("input", { type: "time", name: "start", required: true })),
-    el("label", { class: "field" }, "End", el("input", { type: "time", name: "end", required: true })),
+    el("label", { class: "field" }, "Start", el("input", { type: "time", name: "start" })),
+    el("label", { class: "field" }, "End", el("input", { type: "time", name: "end" })),
     el("button", { class: "btn small", type: "button", onclick: () => { if (rows.children.length > 1) r.remove(); } }, "Remove")); rows.append(r); };
   add(state.me.person_code);
-  const go = el("button", { class: "btn primary", type: "submit" }, "Save extra time");
-  const form = el("form", {}, el("h2", { id: "dialog-title" }, "Log extra time"),
-    el("p", { class: "muted" }, "For work beyond the normal schedule. These are real labor hours. The report shows how much fell outside the hours for that type of work. " + OVERNIGHT),
+  const go = el("button", { class: "btn primary", type: "submit" }, "Save");
+  const form = el("form", {}, el("h2", { id: "dialog-title" }, "Log extra work"),
+    el("p", { class: "muted" }, "Say what was done. Times are optional: add them only if you want the hours counted. " + OVERNIGHT),
     el("label", { class: "field" }, "Type of work", area), el("div", { style: "height:12px" }),
     el("label", { class: "field" }, "What was done", title), el("div", { style: "height:12px" }), rows,
     el("button", { class: "btn small", type: "button", onclick: () => add("") }, "+ Add another person"),
     el("div", { class: "filters", style: "margin-top:12px" }, el("label", { class: "field" }, "Category", cat), el("label", { class: "field" }, "Organization", entity), el("label", { class: "field", style: "flex:1" }, "Notes", notes)),
     el("div", { class: "row-actions" }, go, cancelBtn()));
   onSubmit(form, go, async () => {
+    if ([...rows.children].every((x) => !x.querySelector('[name="start"]').value && !x.querySelector('[name="end"]').value)) {
+      await rpc("rrm_bo_log_done", { p_title: title.value, p_category: cat.value, p_date: rows.children[0].querySelector('[name="date"]').value, p_area: area.value, p_entity_code: entity.value || null, p_notes: notes.value || null });
+      return `Saved: ${title.value}.`;
+    }
     await rpc("rrm_bo_extra_work", { p_title: title.value, p_category: cat.value, p_entries: [...rows.children].map((r) => readTimes(r)), p_entity_code: entity.value || null, p_notes: notes.value || null, p_area: area.value });
-    return `Saved extra time: ${title.value}.`;
+    return `Saved: ${title.value}.`;
   });
   openDialog(form);
 }
@@ -371,47 +386,52 @@ function renderBoard() {
     el("button", { class: "btn", type: "button", onclick: () => loadBoard().catch((e) => notice(e.message, "error")) }, "Refresh"));
   const lanes = el("div", { class: "board", id: "lanes" });
   p.replaceChildren(el("h2", {}, "Board"),
-    el("p", { class: "muted" }, "Showing two weeks back and two weeks ahead, plus anything still open. Colour and a written label both show status."),
-    filters, lanes);
+    el("p", { class: "muted" }, "Tap Done when it is finished. Tap Flag if something is wrong. Tap a name to change its date or see more."),
+    group("board-filters", "Filter or search", null, false, filters), lanes);
   drawLanes();
 }
 function drawLanes() {
   const box = $("lanes");
   if (!box) return;
   const cards = filtered(state.board.cards);
+  const rank = (c) => ({ red: 0, orange: 1, yellow: 2 })[colorOf(c)] ?? 3;
   box.replaceChildren(...LANES.map(([key, label]) => {
-    const list = cards.filter((c) => c.lane === key);
+    const list = cards.filter((c) => laneOf(c) === key);
+    const small = list.length <= 6;
+    const groups = groupBy(list, (c) => c.category || "other").sort((a, b) => Math.min(...a[1].map(rank)) - Math.min(...b[1].map(rank)) || a[0].localeCompare(b[0]));
     return el("section", { class: "lane", "aria-label": `${label}, ${list.length} cards` },
       el("h3", {}, el("span", {}, label), el("span", {}, String(list.length))),
-      el("div", { class: "cards" }, list.map((c) =>
-        el("button", { class: "card c-" + c.color, type: "button", onclick: () => openCard(c) },
-          el("div", { class: "t" }, c.title), el("div", { class: "m" }, cardMeta(c)), statusTag(c)))));
+      list.length ? null : el("p", { class: "muted small" }, "Nothing here."),
+      groups.map(([cat, rows]) => group(`${key}/${cat}`, sentence(cat), rows.length, key === "attention" || (small && key !== "completed" && key !== "inactive"),
+        groupBy(rows.sort((a, b) => rank(a) - rank(b)), (c) => c.title).map(([title, same]) => (same.length === 1 ? taskCard(same[0])
+          : group(`${key}/${cat}/${title}`, title, same.length, false, same.sort((a, b) => (b.due_date || "").localeCompare(a.due_date || "")).map(taskCard)))))));
   }));
 }
 
 // ---- Dialogs ----------------------------------------------------------------
-function openDialog(...content) {
-  const d = $("dialog");
-  fill($("dialog-body"), ...content);
-  if (!d.open) d.showModal();
-}
-function closeDialog() { $("dialog").close(); }
-
+// Everything that has a date opens the same way: the dates in words, the calendar, Done, Flag. The rest is under More.
+function dateLine(parts) { return el("p", { class: "dates" }, parts.filter(([, d]) => d).map(([t, d]) => el("span", {}, t + " ", el("strong", {}, fmtDate(d))))); }
 function openCard(c) {
   if (c.card_kind === "task") return openTask(c.task_id);
-  if (c.card_kind === "care_review") return openCareReview(c);
-  // Owner reminders (2026-12-19): Done clears the card; it stays in the audit history.
-  const reminderId = c.card_kind === "reminder" ? Number(String(c.card_id).split(":")[1]) : null;
-  const markDone = async () => {
-    try { await rpc("rrm_bo_reminder_done", { p_id: reminderId }); closeDialog(); notice("Reminder done.", "success"); await loadBoard(); }
-    catch (e) { notice(e.message, "error"); }
-  };
-  openDialog(el("h2", { id: "dialog-title" }, c.title), statusTag(c),
-    el("p", {}, c.notes || ""), c.due_date ? el("p", { class: "muted" }, "Date: " + fmtDate(c.due_date)) : null,
-    el("div", { class: "row-actions" },
-      reminderId && state.me.is_owner ? el("button", { class: "btn primary", type: "button", onclick: markDone }, "Done") : null,
-      c.card_kind === "records" && state.me.is_owner ? el("button", { class: "btn primary", type: "button", onclick: () => { closeDialog(); showTab("records"); } }, "Open Records") : null,
-      el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close")));
+  const today = state.board.today, done = doneAction(c), can = state.me.can_confirm;
+  const button = done && el("button", { class: "btn primary", type: "button", onclick: done[1] }, done[0]);
+  if (c.card_kind === "rotation") return openDialog(el("h2", { id: "dialog-title" }, c.title), rotationDates(c.template_id), el("div", { class: "row-actions" }, button),
+    can && rotationCalendar(c.template_id, null, (d) => act(() => rpc("rrm_bo_rotation_log", { p_template_id: c.template_id, p_date: d, p_done: d < today }), d < today ? `Moved ${fmtDate(d)}: ${c.title}.` : `Planned for ${fmtDate(d)}: ${c.title}.`, d < today ? (id) => rpc("rrm_bo_undo", { p_task_id: id }) : null)));
+  if (c.card_kind === "care_review") return openCareReview(c, button);
+  if (c.card_kind === "reminder") return openDialog(el("h2", { id: "dialog-title" }, c.title), el("p", {}, c.notes || ""), dateLine([["Due", c.due_date]]), el("div", { class: "row-actions" }, button),
+    state.me.is_owner && [el("p", { class: "muted" }, "Tap a day to move it."), calendar({ today, start: c.due_date > today ? c.due_date : today, marks: { [c.due_date]: ["planned", "Due"] }, allow: (d) => d >= today,
+      onpick: (d) => act(() => rpc("rrm_bo_reminder_move", { p_id: reminderIdOf(c), p_date: d }), `Moved to ${fmtDate(d)}: ${c.title}.`, () => rpc("rrm_bo_reminder_move", { p_id: reminderIdOf(c), p_date: c.due_date })) })]);
+  openDialog(el("h2", { id: "dialog-title" }, c.title), el("p", {}, c.notes || ""), el("div", { class: "row-actions" }, button));
+}
+const rot = (templateId) => state.board.rotations[templateId] || {};
+function rotationDates(templateId, planned) { const x = rot(templateId); return dateLine([["Planned", planned], ["Last moved", x.last], ["Move again by", x.deadline]]); }
+function rotationCalendar(templateId, planned, onpick) {
+  const x = rot(templateId), today = state.board.today, marks = {};
+  if (x.deadline) marks[x.deadline] = ["deadline", "By"];
+  if (x.last) marks[x.last] = ["last", "Moved"];
+  if (planned) marks[planned] = ["planned", "Plan"];
+  return el("div", {}, el("p", { class: "muted" }, "Tap today or a later day to plan the move. Tap an earlier day if that is when it was done."),
+    calendar({ today, marks, start: planned && planned > today ? planned : today, due: x.last ? [plusDays(x.last, x.min_days || 0), x.deadline] : null, onpick }));
 }
 
 async function openTask(taskId) {
@@ -433,21 +453,33 @@ async function openTask(taskId) {
       el("td", {}, `${personName(e.confirmed_by_person)}, ${new Date(e.recorded_at).toLocaleString("en-US", { timeZone: TZ, dateStyle: "short", timeStyle: "short" })}`),
       el("td", {}, state.me.can_confirm && e.status === "confirmed" ? [el("button", { class: "btn small", type: "button", onclick: () => editEntry(e, t) }, "Edit"), " ", el("button", { class: "btn small danger", type: "button", onclick: () => voidEntry(e.id, taskId) }, "Void")] : "")))))) : null;
 
+  const c = { ...t, card_kind: "task", task_id: t.id, status: t.status, due_date: t.work_date };
+  const rotation = isRotation(t), can = state.me.can_confirm, flag = flagOf(c);
+  const done = open && doneAction(c);
+  const note = el("input", { type: "text", maxlength: "200", placeholder: "Optional: what is wrong", "aria-label": "What is wrong (optional)" });
+  const move = (d) => act(() => rpc("rrm_bo_reschedule", { p_task_id: t.id, p_date: d }), `Moved to ${fmtDate(d)}: ${t.title}.`, () => rpc("rrm_bo_reschedule", { p_task_id: t.id, p_date: t.work_date }));
+  const wasDone = (d) => act(() => rpc("rrm_bo_done", { p_task_id: t.id, p_date: d }), `Moved ${fmtDate(d)}: ${t.title}.`, open ? () => rpc("rrm_bo_undo", { p_task_id: t.id }) : t.actual_date ? () => rpc("rrm_bo_done", { p_task_id: t.id, p_date: t.actual_date }) : null);
+  let dates = null;
+  if (can && rotation && open) dates = rotationCalendar(t.template_id, t.work_date, (d) => (d < today ? wasDone(d) : move(d)));
+  else if (can && rotation && t.status === "standard") dates = el("div", {}, el("p", { class: "muted" }, "Wrong day? Tap the day it was really moved."), calendar({ today, start: t.actual_date || t.work_date, marks: t.actual_date ? { [t.actual_date]: ["last", "Moved"] } : {}, allow: (d) => d <= today, onpick: wasDone }));
+  else if (can && open && !isRoutine(t)) dates = el("div", {}, el("p", { class: "muted" }, "Tap a day to move it."), calendar({ today, start: t.work_date, marks: { [t.work_date]: ["planned", "Plan"] }, onpick: move }));
   openDialog(
     el("h2", { id: "dialog-title" }, t.title),
-    el("p", { class: "muted" }, `Scheduled ${fmtDate(t.work_date)} · ${areaName(t.area)} · ${t.category || "uncategorized"} · Planned ${mins(t.planned_minutes)} · Status: ${t.status === "standard" ? "normal operations" : t.status.replace("_", " ")}`),
-    t.status === "standard" ? el("p", { class: "hint" }, `${t.closed_by ? "Closed by hand" : "Closed automatically overnight"} as normal operations. No labor hours are recorded.`) : null,
-    t.notes ? el("p", { class: "hint" }, t.notes) : null,
-    open && t.work_date <= today && tooOldForHours(t.work_date) ? el("p", { class: "hint" }, "This is over 7 days old, so hours can no longer be recorded.") : null,
-    entries.length ? el("h3", {}, "Recorded time") : null, entryTable,
-    canAdd ? confirmForm(t, entries.length > 0) : null,
-    !canAdd && t.work_date > today ? el("p", { class: "hint" }, "This is a future task. It can be confirmed on or after its date.") : null,
-    el("div", { class: "row-actions" },
-      state.me.can_confirm && open && isRotation(t) && t.work_date <= today ? el("button", { class: "btn primary", type: "button", onclick: () => rotationForm(t) }, "Record move date") : null,
-      state.me.can_confirm && (open || t.status === "standard") ? el("button", { class: "btn", type: "button", onclick: () => notDoneForm(t) }, "It did not happen") : null,
-      state.me.is_owner ? el("button", { class: "btn", type: "button", onclick: () => editTask(t) }, "Edit task") : null,
-      state.me.can_confirm && !open ? el("button", { class: "btn", type: "button", onclick: () => reopenTask(t, entries) }, "Reopen") : null,
-      el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close")));
+    rotation ? rotationDates(t.template_id, open ? t.work_date : null) : dateLine([[open ? "Planned" : "Day", t.work_date]]),
+    flag ? statusTag(c) : null,
+    el("div", { class: "row-actions" }, done ? el("button", { class: "btn primary", type: "button", onclick: done[1] }, done[0]) : null,
+      can && open && t.work_date <= today ? el("button", { class: "btn", type: "button", onclick: () => act(() => rpc("rrm_bo_mark_not_done", { p_task_id: t.id, p_reason: NO_REASON }), `Did not happen: ${t.title}.`, () => rpc("rrm_bo_undo", { p_task_id: t.id })) }, "Did not happen") : null,
+      can && ["standard", "not_done"].includes(t.status) ? el("button", { class: "btn", type: "button", onclick: () => reopenTask(t, entries) }, "Reopen") : null),
+    can && (open || flag) ? el("div", { class: "flag-box" }, el("span", { class: "muted" }, "Something wrong?"), note, flagChoices(c, note)) : null,
+    dates,
+    group("task-more", "More: hours, notes and edits", null, false,
+      el("p", { class: "muted" }, `${areaName(t.area)} · ${sentence(t.category || "")}${t.planned_minutes ? " · Usually " + mins(t.planned_minutes) : ""}`),
+      t.notes ? el("p", { class: "muted" }, t.notes) : null,
+      entries.length ? el("h3", {}, "Recorded time") : null, entryTable,
+      canAdd ? confirmForm(t, entries.length > 0) : null,
+      el("div", { class: "row-actions" },
+        state.me.is_owner ? el("button", { class: "btn", type: "button", onclick: () => editTask(t) }, "Edit this task") : null,
+        can && t.status === "completed" ? el("button", { class: "btn", type: "button", onclick: () => reopenTask(t, entries) }, "Reopen") : null)));
 }
 
 function confirmForm(t, adding) {
@@ -473,9 +505,9 @@ function confirmForm(t, adding) {
   const entity = el("select", { name: "entity" }, el("option", { value: "" }, t.entity_code ? `Keep ${t.entity_code}` : "Not attributed yet"),
     state.board.entities.map((e) => el("option", { value: e.code }, `${e.code} — ${e.name}`)));
   const notes = el("textarea", { name: "notes", maxlength: "500", placeholder: "Optional: anything worth remembering" });
-  const submit = el("button", { class: "btn primary", type: "submit" }, adding ? "Add this time" : "Confirm it happened");
+  const submit = el("button", { class: "btn primary", type: "submit" }, adding ? "Add this time" : "Save hours");
   const form = el("form", {},
-    el("h3", {}, adding ? "Add another person's time" : "Confirm what really happened"),
+    el("h3", {}, adding ? "Add more time" : "Record hours (optional)"),
     prefill.start ? el("p", { class: "hint" }, `The times below start from the planned length (${mins(planned)}) ending now. Change them to what really happened before you confirm.`)
       : el("p", { class: "hint" }, "Enter the real start and end times. Nothing is filled in from the plan. " + OVERNIGHT),
     rows,
@@ -509,20 +541,6 @@ function confirmForm(t, adding) {
     }
   });
   return form;
-}
-
-function notDoneForm(t) {
-  const reason = el("textarea", { required: true, maxlength: "300", placeholder: "For example: weather, animal moved yesterday, nobody available" });
-  const form = el("form", {}, el("h2", { id: "dialog-title" }, `${t.title}: did not happen`),
-    el("label", { class: "field" }, "Why (required)", reason),
-    el("div", { class: "row-actions" }, el("button", { class: "btn primary", type: "submit" }, "Record as not done"),
-      el("button", { class: "btn", type: "button", onclick: () => openTask(t.id) }, "Back")));
-  form.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    try { await rpc("rrm_bo_mark_not_done", { p_task_id: t.id, p_reason: reason.value }); closeDialog(); notice("Recorded as not done.", "success"); await loadBoard(); }
-    catch (e) { notice(e.message, "error"); }
-  });
-  openDialog(form);
 }
 
 function editEntry(e, t) {
@@ -569,38 +587,27 @@ function editTask(t) {
 }
 
 function voidEntry(entryId, taskId) {
-  const reason = el("textarea", { required: true, maxlength: "300", placeholder: "For example: wrong person, wrong time" });
+  const reason = el("textarea", { maxlength: "300", placeholder: "For example: wrong person, wrong time" });
   const form = el("form", {}, el("h2", { id: "dialog-title" }, "Void this time entry"),
     el("p", { class: "muted" }, "The entry stays in the history marked as voided, with your reason. You can then add the correct time."),
-    el("label", { class: "field" }, "Reason (required)", reason),
+    el("label", { class: "field" }, "Reason (optional)", reason),
     el("div", { class: "row-actions" }, el("button", { class: "btn danger", type: "submit" }, "Void entry"),
       el("button", { class: "btn", type: "button", onclick: () => openTask(taskId) }, "Back")));
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    try { await rpc("rrm_bo_void_entry", { p_entry_id: entryId, p_reason: reason.value }); await loadBoard(); openTask(taskId); notice("Entry voided.", "success"); }
+    try { await rpc("rrm_bo_void_entry", { p_entry_id: entryId, p_reason: reason.value.trim() || NO_REASON }); await loadBoard(); openTask(taskId); notice("Entry voided.", "success"); }
     catch (e) { notice(e.message, "error"); }
   });
   openDialog(form);
 }
 
-function openCareReview(c) {
-  const next = el("input", { type: "date", min: state.board.today });
-  const end = el("input", { type: "date", max: state.board.today });
-  const reason = el("textarea", { maxlength: "300" });
-  const form = el("form", {}, el("h2", { id: "dialog-title" }, c.title), el("p", {}, c.notes),
-    el("p", { class: "hint" }, "Choose one: set the next review date if the care continues, or record the real date it ended."),
-    el("div", { class: "filters" }, el("label", { class: "field" }, "Next review date", next), el("label", { class: "field" }, "Ended on", end)),
-    el("label", { class: "field" }, "Reason (needed if it ended)", reason),
-    state.me.can_confirm ? el("div", { class: "row-actions" }, el("button", { class: "btn primary", type: "submit" }, "Save review"),
-      el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close")) : el("button", { class: "btn", type: "button", onclick: closeDialog }, "Close"));
-  form.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    try {
-      await rpc("rrm_bo_review_temporary_care", { p_template_id: c.template_id, p_next_review: next.value || null, p_end_date: end.value || null, p_reason: reason.value || null });
-      closeDialog(); notice("Review saved.", "success"); await loadBoard();
-    } catch (e) { notice(e.message, "error"); }
-  });
-  openDialog(form);
+function openCareReview(c, button) {
+  const today = state.board.today;
+  const review = (next, end) => rpc("rrm_bo_review_temporary_care", { p_template_id: c.template_id, p_next_review: next, p_end_date: end, p_reason: end ? "Ended by the owner" : null });
+  const ended = el("div", { class: "hidden" }, el("p", { class: "muted" }, "Tap the day it ended."), calendar({ today, allow: (d) => d <= today, onpick: (d) => act(() => review(null, d), `Ended ${fmtDate(d)}: ${c.title}.`) }));
+  openDialog(el("h2", { id: "dialog-title" }, c.title), el("p", {}, "Is this extra care still needed?"),
+    state.me.can_confirm ? el("div", { class: "row-actions" }, button, el("button", { class: "btn", type: "button", onclick: () => ended.classList.toggle("hidden") }, "It ended")) : null,
+    state.me.can_confirm ? [ended, el("p", { class: "muted" }, "Still needed? Tap a day to be asked again."), calendar({ today, allow: (d) => d > today, marks: c.due_date ? { [c.due_date]: ["planned", "Due"] } : {}, onpick: (d) => act(() => review(d, null), `Next review ${fmtDate(d)}.`) })] : null);
 }
 
 // ---- Monthly report ---------------------------------------------------------
@@ -666,12 +673,11 @@ async function loadReport(ym) {
       el("tbody", {}, r.summary.length ? r.summary.map((x) => el("tr", {}, el("td", {}, x.entity_code || "Not attributed"), el("td", {}, personName(x.actual_person)),
         el("td", {}, x.category || ""), el("td", {}, String(x.completed_tasks)), el("td", {}, mins(Number(x.confirmed_minutes))))) :
         el("tr", {}, el("td", { colspan: "5" }, "No confirmed labor this month."))))),
-    el("h3", {}, "Every time entry"),
-    el("div", { class: "table-wrap" }, el("table", {},
+    group("report-entries", "Every time entry", r.entries.length, false, el("div", { class: "table-wrap" }, el("table", {},
       el("thead", {}, el("tr", {}, ["Task", "Person", "Start (ET)", "End (ET)", "Time", "Outside normal hours", "Org", "Confirmed by", "Recorded (ET)", "Flags"].map((h) => el("th", {}, h)))),
       el("tbody", {}, r.entries.map((e) => el("tr", {}, el("td", {}, e.task), el("td", {}, personName(e.person)), el("td", {}, e.started_et), el("td", {}, e.ended_et),
         el("td", {}, mins(e.minutes)), el("td", {}, e.extra_minutes ? mins(e.extra_minutes) : "—"), el("td", {}, e.entity || "—"), el("td", {}, personName(e.confirmed_by)), el("td", {}, e.recorded_et),
-        el("td", {}, [e.status === "voided" ? "VOIDED: " + e.void_reason : "", e.recorded_late ? "recorded late" : "", e.times_prefilled_unchanged ? "plan times kept" : ""].filter(Boolean).join("; "))))))),
+        el("td", {}, [e.status === "voided" ? "VOIDED: " + e.void_reason : "", e.recorded_late ? "recorded late" : "", e.times_prefilled_unchanged ? "plan times kept" : ""].filter(Boolean).join("; ")))))))),
     el("div", { class: "row-actions no-print" },
       el("button", { class: "btn", type: "button", onclick: () => downloadCSV("summary") }, "Download summary (CSV)"),
       el("button", { class: "btn", type: "button", onclick: () => downloadCSV("entries") }, "Download all entries (CSV)"),
@@ -726,7 +732,7 @@ function areaForm(a) {
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 function choreList(chores) {
   const when = (c) => (c.recurrence === "window" ? `Every ${c.min_days === c.max_days ? c.max_days : c.min_days + " to " + c.max_days} days` : c.weekdays.length === 7 ? "Every day" : c.weekdays.map((d) => DAYS[d]).join(", "));
-  return el("div", {}, el("h3", {}, "Chores and rotations"), el("p", { class: "muted" }, "This list creates the tasks each day."),
+  return el("div", {}, el("p", { class: "muted" }, "This list creates the tasks each day."),
     el("button", { class: "btn primary", type: "button", onclick: () => choreForm(null) }, "+ Add"),
     el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Name", "When", "Planned", "Type of work", ""].map((h) => el("th", {}, h)))),
       el("tbody", {}, chores.map((c) => el("tr", {}, el("td", {}, c.title + (c.active ? "" : " (paused)")), el("td", {}, when(c)), el("td", {}, mins(c.minutes)), el("td", {}, areaName(c.area)),
@@ -774,10 +780,11 @@ async function renderSettings() {
     catch (e) { notice(e.message, "error"); }
   });
   const chores = await rpc("rrm_bo_chores").catch((e) => { notice(e.message, "error"); return []; });
-  p.replaceChildren(el("h2", {}, "Settings"), systemForm(), el("h3", {}, "Hours"), el("div", {}, state.board.areas.map(areaForm)), choreList(chores), el("h3", {}, "Who can confirm"),
+  p.replaceChildren(el("h2", {}, "Settings"), group("set-system", "System", null, true, systemForm()), group("set-hours", "Hours", state.board.areas.length, false, state.board.areas.map(areaForm)),
+    group("set-chores", "Chores and rotations", chores.length, false, choreList(chores)), group("set-people", "People and sign-ins", accounts.length, false,
     el("div", { class: "table-wrap" }, el("table", {}, el("thead", {}, el("tr", {}, ["Person", "Linked sign-in", "Can confirm", "Linked on"].map((h) => el("th", {}, h)))),
       el("tbody", {}, accounts.map((a) => el("tr", {}, el("td", {}, a.name), el("td", {}, a.email || "Not linked yet"), el("td", {}, a.linked ? (a.can_confirm ? "Yes" : "No") : "—"),
-        el("td", {}, a.linked_at ? new Date(a.linked_at).toLocaleDateString("en-US", { timeZone: TZ }) : "—")))))), form);
+        el("td", {}, a.linked_at ? new Date(a.linked_at).toLocaleDateString("en-US", { timeZone: TZ }) : "—")))))), form));
 }
 
 // ---- Start ------------------------------------------------------------------
