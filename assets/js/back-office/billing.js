@@ -11,7 +11,7 @@ const LOGO = "assets/brand/Faith%20Family%20Nature%20Church/ffn-church-logo.png"
 const LABELS = {
   invoice: "Invoice", receipt: "Payment Receipt", invNo: "Invoice number", recNo: "Receipt number",
   invDate: "Invoice date", recDate: "Receipt date", dueDate: "Due date", terms: "Payment terms", forInv: "Applied to invoice",
-  billTo: "Bill to", receivedFrom: "Received from", item: "Description", qty: "Quantity", rate: "Unit price", amount: "Amount",
+  billTo: "Bill to", receivedFrom: "Received from", student: "Student", period: "Service dates", item: "Description", qty: "Quantity", rate: "Unit price", amount: "Amount",
   sub: "Subtotal", disc: "Discount", salesTax: "Sales tax", total: "Total", paid: "Payments applied", bal: "Balance due", received: "Amount received",
   pay: "Payment details", tendered: "Cash tendered", change: "Change due", notes: "Memo", tc: "Terms and conditions", tax: "Tax ID",
   stPaid: "Paid in full", stPart: "Partially paid", stOpen: "Open", stVoid: "Void",
@@ -111,7 +111,7 @@ function guard(next) {
 const payment = (d) => { const m = st.set.m[0] || { n: "Other", r: "Reference number" }; return { m: m.n, cash: !!m.cash, rl: m.r, amt: plain(Math.max(0, calc(d).bal)), tend: "", ref: "", date: today() }; };
 function blank(kind) {
   const inv = kind === "invoice", s = st.set;
-  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", email: "", contact: "", taxRate: "", taxPlace: "", taxAuto: true, items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
+  const d = { kind, no: "", date: today(), due: inv ? today() : "", terms: inv ? "Due on receipt" : "", to: "", email: "", contact: "", student: "", period: "", taxRate: "", taxPlace: "", taxAuto: true, items: [{ n: "", d: "", q: "1", r: "" }], disc: "", adj: "", adjL: "Adjustment", pays: [],
     notes: s.notes, tc: inv ? s.tc : "", tax: false, fields: copy(s.fields), sections: copy(s.sections) };
   autoTax(d);
   if (!inv) d.pays = [{ ...payment(d), amt: "" }];
@@ -147,8 +147,8 @@ function paper() {
     el("div", { class: "bl-bd" },
       el("div", { class: "bl-hd" }, el("div", { class: "bl-ti" }, L(d.kind)), el("div", { class: "bl-amt" }, el("span", { class: "bl-k" }, L(R ? "received" : "bal")), el("b", {}, money(R ? x.paid : x.bal)), el("span", { class: "bl-st " + status[1] }, L(status[0])))),
       el("div", { class: "bl-meta" },
-        el("div", {}, el("div", { class: "bl-k" }, L(R ? "receivedFrom" : "billTo")), el("div", { class: "bl-strong" }, d.to || "—"), d.contact ? el("div", { class: "bl-pre" }, d.contact) : null, extra(d, "cust")),
-        el("div", {}, kv(L(R ? "recNo" : "invNo"), d.no || "Assigned when saved"), kv(L(R ? "recDate" : "invDate"), fmt(d.date)), !R && d.terms ? kv(L("terms"), d.terms) : null, !R && d.due ? kv(L("dueDate"), fmt(d.due)) : null, d.forInv ? kv(L("forInv"), d.forInv) : null, extra(d, "top"))),
+        el("div", {}, el("div", { class: "bl-k" }, L(R ? "receivedFrom" : "billTo")), el("div", { class: "bl-strong" }, d.to || "—"), d.contact ? el("div", { class: "bl-pre" }, d.contact) : null, d.student ? kv(L("student"), d.student) : null, extra(d, "cust")),
+        el("div", {}, kv(L(R ? "recNo" : "invNo"), d.no || "Assigned when saved"), kv(L(R ? "recDate" : "invDate"), fmt(d.date)), !R && d.terms ? kv(L("terms"), d.terms) : null, !R && d.due ? kv(L("dueDate"), fmt(d.due)) : null, d.forInv ? kv(L("forInv"), d.forInv) : null, d.period ? kv(L("period"), d.period) : null, extra(d, "top"))),
       extraSec(d, "above"),
       el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, L("item")), el("th", { class: "bl-r" }, L("qty")), el("th", { class: "bl-r" }, L("rate")), el("th", { class: "bl-r" }, L("amount")))),
         el("tbody", {}, d.items.map((i) => el("tr", {}, el("td", {}, i.n || "—", i.d ? el("small", {}, i.d) : null), el("td", { class: "bl-r" }, i.q), el("td", { class: "bl-r" }, money(cents(i.r))), el("td", { class: "bl-r" }, money(lineTotal(i))))))),
@@ -261,6 +261,7 @@ function docForm() {
   const out = [
     el("h3", {}, "Customer and document"),
     el("div", { class: "bl-f" }, field(d, "to", "Customer name", { wide: true, maxlength: "200" }), field(d, "email", "Customer email (not printed)", { wide: true, type: "email", maxlength: "320" }), field(d, "contact", "Customer contact details to print (optional)", { wide: true, area: true }),
+      field(d, "student", "Student first and last name (optional)", { wide: true, maxlength: "200" }), field(d, "period", "Service dates (optional)", { wide: true, maxlength: "200", placeholder: "Example: Jan 6 – Jan 27, 2027" }),
       field(d, "no", (R ? "Receipt" : "Invoice") + " number", { placeholder: "Assigned when saved", maxlength: "60" }), field(d, "date", R ? "Receipt date" : "Invoice date", { type: "date", after: () => { const was = d.taxRate; autoTax(d); if (d.taxRate !== was) { paper(); form(); } } }),
       R ? field(d, "forInv", "Applied to invoice (optional)", { wide: true }) : [field(d, "terms", "Payment terms"), field(d, "due", "Due date", { type: "date" })]),
     el("h3", {}, "Line items"),
