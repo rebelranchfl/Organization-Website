@@ -99,9 +99,62 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .exp-closer .button-row{justify-content:center}
 .exp-closer .exp-more{display:inline-block;margin-top:1rem;padding:.6rem 0;color:var(--gold-bright);font-weight:700;min-height:44px}
 @media(max-width:700px){.exp-hero .button-row{display:grid}}
+
+/* Pig Adventures (2026-12-24). Cards, buttons, fields and eyebrows are the page's own; these only lay them out. */
+.pig-intro{display:grid;gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.pig-copy h2{margin:0 0 1rem;font-size:clamp(2.4rem,6vw,4rem);line-height:1.05}
+.pig-copy p{margin:0 0 1rem;font-size:1.15rem}
+.pig-facts{color:var(--muted,#D7D1B3);font-weight:700}
+.pig-price{color:var(--cream);font-weight:800;font-size:1.25rem!important}
+@media(min-width:56rem){.pig-intro.has-site-photos{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.pig-table-card{max-width:900px;margin:0 auto;padding:0}
+.pig-table{width:100%;border-collapse:separate;border-spacing:0;overflow:clip}
+.pig-table th,.pig-table td{padding:1rem 1.1rem;border-bottom:1px solid var(--support-border,#4A7C59);text-align:center}
+.pig-table thead th{color:var(--muted,#D7D1B3);font-size:.95rem}
+.pig-table thead th:first-child,.pig-table tbody th{text-align:left;color:var(--cream);font-weight:700}
+.pig-table tbody th{font-weight:400;font-size:1.05rem}
+.pig-table .pig-us{background:rgba(193,127,36,.12);border-left:2px solid var(--gold);border-right:2px solid var(--gold)}
+.pig-table thead .pig-us{background:var(--gold);color:#050806;font-weight:900}
+.pig-table tbody tr:last-child th,.pig-table tbody tr:last-child td{border-bottom:0}
+.pig-table svg{display:block;margin:0 auto}
+.pig-slow-card{padding:clamp(1.5rem,4vw,2.5rem)}
+.pig-slow-card h2{margin:0 0 .8rem}
+.pig-slow-card p{margin:0;max-width:48rem;font-size:1.1rem}
+.pig-form{display:grid;gap:1.5rem;align-items:start}
+@media(min-width:62rem){.pig-form{grid-template-columns:minmax(0,1fr) 20rem}.pig-summary{position:sticky;top:6rem}}
+.pig-steps{display:grid;gap:1.5rem}
+.pig-step,.pig-summary{padding:1.5rem}
+.pig-step h3,.pig-summary h3{margin:0 0 .6rem;font-size:1.35rem}
+.pig-step .eyebrow{margin:0 0 .4rem}
+.pig-hint{margin:.2rem 0 0;color:var(--muted,#D7D1B3);font-size:.98rem}
+.pig-summary .button{width:100%;margin:.8rem 0}
+.pig-summary .exp-pay-note{text-align:left;margin-top:.8rem}
+.pig-status:empty{display:none}
+.pig-closed{text-align:center}
+#pig-chosen ul{margin:.6rem 0 0;padding-left:1.1rem}
+#pig-chosen button{margin-left:.5rem;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--support-border,#4A7C59);border-radius:.65rem;background:var(--surface-dark);color:var(--cream);font:inherit;cursor:pointer}
+.pig-membership{margin:0;padding:1rem;border:1px solid var(--support-border,#4A7C59);border-radius:.65rem;display:grid;gap:.6rem}
+.pig-membership legend{padding:0 .3rem;font-weight:900;color:var(--cream)}
+.pig-membership p{margin:0;font-size:.98rem}
+.pig-membership label{display:flex;align-items:flex-start;gap:.55rem;font-weight:600}
+.pig-membership input{width:1.15rem;height:1.15rem;margin-top:.2rem;flex:none}
+.pig-membership summary{cursor:pointer;font-weight:700;color:var(--gold-bright)}
+.pig-membership .rb-warning{font-size:.9rem}
+.rb-done{padding:1.5rem}
+/* Calendar buttons: same values as the Schedule a Time page (assets/css/booking.css, .booking-page .btn rules). */
+#pig-calendar .step-heading{display:none}
+#pig-calendar .cal-title{font-size:1.1rem;color:var(--cream)}
+#pig-calendar .btn{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:12px 19px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer;color:#F0EDD8;border:1px solid #4A7C59;background:#28502F}
+#pig-calendar .cal-nav{min-width:3rem;padding:0;font-size:1.4rem}
+#pig-calendar .btn:disabled{opacity:.45;cursor:not-allowed}
+#pig-calendar .btn:focus-visible{outline:3px solid #EF9F27;outline-offset:2px}
+#pig-calendar .time-btn[aria-pressed="true"]{border-color:#C17F24;background:linear-gradient(135deg,#C17F24,#7B4B13);color:#fff7de}
+#pig-calendar .times-heading{font-size:1rem}
+#pig-calendar .booking-status{margin:.6rem 0 0;color:var(--muted,#D7D1B3);font-size:.95rem}
 </style>
 <link rel="stylesheet" href="assets/css/rrm-motion.css">
 <link rel="stylesheet" href="assets/css/rrm-carousel.css">
+<link rel="stylesheet" href="assets/css/booking.css">
 <meta name="robots" content="noindex,nofollow">
 </head>
 <body class="rrm-phase-one rrm-site-standard experience-page">
@@ -123,7 +176,7 @@ Status: branch for owner review; noindex until launch; not merged, not deployed.
 <picture class="is-on"><source srcset="assets/images/experiences/experiences-reconnect-5x4.webp" type="image/webp"><img src="assets/images/experiences/experiences-reconnect-5x4.jpg" alt="Sunset glowing behind tall pines" width="1200" height="960" fetchpriority="high"></picture>
 </div>
 <div class="exp-copy"><p>Life got crazy, quick. Shoulders so tight the headaches feel normal. You can’t remember the last time you breathed all the way out. SMH.</p><p>Give us a couple hours. Feel what a different way of living actually feels like. Catch the vibe.</p>
-<div class="button-row"><a class="button" href="#experience-options">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div></div>
+<div class="button-row"><a class="button" href="#pig-adventures">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div></div>
 </div></section>
 <script>
 /* Headline: plays once (about 4 seconds) and stops on the last line. Still version if reduced motion. */
@@ -133,21 +186,80 @@ const show=i=>{lines.forEach((l,n)=>l.classList.toggle('is-on',n===i));pics.forE
 show(0);requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add('is-animating')));
 setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 </script>
-<section class="section" id="experience-options" aria-labelledby="options-title"><div class="wrap">
-<div class="section-head"><h2 id="options-title">Reconnect.</h2><p>With yourself. With the people you love. With something bigger than your to-do list.</p></div>
-<div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Experiences">
-<div class="rrm-carousel__track">
-<article class="card rrm-choice-card"><h3>Reconnect</h3><p class="rrm-choice-card__line">You don’t have to explain why you need it. We already know.</p><p class="rrm-choice-card__price">$75 for one</p><p class="rrm-choice-card__note">1.5 hours</p><a class="button" href="contact.html">Ask About Dates</a></article>
-<article class="card rrm-choice-card"><h3>Couples Time</h3><p class="rrm-choice-card__line">Reconnect with the one that matters most.</p><p class="rrm-choice-card__price">$135 per couple</p><p class="rrm-choice-card__note">1.5 hours · limited dates</p><a class="button" href="contact.html">Ask About Dates</a></article>
-<article class="card rrm-choice-card"><h3>Unplug</h3><p class="rrm-choice-card__line">Phones down. Vibes up. Grab your people and trade the tech for time that actually recharges you. School can wait.</p><p class="rrm-choice-card__price">$165 for up to 4</p><p class="rrm-choice-card__note">1.5 hours · about $41 a person with 4.</p><a class="button" href="contact.html">Ask About Dates</a></article>
-<article class="card rrm-choice-card"><h3>Family Time</h3><p class="rrm-choice-card__line">Remember the good ol’ days? Explore something new, nowhere to be, everybody laughing. Bring them back.</p><p class="rrm-choice-card__price">$165 for up to 4</p><p class="rrm-choice-card__note">1.5 hours · about $41 a person with 4. More than 4? Request it in advance; extra guests need notice.</p><a class="button" href="contact.html">Ask About Dates</a></article>
-<article class="card rrm-choice-card"><h3>Little Ones</h3><p class="rrm-choice-card__line">Keep them busy. Enjoy these moments together. Get them ready for nap time.</p><p class="rrm-choice-card__price">$65 for one grown-up and one child</p><p class="rrm-choice-card__note">+$20 each extra child. Second parent free.</p><a class="button" href="contact.html">Ask About Dates</a></article>
-<article class="card rrm-choice-card"><h3>Private Picnic</h3><p class="rrm-choice-card__line">The farm is yours. Bring a basket and a blanket. No crowds, no strangers.</p><p class="rrm-choice-card__price">$70 for up to 4</p><p class="rrm-choice-card__note">+$10 each extra guest, up to 6.</p><a class="button" href="roots-boots-animal-poops.html#rb-picnic">Reserve a Picnic</a></article>
-<article class="card rrm-choice-card"><h3>Give It as a Gift</h3><p class="rrm-choice-card__line">Private Picnic gift certificates.</p><p class="rrm-choice-card__price">$70 up to 4 · $90 up to 6</p><a class="button" href="https://www.paypal.com/ncp/payment/4XUTKP2356P8W">Buy a Gift Certificate</a></article>
+<!-- Pig Adventures (owner decisions 2026-12-23/24): the one farm visit for now. Other visit concepts are parked in DEC-034.
+     Photo area: owner uploads in the back office (Site Photos tab); it stays hidden until photos are added. -->
+<section class="section" id="pig-adventures" aria-labelledby="pig-title"><div class="wrap pig-intro" data-site-photos-host>
+<div class="pig-copy">
+<p class="eyebrow">Pig Adventures at Rebel Ranch</p>
+<h2 id="pig-title">Pig Adventures</h2>
+<p>Come cuddle and feed our pigs. Watch them race the ATVs, flop over for belly rubs and plant kisses on your cheek. Call their names and they come running.</p>
+<p>No crowds. No cages. No rush. Just your people, our pigs, and a morning on the farm that sticks with you.</p>
+<p class="pig-facts">About 1 hour · Private, 1 to 4 people · Every day at 10:00 a.m.</p>
+<p class="pig-price">$75 for one · $165 for up to 4</p>
+<div class="button-row"><a class="button" href="#book">Book now</a></div>
 </div>
-<div class="rrm-carousel__controls"><button class="rrm-carousel__btn" type="button" data-dir="-1" aria-label="Previous experience">&larr;</button><button class="rrm-carousel__btn" type="button" data-dir="1" aria-label="Next experience">&rarr;</button></div>
+<figure class="site-photos" data-site-photos="pig-adventures" hidden></figure>
+</div></section>
+<section class="section" id="pig-different" aria-labelledby="pig-different-title"><div class="wrap">
+<div class="section-head"><h2 id="pig-different-title">This isn’t a look-from-the-fence farm visit.</h2></div>
+<div class="card pig-table-card"><table class="pig-table">
+<thead><tr><th scope="col">What you get</th><th scope="col">Typical farm visit</th><th scope="col" class="pig-us">Pig Adventures</th></tr></thead>
+<tbody>
+<tr><th scope="row">In with the animals, hands-on</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
+<tr><th scope="row">Feed them by hand, not through a cage</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
+<tr><th scope="row">Belly rubs and kisses</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
+<tr><th scope="row">Private, just your group</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
+<tr><th scope="row">Pigs that come when you call their names</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
+</tbody></table></div>
+</div></section>
+<section class="section" id="pig-slow" aria-labelledby="pig-slow-title"><div class="wrap">
+<div class="card pig-slow-card">
+<h2 id="pig-slow-title">Slow down. Breathe. Take it all in.</h2>
+<p>Ponds, wooded trails and hammocks. Rabbits, ducks and chickens wandering by. Our Kunekune, Meishan and Blue Butt crosses rooting around and racing to see who gets to you first.</p>
 </div>
+</div></section>
+<section class="section" id="book" aria-labelledby="book-title"><div class="wrap">
+<div class="section-head"><h2 id="book-title">Book your visit</h2><p>Pick your date, tell us who’s coming, and add pig snacks if you like. We hold your date right away and email you to confirm.</p></div>
+<p class="pig-closed" id="pig-closed" hidden>Online booking is closed right now. <a href="contact.html?interest=visit-our-animals">Contact us to book Pig Adventures</a>.</p>
+<form class="pig-form" id="pig-form" action="https://formspree.io/f/xnjrqydq" method="POST">
+<input type="hidden" name="form_type" value="Pig Adventures Request">
+<input type="hidden" name="_subject" value="Pig Adventures Request">
+<input type="hidden" name="message">
+<div class="pig-steps">
+<div class="card pig-step"><p class="eyebrow">Step 1</p><h3>Pick a date</h3><p class="pig-hint">Every day at 10:00 a.m.</p><div id="pig-calendar"></div><div id="pig-chosen"></div></div>
+<div class="card pig-step"><p class="eyebrow">Step 2</p><h3>Who’s coming?</h3>
+<div class="field"><label for="pig-people">People (1 to 4)</label><input id="pig-people" name="people" type="number" min="1" max="4" value="1" required></div>
+<p class="pig-hint">More than 4? <a href="contact.html?interest=visit-our-animals">Ask us ahead of time</a>; extra guests need notice.</p></div>
+<div class="card pig-step"><p class="eyebrow">Step 3</p><h3>Pig snacks (optional)</h3>
+<div class="field"><label for="pig-jars">Snack jars, $5 each</label><input id="pig-jars" name="snack_jars" type="number" min="0" max="8" value="0"></div>
+<p class="pig-hint">A variety of pig snacks. Buy now or when you get here. Refills are $2 a jar at the farm.</p></div>
+<div class="card pig-step"><p class="eyebrow">Step 4</p><h3>Your details</h3>
+<div class="field"><label for="pig-name">Full name</label><input id="pig-name" name="name" type="text" autocomplete="name" maxlength="160" required></div>
+<div class="field"><label for="pig-email">Email address</label><input id="pig-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+<fieldset class="rb-membership pig-membership">
+      <legend data-rbap-copy="membership_heading">Become part of the ranch</legend>
+      <p data-rbap-copy="membership_text">Everything we share on the farm is for our members and associates. Joining is free: no tithes, no dues, no beliefs required, and you keep any church or group you already belong to.</p>
+      <div class="rb-membership-roles" role="radiogroup" aria-label="Membership">
+        <label><input type="radio" name="membership_role" value="associate" checked> <span data-rbap-copy="membership_associate_label">Free Associate (part of the Rebel Ranch community)</span></label>
+        <label><input type="radio" name="membership_role" value="member"> <span data-rbap-copy="membership_member_label">Member (I embrace FFN’s faith and practice)</span></label>
+      </div>
+      <label class="rb-membership-check"><input type="checkbox" name="membership_ok" value="yes" required> <span data-rbap-copy="membership_check">I’m joining Faith, Family &amp; Nature Church, Inc. as a free member or associate, for myself and the children I’m bringing, and I accept the terms below.</span></label>
+      <details class="rb-membership-terms"><summary data-rbap-copy="membership_terms_summary">Read the membership terms and the Florida farm warning</summary>
+        <ul data-rbap-list="membership_terms"><li>Joining is free. There are no tithes or dues, and you may belong to any other church or group.</li><li>Members and associates don’t vote in or govern FFN, and you can end your membership at any time.</li><li>On the farm, follow the staff’s instructions, stay with your children, and treat the animals, land and other people with care.</li><li>You’re joining for yourself and for the children you bring, as their parent or legal guardian.</li></ul>
+        <p class="rb-warning"><strong>WARNING</strong><br>Under Florida law, an agritourism operator is not liable for injury or death of, or damage or loss to, a participant in an agritourism activity conducted at this agritourism location if such injury, death, damage, or loss results from the inherent risks of the agritourism activity. Inherent risks of agritourism activities include, among others, risks of injury inherent to land, equipment, and animals, as well as the potential for you to act in a negligent manner that may contribute to your injury, death, damage, or loss. You are assuming the risk of participating in this agritourism activity.</p>
+      </details>
+    </fieldset>
+</div>
+</div>
+<div class="card pig-summary">
+<h3>Your visit</h3>
+<p id="pig-total" aria-live="polite">Pig Adventures</p>
+<button class="button" type="submit" disabled>Book now</button>
+<p class="pig-status" role="status" aria-live="polite"></p>
+<p class="pig-hint">We hold your date and email you to confirm. Pay by PayPal or cash on the day.</p>
 <p class="exp-pay-note">Payments go to Faith, Family &amp; Nature Church, Inc.</p>
+</div>
+</form>
 </div></section>
 <!-- HIDDEN 2026-12-23 by owner: the walk-in/walk-out section is hidden until an image-based design replaces the plain word swap. Handoff: Master Handoff Register key walk_in_walk_out_visual_handoff_2026_12_23. Remove the hidden attribute only with owner approval. -->
 <section class="section shift-section" id="shift-section" aria-labelledby="shift-title" hidden><div class="wrap">
@@ -190,9 +302,10 @@ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListene
 <section class="section exp-closer" aria-labelledby="closer-title"><div class="wrap">
 <h2 id="closer-title">You’ll come to get away.<br>You won’t want to go home.</h2>
 <p>Then you’ll start asking how to live like this every day.</p>
-<div class="button-row"><a class="button" href="#experience-options">Pick Your Break</a></div>
+<div class="button-row"><a class="button" href="#book">Book now</a></div>
 <a class="exp-more" href="index.html#responsible-rebellion">How we live like this <span aria-hidden="true">&rarr;</span></a>
 </div></section>
 </main><script src="assets/js/public-shell.js"></script>
-<script src="assets/js/rrm-carousel.js" defer></script>
+<script type="module" src="assets/js/site-photos.js?v=1"></script>
+<script type="module" src="assets/js/booking/pig-adventures.js?v=1"></script>
 </body></html>
