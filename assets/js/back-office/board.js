@@ -4,7 +4,7 @@
 // account server-side. Nothing here is a security boundary.
 import { supabase } from "../supabase-client.js";
 import { renderRecords } from "./records.js?v=2";
-import { renderBilling } from "./billing.js?v=4";
+import { renderBilling } from "./billing.js?v=5";
 
 const TZ = "America/New_York";
 const $ = (id) => document.getElementById(id);
