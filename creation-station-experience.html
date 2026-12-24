@@ -424,5 +424,6 @@ function updateProgress(){stepButtons.forEach(button=>button.classList.toggle('d
 document.querySelectorAll('.complete-stage').forEach(button=>button.addEventListener('click',()=>{const stage=button.dataset.complete;completed.add(stage);updateProgress();popConfetti();const index=Object.keys(stageInfo).indexOf(stage);if(index<5)setTimeout(()=>openStage(Object.keys(stageInfo)[index+1]),450)}));
 function popConfetti(){const layer=document.getElementById('confetti');layer.innerHTML='';const colors=['#6B3BB0','#00A7B7','#EF6AA7','#FFC857','#F9A03F'];for(let i=0;i<42;i++){const dot=document.createElement('span');dot.className='dot';dot.style.left=Math.random()*100+'%';dot.style.top=(-20-Math.random()*150)+'px';dot.style.background=colors[Math.floor(Math.random()*colors.length)];dot.style.animationDelay=Math.random()*.25+'s';layer.appendChild(dot)}layer.classList.add('show');setTimeout(()=>layer.classList.remove('show'),1200)}
 </script>
+<script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body>
 </html>

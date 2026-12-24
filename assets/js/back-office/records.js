@@ -30,7 +30,7 @@ const STATUS = {
 const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.docx,.xlsx,.txt";
 const st = { data: null, filter: { folder: "", status: "active", q: "" } };
 
-let el, fill, notice, openDialog, closeDialog;
+let el, fill, notice, openDialog, closeDialog, group, groupBy;
 
 async function rpc(name, args = {}) {
   const { data, error } = await supabase.rpc(name, args);
@@ -59,7 +59,7 @@ function entitySelect(value) {
 }
 
 export async function renderRecords(helpers) {
-  ({ el, fill, notice, openDialog, closeDialog } = helpers);
+  ({ el, fill, notice, openDialog, closeDialog, group, groupBy } = helpers);
   const p = document.getElementById("panel-records");
   p.textContent = "Loading…";
   try { st.data = await rpc("rrm_bo_records_list"); } catch (e) { p.textContent = ""; return notice(e.message, "error"); }
@@ -74,7 +74,7 @@ function draw(p) {
   fill(p,
     el("h2", {}, "Organization records"),
     el("p", { class: "muted" }, "Private documents such as EIN letters, articles, bylaws, resolutions, insurance and agreements. Only the owner account can see this. Each file is stored once and never moved; choosing a folder only changes its label, so nothing can be lost when it is re-filed."),
-    uploadForm(),
+    group("records-upload", "Upload documents", null, false, uploadForm()),
     review.length ? el("p", { class: "hint" }, `${review.length} record(s) need your review (an agent was unsure, or the document may hold sensitive numbers).`) : null,
     inbox.length ? el("p", { class: "hint" }, `${inbox.length} record(s) in the Inbox are waiting for an agent (or you) to file them.`) : null,
     filters(list),
@@ -93,7 +93,6 @@ function uploadForm() {
   const summary = el("textarea", { maxlength: "2000", placeholder: "Optional: what this document is or proves" });
   const submit = el("button", { class: "btn primary", type: "submit" }, "Upload");
   const form = el("form", { class: "panel inset" },
-    el("h3", {}, "Upload documents"),
     el("p", { class: "muted" }, "Leave the folder on Inbox and an agent will read, name and file it for you. Or pick the folder yourself. Do not upload Social Security numbers, full bank or card numbers, or passwords."),
     el("div", { class: "filters" },
       el("label", { class: "field" }, "Files (PDF, photo, Word, Excel or text; up to 25 MB each)", files),
@@ -130,7 +129,7 @@ function uploadForm() {
       }
     }
     submit.disabled = false;
-    await renderRecords({ el, fill, notice, openDialog, closeDialog });
+    await renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
     if (ok) notice(`Uploaded ${ok} of ${list.length} file(s)${folder.value === "inbox" ? " to the Inbox" : ""}.`, "success");
   });
   return form;
@@ -148,7 +147,7 @@ function filters(list) {
     el("label", { class: "field" }, "Folder", folder),
     el("label", { class: "field" }, "Show", status),
     el("label", { class: "field" }, "Search", el("input", { type: "search", value: st.filter.q, oninput: (e) => { st.filter.q = e.target.value; drawList(); } })),
-    el("button", { class: "btn", type: "button", onclick: () => renderRecords({ el, fill, notice, openDialog, closeDialog }) }, "Refresh"));
+    el("button", { class: "btn", type: "button", onclick: () => renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy }) }, "Refresh"));
 }
 
 function drawList() {
@@ -160,13 +159,12 @@ function drawList() {
     (f.status === "all" || (f.status === "active" ? r.status !== "archived" : r.status === f.status)) &&
     (!f.q || [r.title, r.summary, r.original_filename, r.entity_code].join(" ").toLowerCase().includes(f.q.toLowerCase())));
   if (!rows.length) return fill(box, el("p", { class: "hint" }, "No records match."));
-  fill(box, el("div", { class: "table-wrap" }, el("table", {},
-    el("thead", {}, el("tr", {}, ["Document", "Folder", "Org", "Doc date", "Status", "Filed by", ""].map((h) => el("th", {}, h)))),
+  const table = (rows) => el("div", { class: "table-wrap" }, el("table", {},
+    el("thead", {}, el("tr", {}, ["Document", "Org", "Doc date", "Status", "Filed by", ""].map((h) => el("th", {}, h)))),
     el("tbody", {}, rows.map((r) => el("tr", {},
       el("td", {}, el("strong", {}, r.title), el("div", { class: "muted small" }, [r.original_filename, size(r.size_bytes), r.file_present ? "" : "FILE MISSING"].filter(Boolean).join(" · ")),
         r.summary ? el("div", { class: "small" }, r.summary) : null,
         r.sensitive_note ? el("div", { class: "small warn" }, "Sensitive: " + r.sensitive_note) : null),
-      el("td", {}, folderName(r.category)),
       el("td", {}, r.entity_code || "—"),
       el("td", {}, fmtDate(r.doc_date)),
       el("td", {}, tag(r.status)),
@@ -177,7 +175,10 @@ function drawList() {
         r.status === "archived"
           ? el("button", { class: "btn small", type: "button", onclick: () => restore(r) }, "Restore")
           : el("button", { class: "btn small", type: "button", onclick: () => archive(r) }, "Archive"),
-        ["archived", "inbox", "needs_owner"].includes(r.status) ? el("button", { class: "btn small danger", type: "button", onclick: () => remove(r) }, "Delete") : null))))))));
+        ["archived", "inbox", "needs_owner"].includes(r.status) ? el("button", { class: "btn small danger", type: "button", onclick: () => remove(r) }, "Delete") : null)))))));
+  const order = FOLDERS.map((x) => x[0]);
+  fill(box, ...groupBy(rows, (r) => r.category).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([cat, list]) =>
+    group("records/" + cat, folderName(cat), list.length, !!f.q || !!f.folder || f.status === "needs_owner" || list.some((r) => r.status === "needs_owner"), table(list))));
 }
 
 function unregistered() {
@@ -189,13 +190,13 @@ function unregistered() {
       el("div", {}, el("div", { class: "t" }, x.storage_path.replace(/^.*\//, "")), el("div", { class: "m" }, `${size(x.size_bytes)} · uploaded ${fmtWhen(x.uploaded_at)}`)),
       el("div", { class: "actions" },
         el("button", { class: "btn small", type: "button", onclick: async () => {
-          try { await rpc("rrm_bo_records_register", { p_storage_path: x.storage_path, p_title: x.storage_path.replace(/^.*\//, "").replace(/\.[^.]+$/, "") }); notice("Listed in the Inbox.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog }); }
+          try { await rpc("rrm_bo_records_register", { p_storage_path: x.storage_path, p_title: x.storage_path.replace(/^.*\//, "").replace(/\.[^.]+$/, "") }); notice("Listed in the Inbox.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy }); }
           catch (e) { notice(e.message, "error"); } } }, "List in Inbox"),
         el("button", { class: "btn small danger", type: "button", onclick: async () => {
           if (!confirm("Delete this file from storage permanently?")) return;
           const { error } = await supabase.storage.from(BUCKET).remove([x.storage_path]);
           if (error) return notice(error.message, "error");
-          notice("File deleted.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog });
+          notice("File deleted.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
         } }, "Delete"))))));
 }
 
@@ -229,45 +230,43 @@ function editRecord(r) {
     try {
       await rpc("rrm_bo_records_update", { p_id: r.id, p_title: title.value, p_category: folder.value, p_entity_code: entity.value || null,
         p_doc_date: docDate.value || null, p_summary: summary.value || null, p_original_location: original.value || null, p_sensitive_note: sensitive.value || null });
-      closeDialog(); notice("Saved.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog });
+      closeDialog(); notice("Saved.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
     } catch (e) { notice(e.message, "error"); }
   });
   openDialog(form);
 }
 
 function archive(r) {
-  const reason = el("textarea", { required: true, maxlength: "300", placeholder: "For example: replaced by a newer copy, uploaded by mistake" });
+  const reason = el("textarea", { maxlength: "300", placeholder: "For example: replaced by a newer copy, uploaded by mistake" });
   const form = el("form", {}, el("h2", { id: "dialog-title" }, "Archive: " + r.title),
     el("p", { class: "muted" }, "Archived records are hidden from the normal list but kept, with your reason. You can restore them."),
-    el("label", { class: "field" }, "Reason (required)", reason),
+    el("label", { class: "field" }, "Reason (optional)", reason),
     el("div", { class: "row-actions" }, el("button", { class: "btn primary", type: "submit" }, "Archive"), el("button", { class: "btn", type: "button", onclick: closeDialog }, "Cancel")));
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    try { await rpc("rrm_bo_records_archive", { p_id: r.id, p_reason: reason.value }); closeDialog(); notice("Archived.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog }); }
+    try { await rpc("rrm_bo_records_archive", { p_id: r.id, p_reason: reason.value.trim() || "No reason given" }); closeDialog(); notice("Archived.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy }); }
     catch (e) { notice(e.message, "error"); }
   });
   openDialog(form);
 }
 
 async function restore(r) {
-  try { await rpc("rrm_bo_records_restore", { p_id: r.id }); notice("Restored.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog }); }
+  try { await rpc("rrm_bo_records_restore", { p_id: r.id }); notice("Restored.", "success"); renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy }); }
   catch (e) { notice(e.message, "error"); }
 }
 
 function remove(r) {
-  const confirmBox = el("input", { type: "text", required: true, placeholder: r.title });
   const form = el("form", {}, el("h2", { id: "dialog-title" }, "Delete permanently: " + r.title),
     el("p", { class: "hint" }, "This removes the file for good. The change history keeps a note that it existed, but the document itself cannot be recovered. To keep it but hide it, use Archive instead."),
-    el("label", { class: "field" }, "Type the title exactly to confirm", confirmBox),
     el("div", { class: "row-actions" }, el("button", { class: "btn danger", type: "submit" }, "Delete permanently"), el("button", { class: "btn", type: "button", onclick: closeDialog }, "Cancel")));
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
     try {
-      const path = await rpc("rrm_bo_records_delete", { p_id: r.id, p_confirm_title: confirmBox.value });
+      const path = await rpc("rrm_bo_records_delete", { p_id: r.id, p_confirm_title: r.title });
       const { error } = await supabase.storage.from(BUCKET).remove([path]);
       closeDialog();
       notice(error ? `Record removed, but the file could not be deleted (${error.message}). It will show under "Files not yet listed".` : "Deleted.", error ? "error" : "success");
-      renderRecords({ el, fill, notice, openDialog, closeDialog });
+      renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
     } catch (e) { notice(e.message, "error"); }
   });
   openDialog(form);
