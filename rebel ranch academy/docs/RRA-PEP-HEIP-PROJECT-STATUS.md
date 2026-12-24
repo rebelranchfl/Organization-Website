@@ -1,6 +1,6 @@
 # Rebel Ranch Academy — PEP / HEIP Project Status & AI Handoff
 
-**Status date:** September 5, 2026 — **updated December 9, 2026** (see sections 15–18)  
+**Status date:** September 5, 2026 — **updated December 9, 2026** (see sections 15–18); **PEP alignment rule locked December 24, 2026** (sections 17–18)  
 **Project:** Register Rebel Ranch Academy (RRA) as a Home Education Instructional Program (HEIP) for Florida PEP / applicable FES-UA use and EMA payment processing.  
 **Primary objective:** Make RRA education accessible to scholarship families without requiring parents to front the full cost when Direct Pay is available, while keeping the provider/payment relationship at the business/program level rather than unnecessarily registering the director personally.
 
@@ -209,6 +209,8 @@ These working artifacts should be reconciled with repository documentation as th
 
 ## 10. HEIP PARTICIPATION AGREEMENT — CURRENT INTERPRETATION
 
+> **Superseded 2026-12-24:** the 2026-27 PEP Family Handbook has no HEIP participation agreement; its only participation agreement is the Full-Time Tutor Participation Agreement. See section 18, Next actions.
+
 The Participation Agreement reviewed during this project asks for the Home Education Instructional Program name and contains a Program Owner signature section plus an optional additional administrator signature when another individual oversees administration.
 
 Current intended mapping:
@@ -362,7 +364,9 @@ Recorded December 7–9, 2026. Source: owner instructions in a Claude chat sessi
 
 ## 17. MATERIALS / OFFERINGS CROSS-REFERENCE TABLE
 
-Use this table every time a lab, course, kit, or material is created or priced. Status meanings:
+**PEP is an opportunity, not a gate (owner decision 2026-12-24, DEC-036).** This table lets an offering use PEP funding where it can. It is not a test that offerings must pass before launch. No course, lab, material, product or service, tangible or intangible, has to meet PEP requirements before RRA, RRM or any program offers it. When an offering can qualify, cross-reference it here and present it in PEP's own terms (section 18), so families can use their funds to reach more of our programs and the reviewer can approve it easily. When it can't qualify, it still launches; it just isn't marketed as PEP-eligible.
+
+Use this table every time a lab, course, kit, material or other sale is created or priced. Status meanings:
 
 - **ALLOWED** — named as eligible in the 2026-27 Purchasing Guide.
 - **PRE-AUTH** — not named; a family must get pre-authorization before purchasing it themselves.
@@ -394,6 +398,15 @@ Use this table every time a lab, course, kit, or material is created or priced. 
 
 ## 18. WORDING AND PRICING STRATEGY — WITH THE INTEGRITY BOUNDARY
 
+### PEP alignment rule — LOCKED (owner decision 2026-12-24, DEC-036)
+
+For anything that can be paid with PEP funds (courses, labs, materials, and any other tangible or intangible sale that can be cross-referenced in section 17):
+
+1. **Use PEP's own terms.** Headings, item names, fee names and invoice lines use the exact wording of the current PEP Family Handbook and Purchasing Guide (for example "Tuition and fees schedule", "Descriptions of courses or activities", "Home Education Instructional Program tuition", "science lab fee", "math lab fee", "computer lab fee").
+2. **Stay in scope.** Give PEP exactly what its current documents require, and nothing extra: no owner notes, no unrequested disclosures (for example, no "materials included" lines on labs), no extra documents. Requirements are confirmed from the manual before anything is built.
+3. **Opportunity, not limitation.** PEP alignment is an extra way for families to pay and a way to promote our programs. It never blocks or delays an offering's launch.
+4. The integrity boundary below still applies: describe every offering truthfully.
+
 **Goal (owner):** structure and word RRA offerings to use PEP categories to their full potential and maximize what families can be reimbursed, using RRA's freedom to set prices.
 
 ### Allowed — use freely
@@ -415,11 +428,13 @@ Use this table every time a lab, course, kit, or material is created or priced. 
 
 **Test before publishing any wording:** if a Step Up reviewer watched the class and read the invoice, would the description match what happened and what the family received? If not, rewrite it.
 
-### Next actions (December 2026)
+### Next actions (updated 2026-12-24)
 
-1. Build the RRA fee schedule document (RBAP courses above, plus lab fees once priced).
-2. Build the course descriptions document (from the live RBAP page wording).
-3. Set up the Zoho invoice template: parent name, student name, time period, labeled class address.
-4. Check the owner's materials list against section 17.
-5. Add the badge (RRM brand style) to the programs page(s), following `/AGENTS.md` visual rules.
-6. Then complete the HEIP Participation Agreement and register for EMA Direct Pay.
+Confirmed from the 2026-27 PEP Family Handbook and Purchasing Guide: a first-time HEIP provider's reimbursement requests include a tuition and fees schedule and descriptions of courses or activities, and every invoice carries the six handbook items (student first and last name; institution or course provider; course description; time period of service rendered; amount of tuition and fees; proof of payment on institutional letterhead, if applicable). Parent name, class address and a HEIP participation agreement are **not** PEP requirements (the only participation agreement in the handbook is the Full-Time Tutor Participation Agreement). Zoho is no longer used; invoices and receipts come from the back office.
+
+1. ~~Fee schedule~~ Done: "Rebel Ranch Academy — PEP HEIP Documents 2026-27" (Claude Doc) and the live Tuition & Fee Schedule on the RBAP page.
+2. ~~Course descriptions~~ Done: same document and the live Course details.
+3. ~~Invoice template~~ Done: back office invoices, with optional Student and Service dates fields (PR #181).
+4. Check the owner's materials list against section 17, when materials are sold.
+5. Badge on program pages: owner's own standard, not a PEP requirement. Open.
+6. EMA registration: optional (DEC-015).
