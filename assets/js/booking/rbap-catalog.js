@@ -22,6 +22,8 @@ export async function loadCatalog() {
   return {
     subjects: subjects.data.map((s) => ({ ...s, offerings: offerings.data.filter((o) => o.subject_id === s.id) }))
       .filter((s) => s.offerings.length),
+    // Labs stand on their own (no subject): shown in the Tuition & Fee Schedule and course details, the PEP documents (2026-12-24).
+    labs: offerings.data.filter((o) => !o.subject_id && o.kind === 'lab'),
     settings: settings.data,
     copy: Object.fromEntries(copy.data.map((c) => [c.key, c.value])),
     hidden: new Set((copy.data || []).filter((c) => c.hidden).map((c) => c.key)),
@@ -96,13 +98,18 @@ export function applyCatalog(cat) {
       ? el('a', { href: '#rb-bios', 'data-rb-subject': name, 'data-rb-dialog': '', 'aria-haspopup': 'dialog' }, cat.copy.bios_heading || 'Instructor Bios')
       : null);
 
+  const labs = cat.labs || [];
   const courses = document.querySelector('#rb-courses-list');
   courses?.replaceChildren(...cat.subjects.map((s) => el('details', { name: 'rb-course' },
-    el('summary', {}, s.name), ...paragraphs(s.description).map((p) => el('p', {}, p)), links(s.name))));
+    el('summary', {}, s.name), ...paragraphs(s.description).map((p) => el('p', {}, p)), links(s.name))),
+    ...labs.map((o) => el('details', { name: 'rb-course' },
+      el('summary', {}, o.title || o.format), ...paragraphs(o.description).map((p) => el('p', {}, p)), links(o.title || o.format))));
 
   const tuition = document.querySelector('#rb-tuition-list');
   tuition?.replaceChildren(...cat.subjects.map((s) => el('article', {}, el('h3', {}, s.name),
-    el('dl', {}, ...s.offerings.map((o) => el('div', {}, el('dt', {}, o.short_label || o.format), el('dd', {}, money(o.price_cents))))))));
+    el('dl', {}, ...s.offerings.map((o) => el('div', {}, el('dt', {}, o.short_label || o.format), el('dd', {}, money(o.price_cents))))))),
+    ...labs.map((o) => el('article', {}, el('h3', {}, o.title || o.format),
+      el('dl', {}, el('div', {}, el('dt', {}, o.format), el('dd', {}, `${money(o.price_cents)} ${o.price_unit}`))))));
 
   const bios = document.querySelector('#rb-bios-list');
   bios?.replaceChildren(...cat.subjects.filter((s) => s.instructor_bio || s.instructor_name).map((s) => el('details', { name: 'rb-instructor' },
