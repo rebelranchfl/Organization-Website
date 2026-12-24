@@ -69,6 +69,9 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 - **Sales tax:** new documents use the home location and the rate in force on the document date (Gilchrist 7%, 8% from 2027-01-01); charged only on lines marked Taxable, after the discount. Owner edits the locations and rates. FFN holds no Consumer's Certificate of Exemption (DR-14) as of 2026-12-23.
 - Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`, `20261223230000_rrm_back_office_billing_picnic_tax.sql`.
 
+## Lean Six Sigma sweep
+The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in "Handoff: Lean Six Sigma sweep of the back office": https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj
+
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.
 - Independent verification is done by a separate agent (owner rule). The builder does not certify this system.
