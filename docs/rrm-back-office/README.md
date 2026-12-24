@@ -8,7 +8,7 @@
 ## Owner rules this system enforces (in the database, not only the page)
 - Planned minutes never become actual labor. A task is completed only by confirmed labor entries with real start and end times (`task_guard` trigger rejects any other path).
 - Only linked people with `can_confirm` (the owner and Amber) can confirm, mark not done, void, or review temporary care. Links live in `rrm_operations.person_accounts`; the owner links Amber in Settings after she creates an account.
-- No backdating: the server sets `recorded_at`; entries must end no later than now, start within the last 7 days, and not before the task's scheduled date. Late recordings (over 48 h) are flagged in reports. Entries prefilled from the plan and confirmed unchanged are flagged too.
+- No backdating: the server sets `recorded_at`; entries must end no later than now, start within the last 7 days, and not before the task's scheduled date (both date limits are off during build mode, see below). Late recordings (over 48 h) are flagged in reports. Entries prefilled from the plan and confirmed unchanged are flagged too.
 - Overlap detection: one person cannot have two confirmed entries at the same time (blocked with a clear message).
 - Labor entries are append-only. Corrections are "void with a reason", never edit or delete.
 - Audit history (`audit_events`) cannot be updated, deleted or truncated, records the signed-in person, and is SHA-256 hash-chained.
@@ -16,6 +16,20 @@
 - Rotation baselines use the date the work actually happened (`tasks.actual_date`), and the generator and board use the same baseline.
 - One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
 - The nightly job retries each hour until 4 AM Eastern.
+
+## Normal days, bulk actions and extra time (owner decision 2026-12-24)
+- **Build mode** (`rrm_operations.system_mode`) is on until the owner turns it off in Settings. While on, the 7-day limits and "not before the task date" rules do not apply. Entries still carry their real recorded time.
+- Service hours (`rrm_operations.service_hours`, owner edits in Settings): ranch operations 6 AM to 6 PM; admin and specialty services (computer, accounting, HR) 9 AM to 5 PM; animal care on site 24 hours; animal security (cameras and people on site) 24/7. All 7 days a week.
+- **Coverage** (`rrm_operations.coverage`, kind `standing`): animal care and security are logged automatically, one row per day after midnight. Coverage is the owner's standing statement. It is not labor, names no person and is not camera evidence. Gaps can be recorded from the Monthly Report.
+- A normal day needs no sign-off; people record what was different.
+- Task status `standard`, shown as "normal operations": routine work treated as done in normal hours. It is **not** a labor record. It has no person, times or actual minutes and never adds to confirmed hours; the monthly report shows it separately. `closed_by` is empty when the system closed it.
+- `rrm_close_normal_days` (hourly at :10) closes daily chores from earlier days, from `auto_from` forward (set to the oldest open task at launch, by owner instruction), and logs coverage. Anything marked `exception`, including reopened tasks, waits for a person.
+- Today tab: filter by chore or day, select one, a day or all shown, then **Ran as normal**, **Enter times** or **Did not happen**. Each bulk action saves everything or nothing.
+- Pig and duck rotations never close in bulk or automatically. **Record move** saves the real date (`rrm_bo_rotation_moved`), which sets the next deadline without recording hours.
+- **Log extra time** creates a one-off task with real start and end times. The report counts minutes outside the hours of that type of work, using the hours in force when the report is run.
+- **Editing:** Edit a time entry (the old version is voided and kept), Reopen a closed task, Edit task (one day), and add, edit or pause chores and rotations in Settings.
+- The overlap check, no-future-hours rule and audit chain are unchanged.
+- Migration: `20261224140000_rrm_back_office_normal_days_and_bulk.sql` (applied to production in three parts, `rrm_back_office_normal_days_1` to `_3`).
 
 ## Organization records (added 2026-12-19)
 - **Records** tab (owner/admin only) on `back-office.html`, script `assets/js/back-office/records.js`: upload, open, edit, re-file, review agent-flagged items, archive/restore, permanent delete (title must be typed).
