@@ -133,3 +133,10 @@ Database functions `booking_slots`, `booking_create`, `booking_reschedule`, `boo
 - Cross-booking-type conflicts (see Hours rules).
 - Creation Station live classes have their own sign-up/payment system; moving them into this scheduler would be a separate project.
 - `book.html` visual review: AGENTS.md requires independent visual review and owner approval for public pages; the page was built from existing approved values but has not had that review.
+
+## Pig Adventures (2026-12-24)
+
+- Booking type **Pig Adventures** (`pig-adventures`): 60 minutes, every day 10:00–11:00, 1 to 4 people. It stays **off** for the general Schedule a Time page; the Experiences page (`experiences.html#book`) books it through `rbap_request_create` with kind `visit`, like the picnic.
+- Prices live in `rbap_settings`: `visit_one_cents` ($75 for one), `visit_group_cents` ($165 for 2 to 4), `visit_max_people` (4), `snack_jar_cents` ($5), `snack_jar_refill_cents` ($2, on site only), `snack_jar_max` (8 per booking). `visit_active` switches online booking on or off.
+- Requests show in the back office RBAP Requests tab with guests and pig snack jars. Emails (`rbap-notify` v4) carry the Pig Adventures name and the snack jars. The PayPal link for confirmed visits is the RBAP Page Wording row `email_paypal_visit` (empty until the owner adds one).
+- The Private Picnic is switched off for now (`picnic_active` false, owner decision 2026-12-23).

@@ -29,7 +29,7 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 
 ### Quick actions
 - `rrm_bo_done` closes a task without hours; for a rotation it saves the move date (today, or the day tapped). `rrm_bo_undo` reverses it. `rrm_bo_flag`, `rrm_bo_reschedule`, `rrm_bo_rotation_log`, `rrm_bo_reminder_move`, `rrm_bo_log_done` support the board. A flagged task is never closed automatically. Escalate moves a card to the top in red; it does not send a message.
-- Migration: `20261224150000_rrm_back_office_quick_actions.sql`.
+- Migration: `20261224160000_rrm_back_office_quick_actions.sql`.
 
 ### Site photos
 - Every photo on the public pages listed in `assets/js/back-office/site-photos-admin.js` can be replaced in the Site Photos tab. The tab reads each page to find its pictures, so new pictures appear by themselves; a **new page** must be added to `PAGES` and load `assets/js/site-image-swap.js`.
@@ -70,7 +70,7 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 - Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`, `20261223230000_rrm_back_office_billing_picnic_tax.sql`.
 
 ## Lean Six Sigma sweep
-The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in "Handoff: Lean Six Sigma sweep of the back office": https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj
+The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in the Master Handoff Register in Supabase, key `back_office_lean_six_sigma_sweep_2026_12_24` (owner copy: https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj)
 
 ## Known limits
 - A database superuser can still disable triggers; the hash chain makes such tampering detectable, not impossible.
