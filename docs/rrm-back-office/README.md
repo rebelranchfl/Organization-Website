@@ -29,7 +29,7 @@
 - **Log extra time** creates a one-off task with real start and end times. The report counts minutes outside the hours of that type of work, using the hours in force when the report is run.
 - **Editing:** Edit a time entry (the old version is voided and kept), Reopen a closed task, Edit task (one day), and add, edit or pause chores and rotations in Settings.
 - The overlap check, no-future-hours rule and audit chain are unchanged.
-- Migration: `20261224120000_rrm_back_office_normal_days_and_bulk.sql`.
+- Migration: `20261224140000_rrm_back_office_normal_days_and_bulk.sql` (applied to production in three parts, `rrm_back_office_normal_days_1` to `_3`).
 
 ## Organization records (added 2026-12-19)
 - **Records** tab (owner/admin only) on `back-office.html`, script `assets/js/back-office/records.js`: upload, open, edit, re-file, review agent-flagged items, archive/restore, permanent delete (title must be typed).
