@@ -7,7 +7,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { callBooking, createSlotPicker, el, formatWhen } from './booking-common.js';
-import { applyCatalog, copyText, loadCatalog, money } from './rbap-catalog.js';
+import { applyCatalog, copyText, loadCatalog, money } from './rbap-catalog.js?v=science-lab-1';
 
 const timezone = 'America/New_York';
 const REVIEW_LINE = 'Review and confirm: https://rebelranchministries.org/booking-admin.html (RBAP Requests tab)';
