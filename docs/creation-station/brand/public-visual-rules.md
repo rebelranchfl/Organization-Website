@@ -152,3 +152,12 @@ Before presenting a Creation Station public-marketing page for review:
 ## 13. Still open
 
 This document does not settle every future Creation Station surface. Dashboard feature scope, future project instruction, future AI teaching capability, Studio order-system expansion, and other program experiences remain governed by `docs/creation-station/creation-station-operations.md`, the current implementation, and future owner decisions.
+
+## Site-wide standards that also apply here (owner decisions 2026-12-20 and 2026-12-23)
+
+Creation Station keeps its own colors, fonts and card styling, but these site-wide rules in `docs/rrm-visual-rules.md` apply to Creation Station pages too:
+- **Carousels and the mobile card rule:** on a phone, two or more cards side by side use the shared carousel (`assets/css/rrm-carousel.css` + `assets/js/rrm-carousel.js`); arrows are identical on every page; Creation Station sets only the four `--carousel-btn-*` colors.
+- **Responsive behavior:** fluid from 320px to 1920px, no sideways scrolling, live resize check.
+- **Motion and transitions:** timing only from `assets/css/rrm-motion.css`; reduced-motion still version required.
+If a Creation Station rule here conflicts with those, stop and ask the owner (AGENTS.md section 1).
+

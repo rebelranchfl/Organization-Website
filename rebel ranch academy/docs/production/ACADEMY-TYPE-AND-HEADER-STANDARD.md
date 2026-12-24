@@ -63,7 +63,11 @@ Word choice (owner-approved 2026-12-23):
 
 "Are You a Rebel?" opens the "Join the Rebellion" sign-up box: general Rebel Ranch Ministries updates. It is not an Academy path, so it **does not go in the hero**. It sits in the closer at the bottom of the page, next to "Explore Learning Areas".
 
-## 5. Checks before any Academy page change is called done
+## 5. Site-wide rules that also apply to Academy pages
+
+The Academy keeps its own maroon and gold brand, but the site-wide carousel, mobile card, responsive and motion/transition rules in `docs/rrm-visual-rules.md` apply here too. On phones, two or more cards side by side use the shared carousel. The Academy sets only the four `--carousel-btn-*` colors: #490609 background, #f7ecd6 arrow, #ffd15a border, #1195c0 focus ring.
+
+## 6. Checks before any Academy page change is called done
 
 - Test widths: 320, 360, 390, 430, 600, 768, 850, 851, every 10px from 880 to 1290, then 1366, 1440, 1600 and 1920.
 - At every test width:
