@@ -16,3 +16,7 @@ update public.booking_event_types set duration_minutes = 60 where slug like 'rba
 update public.rbap_copy set value = E'4 students max per class\nIntroductory workshops: about 1 hour\nFour-session courses: about 1.5 hours per session\nWeekdays, on scheduled dates' where key = 'classes_facts';
 update public.rbap_copy set value = 'Introductory workshops are about 1 hour. Each session of a four-session course is about 1.5 hours.' where key = 'session_length';
 update public.rbap_settings set max_groups_weekday = 3, max_groups_weekend = 3, max_groups_per_day = 3 where id;
+-- Follow-up (applied live as rbap_couples_time_unplug_wording): Couples Day -> Couples Time, 1.5 hours;
+-- Unplug no longer says "an afternoon".
+update public.rbap_offerings set title = 'Couples Time', format = 'Visit for two (1.5 hrs)', invoice_wording = 'Couples Time — 1.5-hour visit for two' where title = 'Couples Day';
+update public.rbap_offerings set description = replace(description, 'an afternoon that actually recharges you', 'time that actually recharges you') where title = 'Unplug';
