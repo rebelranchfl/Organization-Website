@@ -162,6 +162,8 @@ For PEP, HEIP, EMA, reimbursement, legal, tax, safety, technical, or other conse
 - do not say an expense is reimbursable unless the current applicable PEP material supports that conclusion;
 - do not say an RRA/EMA process works until the actual required process has been verified.
 
+**PEP alignment rule (owner decision 2026-12-24, DEC-036):** for anything that can be paid with PEP funds, use PEP's own terms, give PEP exactly what its current documents require and nothing extra, and cross-reference the item in `/rebel ranch academy/docs/RRA-PEP-HEIP-PROJECT-STATUS.md` section 17. PEP alignment is an opportunity to let families use their funds for more of our programs; it is never a requirement an offering must meet before launch. Full rule: section 18 of that document.
+
 # 7. OWNER LANGUAGE AND SCOPE
 
 Explicit owner instructions control.
