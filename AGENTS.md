@@ -257,6 +257,17 @@ For commit messages, use trailer lines such as:
 
 For migrations or other durable implementation records, include equivalent attribution in the appropriate record.
 
+### Handoffs always go in Supabase (owner directive 2026-12-24)
+
+A handoff to another agent or a later session is not delivered until it is saved in Supabase and listed in the Master Handoff Register. This applies to every agent and every program.
+
+1. Check `church_research.master_handoff_register` for an existing handoff on the same work and update or replace it instead of adding a second one.
+2. Save the full text in `rrm_operations.documents`, then link it from one register row and route it in `church_research.master_handoff_routes`.
+3. Read it back, then give the owner the key: "Find the handoff `<key>` in the Master Handoff Register in Supabase."
+4. When the work is finished, record the result and mark the register row historical. Never delete it.
+
+Full steps: register entry `handoffs_always_in_supabase_v1`. Copies in chat, documents or this repository are for convenience; the Supabase record controls. If the database cannot be reached, say plainly that the handoff has not been delivered.
+
 ## 13. Communication with the owner — plain language is mandatory
 
 **Every AI agent must communicate with the owner as if the owner has no prior knowledge of the subject being discussed. This applies to every subject — technical or non-technical.**
