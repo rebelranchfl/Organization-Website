@@ -57,5 +57,16 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .panel.inset{margin:12px 0 18px;padding:16px;background:#122a18}
 .small{font-size:.82rem;line-height:1.4}.warn{color:#f5ab62}
 .row-actions.tight{margin-top:0;gap:6px}
-@media(max-width:900px){.board{grid-template-columns:repeat(5,minmax(240px,80vw))}.contrib{grid-template-columns:1fr 1fr}.today-row{grid-template-columns:1fr}.today-row .actions{justify-content:flex-start}}
+/* Select all, day groups and the action bar (2026-12-24) */
+.pick{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:800}
+.pick input{width:22px;height:22px;flex:none;accent-color:var(--rrm-gold)}
+.day{margin:0 0 14px;border:1px solid #3b5a40;border-radius:8px;background:#18351f}
+.day-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;padding:4px 14px;border-bottom:1px solid #315239;background:#1d4024;border-radius:8px 8px 0 0}
+.chore{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:2px 14px}
+.chore + .chore{border-top:1px solid #274731}.chore .pick{font-weight:400}
+.pick-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 -10px;padding:12px;border:1px solid var(--rrm-gold);border-radius:10px;background:#102718}
+.pick-bar strong{margin-right:6px}
+.time-row{grid-template-columns:1.6fr 1.2fr 1fr 1fr auto;padding-bottom:8px;border-bottom:1px solid #315239}
+.form-error{border-left-color:#e07a63}
+@media(max-width:900px){.board{grid-template-columns:repeat(5,minmax(240px,80vw))}.contrib{grid-template-columns:1fr 1fr}.today-row{grid-template-columns:1fr}.today-row .actions{justify-content:flex-start}.time-row .what{grid-column:1/-1}.chore{grid-template-columns:minmax(0,1fr) auto}.chore>.muted{grid-row:2;grid-column:1;padding:0 0 8px 32px}.chore>.btn{grid-row:1/3;grid-column:2}}
 @media print{body{background:#fff;color:#000}.topbar a,.tabs,.filters,.row-actions,#notice,.no-print{display:none!important}.panel{border:0;background:#fff;padding:0}th,td{border-color:#999;color:#000}#panel-today,#panel-board,#panel-records,#panel-settings{display:none!important}#panel-reports{display:block!important}}

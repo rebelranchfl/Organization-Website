@@ -17,6 +17,16 @@
 - One card per rotation on the board; temporary-care reviews and a missed nightly run appear as attention cards.
 - The nightly job retries each hour until 4 AM Eastern.
 
+## Normal days, bulk actions and extra time (owner decision 2026-12-24)
+- Operations run 6 AM to 6 PM every day (`rrm_operations.operating_hours`, owner edits in Settings). A normal day needs no sign-off; people record what was different.
+- Task status `standard`, shown as "normal operations": routine work treated as done in normal hours. It is **not** a labor record. It has no person, times or actual minutes and never adds to confirmed hours; the monthly report shows it separately. `closed_by` is empty when the system closed it.
+- `rrm_close_normal_days` (hourly at :10) closes daily chores from earlier days, only from `auto_from` forward. Older open tasks and anything marked `exception` wait for a person.
+- Today tab: filter by chore or day, select one, a day or all shown, then **Ran as normal**, **Enter times** or **Did not happen**. Each bulk action saves everything or nothing.
+- Pig and duck rotations never close in bulk or automatically. **Record move** saves the real date (`rrm_bo_rotation_moved`), which sets the next deadline without recording hours.
+- **Log extra time** creates a one-off task with real start and end times. The report counts minutes outside operating hours, using the hours in force when the report is run.
+- The 7-day limit on recording hours, overlap check, append-only entries and audit chain are unchanged.
+- Migration: `20261224120000_rrm_back_office_normal_days_and_bulk.sql`.
+
 ## Organization records (added 2026-12-19)
 - **Records** tab (owner/admin only) on `back-office.html`, script `assets/js/back-office/records.js`: upload, open, edit, re-file, review agent-flagged items, archive/restore, permanent delete (title must be typed).
 - Private bucket `org-records`; index `rrm_operations.org_records` (audited). Files are never moved; folders are the record's category.
