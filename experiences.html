@@ -156,6 +156,7 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 <link rel="stylesheet" href="assets/css/rrm-carousel.css">
 <link rel="stylesheet" href="assets/css/booking.css">
 <meta name="robots" content="noindex,nofollow">
+<style>[data-offer][hidden],[data-offer-off]{display:none!important}</style>
 </head>
 <body class="rrm-phase-one rrm-site-standard experience-page">
 <!-- PAGE DECISION RECORD: experiences.html / 2026-12-20
@@ -176,7 +177,7 @@ Status: branch for owner review; noindex until launch; not merged, not deployed.
 <picture class="is-on"><source srcset="assets/images/experiences/experiences-reconnect-5x4.webp" type="image/webp"><img src="assets/images/experiences/experiences-reconnect-5x4.jpg" alt="Sunset glowing behind tall pines" width="1200" height="960" fetchpriority="high"></picture>
 </div>
 <div class="exp-copy"><p>Life got crazy, quick. Shoulders so tight the headaches feel normal. You can’t remember the last time you breathed all the way out. SMH.</p><p>Give us a couple hours. Feel what a different way of living actually feels like. Catch the vibe.</p>
-<div class="button-row"><a class="button" href="#pig-adventures">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div></div>
+<div class="button-row"><a class="button" href="#pig-adventures" data-offer="visit">Catch Your Break</a><a class="button secondary" href="index.html#join">Join the Rebellion</a></div></div>
 </div></section>
 <script>
 /* Headline: plays once (about 4 seconds) and stops on the last line. Still version if reduced motion. */
@@ -188,7 +189,7 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 </script>
 <!-- Pig Adventures (owner decisions 2026-12-23/24): the one farm visit for now. Other visit concepts are parked in DEC-034.
      Photo area: owner uploads in the back office (Site Photos tab); it stays hidden until photos are added. -->
-<section class="section" id="pig-adventures" aria-labelledby="pig-title"><div class="wrap pig-intro" data-site-photos-host>
+<section class="section" id="pig-adventures" data-offer="visit" aria-labelledby="pig-title"><div class="wrap pig-intro" data-site-photos-host>
 <div class="pig-copy">
 <p class="eyebrow">Pig Adventures at Rebel Ranch</p>
 <h2 id="pig-title">Pig Adventures</h2>
@@ -196,11 +197,11 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 <p>No crowds. No cages. No rush. Just your people, our pigs, and a morning on the farm that sticks with you.</p>
 <p class="pig-facts">About 1 hour · Private, 1 to 4 people · Every day at 10:00 a.m.</p>
 <p class="pig-price">$75 for one · $165 for up to 4</p>
-<div class="button-row"><a class="button" href="#book">Book now</a></div>
+<div class="button-row"><a class="button" href="#book" data-offer="visit">Book now</a></div>
 </div>
 <figure class="site-photos" data-site-photos="pig-adventures" hidden></figure>
 </div></section>
-<section class="section" id="pig-different" aria-labelledby="pig-different-title"><div class="wrap">
+<section class="section" id="pig-different" data-offer="visit" aria-labelledby="pig-different-title"><div class="wrap">
 <div class="section-head"><h2 id="pig-different-title">This isn’t a look-from-the-fence farm visit.</h2></div>
 <div class="card pig-table-card"><table class="pig-table">
 <thead><tr><th scope="col">What you get</th><th scope="col">Typical farm visit</th><th scope="col" class="pig-us">Pig Adventures</th></tr></thead>
@@ -212,13 +213,13 @@ setTimeout(()=>show(1),1700);setTimeout(()=>show(2),3400);})();
 <tr><th scope="row">Pigs that come when you call their names</th><td><svg class="pig-no" role="img" aria-label="No" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B9B39A" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></td><td class="pig-us"><svg class="pig-yes" role="img" aria-label="Yes" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#97C459" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></td></tr>
 </tbody></table></div>
 </div></section>
-<section class="section" id="pig-slow" aria-labelledby="pig-slow-title"><div class="wrap">
+<section class="section" id="pig-slow" data-offer="visit" aria-labelledby="pig-slow-title"><div class="wrap">
 <div class="card pig-slow-card">
 <h2 id="pig-slow-title">Slow down. Breathe. Take it all in.</h2>
 <p>Ponds, wooded trails and hammocks. Rabbits, ducks and chickens wandering by. Our Kunekune, Meishan and Blue Butt crosses rooting around and racing to see who gets to you first.</p>
 </div>
 </div></section>
-<section class="section" id="book" aria-labelledby="book-title"><div class="wrap">
+<section class="section" id="book" data-offer="visit" aria-labelledby="book-title"><div class="wrap">
 <div class="section-head"><h2 id="book-title">Book your visit</h2><p>Pick your date, tell us who’s coming, and add pig snacks if you like. We hold your date right away and email you to confirm.</p></div>
 <p class="pig-closed" id="pig-closed" hidden>Online booking is closed right now. <a href="contact.html?interest=visit-our-animals">Contact us to book Pig Adventures</a>.</p>
 <form class="pig-form" id="pig-form" action="https://formspree.io/f/xnjrqydq" method="POST">
@@ -302,11 +303,12 @@ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListene
 <section class="section exp-closer" aria-labelledby="closer-title"><div class="wrap">
 <h2 id="closer-title">You’ll come to get away.<br>You won’t want to go home.</h2>
 <p>Then you’ll start asking how to live like this every day.</p>
-<div class="button-row"><a class="button" href="#book">Book now</a></div>
+<div class="button-row"><a class="button" href="#book" data-offer="visit">Book now</a></div>
 <a class="exp-more" href="index.html#responsible-rebellion">How we live like this <span aria-hidden="true">&rarr;</span></a>
 </div></section>
 </main><script src="assets/js/public-shell.js"></script>
 <script type="module" src="assets/js/site-photos.js?v=1"></script>
 <script type="module" src="assets/js/booking/pig-adventures.js?v=1"></script>
+<script type="module" src="assets/js/offer-visibility.js?v=1"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body></html>

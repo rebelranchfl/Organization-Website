@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="assets/css/public-surface.css">
   <link rel="stylesheet" href="assets/css/roots-boots.css">
   <link rel="stylesheet" href="assets/css/small-space-growing.css">
+<style>[data-offer][hidden],[data-offer-off]{display:none!important}</style>
 </head>
 <body>
   <a class="rb-skip" href="#main">Skip to content</a>
@@ -89,6 +90,7 @@
 
   <div class="rb-parent-footer"><footer class="rrm-public-footer"><div class="rrm-public-footer-inner"><a class="rrm-footer-brand" href="index.html"><img src="assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png" alt=""><span><strong>Rebel Ranch Ministries</strong><small>Faith · Family · Freedom</small></span></a><nav class="rrm-footer-links" aria-label="Rebel Ranch Ministries footer"><a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="legal-disclosures.html">Legal Disclosures</a></nav><div class="rrm-footer-bottom"><div class="rrm-socials" aria-label="Social media"><a href="https://www.facebook.com/rebelranchministries" target="_blank" rel="noopener" aria-label="Facebook">f</a><a href="https://www.instagram.com/rebel_ranch_fl" target="_blank" rel="noopener" aria-label="Instagram">◎</a><a href="https://www.youtube.com/@RebelRanchMinistries" target="_blank" rel="noopener" aria-label="YouTube">▶</a></div><p class="rrm-copyright">© 2026 Faith, Family &amp; Nature Church, Inc.</p></div></div></footer></div>
   <script>const header=document.querySelector('.rb-header'),menu=document.querySelector('.rb-menu'),offers=[...document.querySelectorAll('.ss-offer')];menu.addEventListener('click',()=>{const open=header.dataset.open==='true';header.dataset.open=String(!open);menu.setAttribute('aria-expanded',String(!open))});document.querySelectorAll('.rb-links a').forEach(link=>link.addEventListener('click',()=>{header.dataset.open='false';menu.setAttribute('aria-expanded','false')}));let offerMode;const setOffers=()=>{const next=innerWidth>700?'desktop':'mobile';if(next===offerMode)return;offerMode=next;offers.forEach((card,index)=>card.open=next==='desktop'||index===0)};setOffers();addEventListener('resize',setOffers);</script>
+<script type="module" src="assets/js/offer-visibility.js?v=1"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body>
 </html>

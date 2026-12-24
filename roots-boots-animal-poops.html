@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Roots, Boots &amp; Animal Poops | Rebel Ranch Ministries</title>
-  <meta name="description" content="Small-group homeschool farm classes and private family picnics at Rebel Ranch in Trenton, Florida. Real animals, hands-on learning, 4 students max.">
+  <meta name="description" content="Small-group homeschool farm classes at Rebel Ranch in Trenton, Florida. Real animals, hands-on learning, 4 students max.">
   <link rel="icon" type="image/png" href="assets/brand/roots%20boots%20and%20animal%20poops/adult/roots-boots-and-animal-poops-adult%20logo.png">
   <link rel="stylesheet" href="assets/css/public-surface.css">
   <link rel="stylesheet" href="assets/css/roots-boots.css?v=members-1">
+<style>[data-offer][hidden],[data-offer-off]{display:none!important}</style>
 </head>
 <body>
   <a class="rb-skip" href="#main">Skip to content</a>
@@ -19,9 +20,9 @@
       </a>
       <button class="rb-menu" type="button" aria-expanded="false" aria-label="Open navigation">☰</button>
       <div class="rb-links">
-        <a href="#classes" data-rbap-copy="nav_classes">Classes</a><a href="#picnic" data-rbap-copy="nav_picnic">Private Picnic</a><a href="#animals" data-rbap-copy="nav_why">Why Us</a><a href="#grow" data-rbap-copy="nav_grow">Grow Your Own</a><a class="rb-mobile-parent" href="index.html">Rebel Ranch Ministries Home</a>
+        <a href="#classes" data-rbap-copy="nav_classes">Classes</a><a href="#picnic" data-offer="picnic" hidden data-rbap-copy="nav_picnic">Private Picnic</a><a href="#animals" data-rbap-copy="nav_why">Why Us</a><a href="#grow" data-rbap-copy="nav_grow">Grow Your Own</a><a class="rb-mobile-parent" href="index.html">Rebel Ranch Ministries Home</a>
       </div>
-      <a class="rb-button rb-header-cta" href="#rb-picnic" data-rb-dialog aria-haspopup="dialog" data-rbap-copy="header_cta">Visit Our Animals</a>
+      <a class="rb-button rb-header-cta" href="#rb-picnic" data-offer="picnic" hidden data-rb-dialog aria-haspopup="dialog" data-rbap-copy="header_cta">Visit Our Animals</a>
       <a class="rb-parent" href="index.html">Rebel Ranch Ministries</a>
     </nav>
   </header>
@@ -34,9 +35,9 @@
       </picture>
       <div class="rb-hero-panel">
         <h1 id="hero-title" data-rbap-copy="hero_heading">Real farm. Real animals. Real learning.</h1>
-        <p data-rbap-copy="hero_text">Small-group homeschool classes on weekdays and private family picnics on the farm, at Rebel Ranch in Trenton, Florida.</p>
+        <p data-rbap-copy="hero_text">Small-group homeschool classes on weekdays, on the farm at Rebel Ranch in Trenton, Florida.</p>
         <a class="rb-button" href="#classes" data-rbap-copy="hero_button">See Classes &amp; Dates</a>
-        <p class="rb-hero-alt"><a href="#rb-picnic" data-rb-dialog aria-haspopup="dialog" data-rbap-copy="hero_secondary">Planning a family visit? Reserve a private picnic</a></p>
+        <p class="rb-hero-alt" data-offer="picnic" hidden><a href="#rb-picnic" data-rb-dialog aria-haspopup="dialog" data-rbap-copy="hero_secondary">Planning a family visit? Reserve a private picnic</a></p>
       </div>
     </section>
 
@@ -79,7 +80,7 @@
       </div>
     </section>
 
-    <section class="rb-picnic-band" id="picnic" aria-labelledby="picnic-band-title">
+    <section class="rb-picnic-band" data-offer="picnic" hidden id="picnic" aria-labelledby="picnic-band-title">
       <div class="rb-shell rb-split">
         <img class="rb-split-img" src="assets/brand/roots%20boots%20and%20animal%20poops/web/homepage-concept/land-path.jpg" width="900" height="675" loading="lazy" decoding="async" alt="Open farmland with gardens and animals">
         <div>
@@ -136,7 +137,8 @@
 <dialog class="rb-learning-dialog" id="rb-enrollment" aria-labelledby="rb-enrollment-title">
   <form method="dialog"><button autofocus>Close</button></form>
   <h2 id="rb-enrollment-title" data-rbap-copy="enroll_heading">Request Enrollment</h2>
-  <p data-rbap-copy="enroll_small_groups">Small groups for undivided attention, real education, and hands-on learning. Weekends are reserved for Private Picnic on the Farm.</p>
+  <p data-rbap-copy="enroll_small_groups">Small groups for undivided attention, real education, and hands-on learning.</p>
+  <p data-rbap-copy="enroll_weekend_note" data-offer="picnic" hidden>Weekends are reserved for Private Picnic on the Farm.</p>
   <p data-rbap-copy="enroll_intro">We limit groups to four students so everyone gets hands-on practice and individual guidance. Larger families and groups can request an accommodation.</p>
   <p data-rbap-copy="session_length">Introductory workshops are about 1 hour. Each session of a four-session course is about 1.5 hours.</p>
   <form class="rb-enrollment-form" action="https://formspree.io/f/xnjrqydq" method="POST">
@@ -271,6 +273,7 @@
   </script>
 <script type="module" src="assets/js/booking/rbap-enrollment.js?v=science-lab-1"></script>
 <script src="assets/js/branded-forms.js?v=1" defer></script>
+<script type="module" src="assets/js/offer-visibility.js?v=1"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body>
 </html>

@@ -69,6 +69,14 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 - **Sales tax:** new documents use the home location and the rate in force on the document date (Gilchrist 7%, 8% from 2027-01-01); charged only on lines marked Taxable, after the discount. Owner edits the locations and rates. FFN holds no Consumer's Certificate of Exemption (DR-14) as of 2026-12-23.
 - Migrations: `20261223170000_rrm_back_office_billing.sql`, `20261223190000_rrm_back_office_billing_items.sql`, `20261223210000_rrm_back_office_billing_email_tax.sql`, `20261223230000_rrm_back_office_billing_picnic_tax.sql`.
 
+## Switched off means off the website (owner rule 2026-12-24)
+Anything turned off in the back office does not show on the website, and comes back by itself when it is turned on.
+- One shared script, `assets/js/offer-visibility.js`. Mark anything that advertises an offering with `data-offer="picnic"`, `"visit"`, `"level:explore|learn|hands_on|lab"` or `"offering:<id>"`. If it is off when you write it, add `hidden` too, so it never flashes up.
+- Links to `book.html?type=<slug>` hide by themselves while that booking type is off.
+- Any new card, button, price or sentence that sells an offering must be marked. Never mention an offering inside a sentence about something else: it cannot be switched off there.
+- Switches: Booking admin > Picnic & Groups (Private Picnic, Pig Adventures), each course or offering's "Shown" setting, and Booking types.
+- PayPal links (gift certificates) are hidden here, but the PayPal button itself can only be closed in PayPal.
+
 ## Lean Six Sigma sweep
 The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in the Master Handoff Register in Supabase, key `back_office_lean_six_sigma_sweep_2026_12_24` (owner copy: https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj)
 
