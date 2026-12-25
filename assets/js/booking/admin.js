@@ -6,7 +6,7 @@
 
 import { supabase } from '../supabase-client.js';
 import { el, formatWhen } from './booking-common.js';
-import { registerRbapAdmin } from './rbap-admin.js?v=9';
+import { registerRbapAdmin } from './rbap-admin.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const noticeEl = $('notice');
@@ -699,6 +699,34 @@ async function loadAcks(bookingIds) {
   return data;
 }
 
+// Paid bookings: only types the owner marked "payment required" wait for payment.
+const needsPayment = (b) => b.status === 'confirmed' && !b.paid_at && !!db.types.find((t) => t.id === b.event_type_id)?.payment_required;
+const paymentText = (b) => (b.paid_at ? 'Paid' : needsPayment(b) ? 'Waiting for payment' : '—');
+
+function markPaidButton(b, after) {
+  const btn = el('button', { class: 'btn primary', type: 'button', 'aria-label': `Mark ${b.name}'s booking paid` }, 'Mark paid');
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    const { error } = await supabase.rpc('booking_mark_paid', { p_booking_id: b.id, p_paid: true });
+    if (error) {
+      btn.disabled = false;
+      return fail(/not_active/.test(error.message) ? new Error('This booking has already been cancelled.') : error);
+    }
+    await after();
+    msg(`${b.name}'s booking is marked paid and will not cancel by itself.`, 'success');
+    const undo = el('button', { class: 'btn', type: 'button', style: 'margin-left:10px' }, 'Undo');
+    undo.addEventListener('click', async () => {
+      undo.disabled = true;
+      const { error: e } = await supabase.rpc('booking_mark_paid', { p_booking_id: b.id, p_paid: false });
+      if (e) return fail(e);
+      await after();
+      msg(`${b.name}'s booking is back to waiting for payment.`, 'success');
+    });
+    noticeEl.append(undo);
+  });
+  return btn;
+}
+
 async function showBookingDetail(b, mount) {
   const [acks, emails] = await Promise.all([
     loadAcks([b.id]),
@@ -727,6 +755,7 @@ async function showBookingDetail(b, mount) {
   add('Booking type', typeName(b.event_type_id));
   add('When', formatWhen(b.start_at, b.end_at, tz()));
   add('Status', b.status === 'cancelled' ? `Cancelled by ${b.cancelled_by || '—'} on ${fmtStamp(b.cancelled_at)}` : 'Confirmed');
+  add('Payment', b.paid_at ? `Marked paid ${fmtStamp(b.paid_at)}` : paymentText(b));
   add('Name', b.name); add('Email', b.email); add('Phone', b.phone);
   add('Party size', String(b.party_size)); add('Under 18', String(b.minors_count));
   if (b.minors_count) add('Guardian', b.guardian_name);
@@ -772,10 +801,10 @@ async function exportCsv() {
     if (!byBooking.has(a.booking_id)) byBooking.set(a.booking_id, []);
     byBooking.get(a.booking_id).push(text);
   }
-  const header = ['Booking ID', 'Booking type', 'Start', 'End', 'Status', 'Name', 'Email', 'Phone', 'Party size', 'Under 18', 'Guardian', 'Notes', 'Booked at', 'Cancelled at', 'Cancelled by', 'Waivers signed'];
+  const header = ['Booking ID', 'Booking type', 'Start', 'End', 'Status', 'Payment', 'Name', 'Email', 'Phone', 'Party size', 'Under 18', 'Guardian', 'Notes', 'Booked at', 'Cancelled at', 'Cancelled by', 'Waivers signed'];
   const lines = [header.map(csvCell).join(',')];
   for (const b of db.bookings) {
-    lines.push([b.id, typeName(b.event_type_id), fmtStamp(b.start_at), fmtStamp(b.end_at), b.status, b.name, b.email, b.phone, b.party_size, b.minors_count, b.guardian_name, b.notes, fmtStamp(b.created_at), b.cancelled_at ? fmtStamp(b.cancelled_at) : '', b.cancelled_by, (byBooking.get(b.id) || []).join(' | ')].map(csvCell).join(','));
+    lines.push([b.id, typeName(b.event_type_id), fmtStamp(b.start_at), fmtStamp(b.end_at), b.status, paymentText(b), b.name, b.email, b.phone, b.party_size, b.minors_count, b.guardian_name, b.notes, fmtStamp(b.created_at), b.cancelled_at ? fmtStamp(b.cancelled_at) : '', b.cancelled_by, (byBooking.get(b.id) || []).join(' | ')].map(csvCell).join(','));
   }
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = el('a', { href: URL.createObjectURL(blob), download: `bookings-${bookingFilter}-${new Date().toISOString().slice(0, 10)}.csv` });
@@ -796,13 +825,14 @@ renderers.bookings = async () => {
   filter.addEventListener('change', () => { bookingFilter = filter.value; renderers.bookings(); });
   const detail = el('div', {});
   const table = el('table', {},
-    el('thead', {}, el('tr', {}, ['When', 'Booking type', 'Name', 'Party', 'Status', ''].map((h) => el('th', {}, h)))),
+    el('thead', {}, el('tr', {}, ['When', 'Booking type', 'Name', 'Party', 'Status', 'Payment', ''].map((h) => el('th', {}, h)))),
     el('tbody', {}, db.bookings.map((b) => el('tr', {},
       el('td', {}, formatWhen(b.start_at, b.end_at, tz())),
       el('td', {}, typeName(b.event_type_id)),
       el('td', {}, b.name),
       el('td', {}, `${b.party_size}${b.minors_count ? ` (${b.minors_count} minors)` : ''}`),
       el('td', {}, b.status === 'cancelled' ? 'Cancelled' : 'Confirmed'),
+      el('td', {}, needsPayment(b) ? markPaidButton(b, () => renderers.bookings()) : paymentText(b)),
       el('td', {}, el('button', { class: 'btn', type: 'button', onclick: () => showBookingDetail(b, detail).catch((e) => fail(e, 'Could not load details')) }, 'Details'))))));
   panel.replaceChildren(
     el('h2', {}, 'Bookings'),
@@ -815,7 +845,7 @@ renderers.bookings = async () => {
 
 // Roots, Boots & Animal Poops tabs (Courses & Prices, Picnic & Groups, Page Wording, Requests)
 const goTo = (id) => { const t = $(`tab-${id}`); if (t) selectTab(t, true); };
-const rbapAdmin = registerRbapAdmin({ renderers, $, msg, fail, field, input, checkbox, db, tz, goTo });
+const rbapAdmin = registerRbapAdmin({ renderers, $, msg, fail, field, input, checkbox, db, tz, goTo, needsPayment, markPaidButton });
 
 // ---------------------------------------------------------------------------
 // Start: same admin check as store-manager.html

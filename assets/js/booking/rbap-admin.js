@@ -766,7 +766,7 @@ export function registerRbapAdmin(ctx) {
     const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
     const [pending, bookings, emails, holidays, overrides, waitlist] = await Promise.all([
       supabase.from('rbap_requests').select('*').eq('status', 'requested').order('created_at'),
-      supabase.from('booking_bookings').select('id,event_type_id,start_at,end_at,name,email,party_size,notes')
+      supabase.from('booking_bookings').select('*')
         .eq('status', 'confirmed').gte('start_at', now.toISOString()).lte('start_at', until).order('start_at').limit(1000),
       supabase.from('booking_email_log').select('*').in('status', ['failed', 'skipped']).gte('sent_at', weekAgo).order('sent_at', { ascending: false }),
       supabase.rpc('booking_holiday_days', { p_from: today, p_to: until.slice(0, 10) }),
@@ -785,7 +785,8 @@ export function registerRbapAdmin(ctx) {
     const onClosed = bookings.data.map((b) => ({ b, why: closedReason(b) })).filter((x) => x.why);
     const weekEnd = now.getTime() + 7 * 86400000;
     const comingUp = bookings.data.filter((b) => new Date(b.start_at).getTime() <= weekEnd);
-    return { pending: pending.data, onClosed, emailProblems: emails.data, comingUp, waitlist: waitlist.error ? [] : waitlist.data };
+    const unpaid = bookings.data.filter(ctx.needsPayment).sort((a, b) => a.created_at.localeCompare(b.created_at));
+    return { unpaid, pending: pending.data, onClosed, emailProblems: emails.data, comingUp, waitlist: waitlist.error ? [] : waitlist.data };
   }
 
   function setBadge(id, n) {
@@ -795,10 +796,11 @@ export function registerRbapAdmin(ctx) {
     b.textContent = n ? String(n) : '';
     b.setAttribute('aria-label', n ? `${n} need${n === 1 ? 's' : ''} your attention` : '');
   }
+  const countNeeds = (n) => n.unpaid.length + n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
   async function updateBadges(needs = null) {
     try {
       const n = needs || await gatherNeeds();
-      const total = n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
+      const total = countNeeds(n);
       setBadge('badge-needs', total);
       setBadge('badge-rbrequests', n.pending.length);
       document.title = `${total ? `(${total}) ` : ''}Scheduling & Booking | Rebel Ranch Ministries`;
@@ -815,12 +817,21 @@ export function registerRbapAdmin(ctx) {
       return panel.replaceChildren(el('h2', {}, 'Needs You'), el('p', { class: 'muted' }, `Could not check right now: ${e.message}`));
     }
     updateBadges(n);
-    const total = n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
+    const total = countNeeds(n);
     const hoursAgo = (iso) => {
       const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
       return h < 1 ? 'less than an hour' : h < 48 ? `${h} hour${h === 1 ? '' : 's'}` : `${Math.floor(h / 24)} days`;
     };
     const sections = [];
+    if (n.unpaid.length) {
+      sections.push(el('div', { class: 'needs-section' },
+        el('h3', {}, `Waiting for payment (${n.unpaid.length})`),
+        el('p', { class: 'muted' }, 'Tap Mark paid as soon as the money arrives, so the booking is kept.'),
+        el('ul', { class: 'needs-list' }, ...n.unpaid.map((b) => el('li', {},
+          el('strong', {}, b.name), ` · ${typeLabel(b.event_type_id)} · ${formatWhen(b.start_at, b.end_at, tz())} · booked ${hoursAgo(b.created_at)} ago`,
+          b.payment_warning_sent_at ? el('em', {}, ' · warning sent') : null, ' ',
+          ctx.markPaidButton(b, () => renderers.needs()))))));
+    }
     if (n.pending.length) {
       sections.push(el('div', { class: 'needs-section' },
         el('h3', {}, `Requests waiting for your answer (${n.pending.length})`),

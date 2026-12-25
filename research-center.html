@@ -20,7 +20,7 @@
 <section id="reports" class="panel hidden"><h2>Research Reports</h2><p>Select an assessment below to view its stored report, issues and evidence. Reports do not constitute legal clearance.</p><div id="report-list"></div><div id="report-output"></div></section>
 </div></div></main>
 <script type="module">
-import {supabase,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./assets/js/supabase-client.js";
+import {supabase,SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from "./assets/js/supabase-client.js?v=2";
 const $=id=>document.getElementById(id),status=$("status");let state={topics:[],sources:[],assessments:[],organizations:[]};
 function node(tag,txt){const e=document.createElement(tag);e.textContent=String(txt??"");return e}
 function showError(e){status.textContent=String(e?.message||e);status.className="status error"}
