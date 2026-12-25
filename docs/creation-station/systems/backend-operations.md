@@ -204,3 +204,8 @@ The existing `notify-website-request` function is already aligned with self-publ
 Production database/schema and Edge Function deployment were completed in this implementation session. The existing test Studio remained **not publicly listed** because it does not have a qualifying active public-page membership; the migration did not accidentally publish it.
 
 A true buyer-to-owner transaction cannot be exercised against that test Studio without artificially granting it a paid public membership. Do not alter a real user's membership merely to manufacture an end-to-end test. Complete the first real buyer-order walkthrough when a legitimate qualifying Studio is live, or use a separately authorized disposable test account/membership.
+
+## Photos and child information (December 25, 2026)
+
+- Every Creation Station photo goes through `assets/js/creation-station-photo.js` before it is saved. It redraws the picture, so hidden location, time and phone details are dropped, and the original file name is not kept. New upload paths must use it too.
+- The live session paperwork asks for a first name or nickname and an age. It does not ask about health or allergies. The owner decided this on December 25, 2026.

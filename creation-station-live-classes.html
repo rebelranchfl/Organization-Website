@@ -1262,7 +1262,7 @@
             <p>Start with the adult responsible for participation and the child joining the live gathering.</p>
             <div class="form-grid">
               <div><label for="parentName">Parent / Guardian Name</label><input id="parentName" name="parent_guardian_name" autocomplete="name" required></div>
-              <div><label for="studentName">Child Name</label><input id="studentName" name="child_name" required></div>
+              <div><label for="studentName">Child’s First Name or Nickname</label><input id="studentName" name="child_name" maxlength="40" required></div>
               <div><label for="childAge">Child Age</label><input id="childAge" name="child_age" inputmode="numeric" required></div>
               <div><label for="email">Parent / Guardian Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
               <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
@@ -1271,10 +1271,9 @@
 
           <section class="form-step" data-form-step="2" hidden>
             <h2>Participation information</h2>
-            <p>Share your child’s creative interests and anything that will help support a positive live experience.</p>
+            <p>Tell us what your child likes to make. Please do not include health or other private information about your child.</p>
             <div class="form-grid">
               <div class="full"><label for="experience">Creative interests</label><input id="experience" name="creative_interests" placeholder="Painting, bracelets, clay, drawing, etc."></div>
-              <div class="full"><label for="notes">Anything we should know?</label><textarea id="notes" name="notes" placeholder="Support needs, allergies related to common craft materials, or other helpful participation information."></textarea></div>
             </div>
           </section>
 
