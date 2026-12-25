@@ -82,18 +82,19 @@ async function init(){
   const slug=new URLSearchParams(location.search).get('studio');
   if(!slug)return showNotFound();
 
+  // Payment links and handles are private to the family: asking for them here makes the whole page fail for visitors.
   const {data:req,error}=await supabase.from('creator_website_requests')
-    .select('id,brand_name,story,products,social_links,payment_methods,payment_other_note,payment_link,payment_handles,delivery_methods,public_slug')
+    .select('id,brand_name,story,products,social_links,payment_methods,payment_other_note,delivery_methods,public_slug')
     .eq('public_slug',slug)
     .maybeSingle();
   if(error||!req)return showNotFound();
   requestId=req.id;
   studioDelivery=req.delivery_methods||[];
 
+  // Row security already limits visitors to active products; is_active itself is not readable by visitors.
   const {data:items}=await supabase.from('creator_studio_products')
     .select('id,title,description,price_label,storage_path,sort_order')
     .eq('website_request_id',req.id)
-    .eq('is_active',true)
     .order('sort_order');
   const products=items||[];
 

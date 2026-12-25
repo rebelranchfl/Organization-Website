@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="assets/css/public-surface.css">
 <link rel="stylesheet" href="assets/css/rrm-motion.css">
 <link rel="stylesheet" href="assets/css/rrm-carousel.css">
+<style>[data-offer][hidden],[data-offer-off]{display:none!important}
+/* rows close up when a card is switched off */
+@media(min-width:1024px){#experience-rebel-ranch .rrm-carousel[data-desktop="grid"] .rrm-carousel__track{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}</style>
 <style>
 :root{--maroon:#7A1E1E;--maroon-dark:#7A1E1E;--maroon-light:#7A1E1E;--page:#1A3620;--surface:#274D2C;--surface-dark:#1D3D24;--black:#050806;--cream:#F0EDD8;--muted:#D7D1B3;--gold:#C17F24;--gold-dark:#7B4B13;--gold-bright:#EF9F27;--green:#97C459;--border:#284A29;--support:#28502F;--support-border:#4A7C59;--icon:#173A26}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:6rem}body{margin:0;background:var(--page);color:var(--cream);font-family:Arial,Helvetica,sans-serif;line-height:1.6}main{overflow:hidden}a{color:inherit}img{display:block;max-width:100%;height:auto}button,input,textarea{font:inherit}button{color:inherit}h1,h2,h3,p{margin-top:0}h1,h2,h3{color:var(--cream);line-height:1.08;letter-spacing:-.025em}h1{margin-bottom:1rem;font-size:clamp(3.1rem,7.7vw,6.5rem)}h2{font-size:clamp(2.05rem,4.8vw,4rem)}h3{font-size:clamp(1.15rem,2vw,1.45rem)}p{color:var(--muted)}
@@ -90,7 +93,7 @@ Acceptance: test every slide and expansion, both arrows/wrap, pagination, keyboa
 <div class="section-head"><h2 id="experience-title">Experience Rebel Ranch</h2></div>
 <div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Ways to experience Rebel Ranch">
 <div class="rrm-carousel__track">
-<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png" alt="" width="96" height="96" loading="lazy"><h3>Catch a Break</h3><p class="rrm-choice-card__line">For yourself, your partner, your family, your friends.</p><a class="button" href="experiences.html">See Experiences <span aria-hidden="true">&rarr;</span></a></article>
+<article class="card rrm-choice-card" data-offer="visit" hidden><img class="rrm-choice-card__mark" src="assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png" alt="" width="96" height="96" loading="lazy"><h3>Catch a Break</h3><p class="rrm-choice-card__line">For yourself, your partner, your family, your friends.</p><a class="button" href="experiences.html">See Experiences <span aria-hidden="true">&rarr;</span></a></article>
 <article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/rebel_ranch_academy_logo_transparent-cropped.png" alt="" width="96" height="96" loading="lazy"><h3>Learn Your Way</h3><p class="rrm-choice-card__line">Practical skills and knowledge you’ll actually remember.</p><a class="button" href="rebel-ranch-academy.html#hands-on">Explore the Academy <span aria-hidden="true">&rarr;</span></a></article>
 <article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/creation-station-logo.png" alt="" width="96" height="96" loading="lazy"><h3>Got creative kids?</h3><p class="rrm-choice-card__line">We support their creativity while you take a breather or catch up on laundry.</p><a class="button" href="creation.html">See Creation Station <span aria-hidden="true">&rarr;</span></a></article>
 </div>
@@ -133,6 +136,7 @@ Acceptance: test every slide and expansion, both arrows/wrap, pagination, keyboa
 
 <script src="assets/js/rrm-carousel.js" defer></script>
 
+<script type="module" src="assets/js/offer-visibility.js?v=2"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body>
 </html>
