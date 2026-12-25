@@ -236,7 +236,6 @@ export interface BookingEmailContext {
     minors_count: number;
     guardian_name: string | null;
     notes: string | null;
-    created_at: string;
     start_at: string;
     end_at: string;
   };
@@ -245,8 +244,6 @@ export interface BookingEmailContext {
   location: string | null;
   /** True when the owner confirms this booking type only after payment (booking_event_types.payment_required). */
   paymentRequired: boolean;
-  /** True for a class, picnic or visit request: these have no "manage your booking" link. */
-  fromRequest: boolean;
   settings: BookingSettings;
 }
 
@@ -298,9 +295,7 @@ export function visitorReminderEmail(ctx: BookingEmailContext, manageLink: strin
       ${detailsBlock(ctx, true)}
       ${paymentBlock(ctx)}
       ${s.confirmation_message ? `<p>${nl2br(s.confirmation_message)}</p>` : ""}
-      ${manageLink ? `<p><a href="${manageLink}">Manage your booking</a></p>` : ctx.fromRequest
-        ? `<p>Need to change plans? <a href="${SITE_URL}/contact.html">Contact us</a>.</p>`
-        : "<p>Need to change plans? Use the link in your confirmation email.</p>"}
+      ${manageLink ? `<p><a href="${manageLink}">Manage your booking</a></p>` : "<p>Need to change plans? Use the link in your confirmation email.</p>"}
     `),
   };
 }
@@ -316,51 +311,6 @@ export function visitorCancelledEmail(ctx: BookingEmailContext, byAdmin: boolean
         : "Your booking below has been cancelled as you requested."}</p>
       ${detailsBlock(ctx, false)}
       <p><a href="${SITE_URL}/book.html">Book another time</a></p>
-    `),
-  };
-}
-
-const shortWhen = (iso: string, tz: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: tz, weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
-  }).format(new Date(iso));
-
-/** Sent before an unpaid booking is released, so nobody loses a time without a warning. */
-export function visitorPaymentWarningEmail(ctx: BookingEmailContext, cancelsAt: string) {
-  return {
-    subject: `Payment needed to keep your time: ${ctx.eventName}`,
-    html: wrap(`
-      <h2 style="margin:0 0 12px">We haven't recorded your payment yet</h2>
-      <p>Hi ${escapeHtml(ctx.booking.name)},</p>
-      ${detailsBlock(ctx, false)}
-      <p>We're holding this time for you until <strong>${escapeHtml(shortWhen(cancelsAt, ctx.settings.timezone))}</strong>. After that it opens up for someone else.</p>
-      <p>Already paid, or didn't get a payment link? <a href="${SITE_URL}/contact.html">Tell us</a> and we'll sort it out.</p>
-    `),
-  };
-}
-
-export function ownerPaymentWarningEmail(ctx: BookingEmailContext, cancelsAt: string) {
-  return {
-    subject: `Not marked paid: ${ctx.booking.name}, ${ctx.eventName}`,
-    html: wrap(`
-      <h2 style="margin:0 0 12px">Has this person paid?</h2>
-      ${detailsBlock(ctx, false)}
-      <p><strong>Name:</strong> ${escapeHtml(ctx.booking.name)}<br><strong>Email:</strong> ${escapeHtml(ctx.booking.email)}</p>
-      <p>This booking cancels by itself after <strong>${escapeHtml(shortWhen(cancelsAt, ctx.settings.timezone))}</strong>. If they have paid, open Needs You and tap <strong>Mark paid</strong>. We are telling them the deadline too.</p>
-      <p><a href="${SITE_URL}/booking-admin.html">Open booking admin</a></p>
-    `),
-  };
-}
-
-/** One email listing everything new that is waiting on the owner. */
-export function ownerAlertEmail(alerts: { headline: string; detail: string; link: string }[]) {
-  return {
-    subject: alerts.length === 1 ? alerts[0].headline.replace(/[\r\n]+/g, " ") : `${alerts.length} things are waiting on you`,
-    html: wrap(`
-      <h2 style="margin:0 0 12px">Waiting on you</h2>
-      <ul>${alerts.map((a) =>
-        `<li style="margin-bottom:12px"><strong>${escapeHtml(a.headline)}</strong><br>${nl2br(a.detail)}<br><a href="${SITE_URL}/${escapeHtml(a.link)}">Open</a></li>`
-      ).join("")}</ul>
     `),
   };
 }
@@ -413,24 +363,16 @@ export function ownerEmail(
 export async function loadEmailContext(admin: SupabaseClient, bookingId: string): Promise<BookingEmailContext> {
   const { data: booking, error } = await admin
     .from("booking_bookings")
-    .select("id,name,email,phone,party_size,minors_count,guardian_name,notes,created_at,start_at,end_at,event_type_id,status")
+    .select("id,name,email,phone,party_size,minors_count,guardian_name,notes,start_at,end_at,event_type_id,status")
     .eq("id", bookingId)
     .single();
   if (error || !booking) throw new Error("Booking not found");
   const { data: et } = await admin.from("booking_event_types").select("name,location_text,payment_required").eq("id", booking.event_type_id).single();
   const settings = await loadSettings(admin);
-  const fromRequest = /^(HOLD \(website request|Website request)/.test(booking.notes ?? "");
-  let location = et?.location_text?.trim() || settings.private_location_text || null;
-  if (!location && fromRequest) {
-    // Same address line the family saw in their confirmation email.
-    const { data: line } = await admin.from("rbap_copy").select("value").eq("key", "email_location").maybeSingle();
-    location = line?.value?.trim() || "The address is in your confirmation email.";
-  }
   return {
     booking,
     eventName: et?.name ?? "Booking",
-    location,
-    fromRequest,
+    location: et?.location_text?.trim() || settings.private_location_text || null,
     paymentRequired: Boolean(et?.payment_required),
     settings,
   };
