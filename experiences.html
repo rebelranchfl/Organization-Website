@@ -156,9 +156,16 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 <link rel="stylesheet" href="assets/css/rrm-carousel.css">
 <link rel="stylesheet" href="assets/css/booking.css">
 <meta name="robots" content="noindex,nofollow">
-<style>[data-offer][hidden],[data-offer-off]{display:none!important}</style>
+<style>[data-offer][hidden],[data-offer-off]{display:none!important}
+/* Hidden until visits are switched on (assets/js/offer-visibility.js, data-page-offer) */
+body[data-page-offer]:not([data-page-state="on"]):not([data-page-state="preview"]) main{display:none}
+.page-off,.page-preview{display:none}
+body[data-page-state="off"] .page-off{display:block;min-height:55vh;padding:clamp(4.5rem,10vw,8rem) 0;text-align:center}
+.page-off .button-row{justify-content:center}
+body[data-page-state="preview"] .page-preview{display:block;padding:12px 4vw;background:#C17F24;color:#050806;font-weight:700;text-align:center}</style>
+<noscript><style>.page-off{display:block!important}</style></noscript>
 </head>
-<body class="rrm-phase-one rrm-site-standard experience-page">
+<body class="rrm-phase-one rrm-site-standard experience-page" data-page-offer="visit">
 <!-- PAGE DECISION RECORD: experiences.html / 2026-12-20
 AI-Agent: Claude (claude-opus-5-5). Session: PEP/HEIP structure for RBAP & RRA offerings. Took over PR 170 from ChatGPT/Codex on owner instruction; rebuilt the page.
 Authority: DEC-029, DEC-031, copy doc #51 as updated 2026-12-20, prices DEC-028 (Private Picnic at its live rbap_settings price), docs/rrm-visual-rules.md v2.6.
@@ -166,8 +173,10 @@ Headline: cycles once (Find your peace. -> Catch your break. -> Reconnect with w
 Cards: shared RRM card + shared carousel. Experiences 1-5 are not bookable online yet; their button opens Contact (owner to decide the launch action). Private Picnic and gift certificates use their existing live booking/payment paths.
 Comparisons (owner decision 2026-12-23): scroll-driven word swap. A stage stays on screen while the visitor scrolls; each step fully dissolves the current word, then fades in the next (Drained -> Energized -> Overstimulated -> Calm ...). About 30% of a screen of scrolling per pair. Reduced motion / no script: the plain list of pairs.
 REJECTED, do not revive: Pause headline button; "Reconnect with yourself again."; "This is how we rebel against the work week and the rat race."; "Traffic and sirens -> Birdsong, turtles, wild rabbits"; "...and they start asking..." closer line; "Responsible Rebellion" closer button; empty Gifts card; "Booking information" placeholder panels.
-Status: branch for owner review; noindex until launch; not merged, not deployed.
+Status: live but noindex. Owner 2026-12-24: hide this page until visits are ready, while the owner can still see it. It follows the Pig Adventures switch (Booking admin > Picnic & Groups).
 -->
+<p class="page-preview" role="status">Only you can see this page. Visits are switched off, so visitors see “Coming soon.”</p>
+<section class="page-off" aria-labelledby="page-off-title"><div class="wrap"><h1 id="page-off-title">Coming soon</h1><p>We’re still getting this ready.</p><div class="button-row"><a class="button" href="index.html">Back to home</a></div></div></section>
 <main>
 <section class="exp-hero" aria-labelledby="exp-title"><div class="wrap exp-hero-grid" id="exp-hero">
 <h1 id="exp-title"><span class="sr-only">Find your peace. Catch your break. Reconnect with what matters.</span><span class="cycle-stack" aria-hidden="true"><span class="cycle-line">Find your peace.</span><span class="cycle-line">Catch your break.</span><span class="cycle-line is-on">Reconnect with what matters.</span></span></h1>
@@ -309,6 +318,6 @@ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListene
 </main><script src="assets/js/public-shell.js"></script>
 <script type="module" src="assets/js/site-photos.js?v=1"></script>
 <script type="module" src="assets/js/booking/pig-adventures.js?v=1"></script>
-<script type="module" src="assets/js/offer-visibility.js?v=1"></script>
+<script type="module" src="assets/js/offer-visibility.js?v=2"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>
 </body></html>

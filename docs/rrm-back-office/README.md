@@ -73,6 +73,7 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 Anything turned off in the back office does not show on the website, and comes back by itself when it is turned on.
 - One shared script, `assets/js/offer-visibility.js`. Mark anything that advertises an offering with `data-offer="picnic"`, `"visit"`, `"level:explore|learn|hands_on|lab"` or `"offering:<id>"`. If it is off when you write it, add `hidden` too, so it never flashes up.
 - Links to `book.html?type=<slug>` hide by themselves while that booking type is off.
+- A whole page can follow a switch: `data-page-offer="visit"` on `<body>`. While it is off, visitors see "Coming soon" and a signed-in administrator still sees the page. The Experiences page works this way. It keeps an unfinished page out of sight; it is not a security lock.
 - Any new card, button, price or sentence that sells an offering must be marked. Never mention an offering inside a sentence about something else: it cannot be switched off there.
 - Switches: Booking admin > Picnic & Groups (Private Picnic, Pig Adventures), each course or offering's "Shown" setting, and Booking types.
 - PayPal links (gift certificates) are hidden here, but the PayPal button itself can only be closed in PayPal.

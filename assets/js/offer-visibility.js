@@ -10,6 +10,10 @@
 //   offering:<id>     one offering
 // Links to book.html?type=<slug> need no mark: they are hidden while that booking type is off.
 // Two names separated by a space means "show if either is on".
+//
+// A whole page can follow a switch: put data-page-offer="visit" on <body>. While it is off, visitors see the page's
+// "Coming soon" block and a signed-in administrator still sees the page (owner request 2026-12-24).
+// This keeps an unfinished page out of sight. It is not a lock: never put private information on such a page.
 
 import { supabase } from './supabase-client.js';
 import { callBooking } from './booking/booking-common.js';
@@ -35,9 +39,24 @@ async function offersOn() {
   return on;
 }
 
-if (marked.length) {
-  offersOn().catch(() => null).then((on) => {
+async function isAdministrator() {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return false;
+  const { data, error } = await supabase.from('user_roles').select('role').eq('user_id', session.user.id);
+  return !error && data.some((r) => r.role === 'admin');
+}
+
+const pageOffer = document.body.dataset.pageOffer;
+if (marked.length || pageOffer) {
+  offersOn().catch(() => null).then(async (on) => {
+    let preview = false;
+    if (pageOffer) {
+      const pageOn = !!on && on.has(pageOffer);
+      preview = !pageOn && await isAdministrator().catch(() => false);
+      document.body.dataset.pageState = pageOn ? 'on' : preview ? 'preview' : 'off';
+    }
     if (!on) return; // unknown: leave the page as written
+    if (preview) on.add(pageOffer); // the owner sees the unfinished parts too
     for (const node of marked) node.hidden = !node.dataset.offer.split(/\s+/).some((name) => on.has(name));
     window.dispatchEvent(new Event('resize')); // carousels re-measure
   });
