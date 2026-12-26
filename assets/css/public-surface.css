@@ -334,5 +334,13 @@ body.rrm-centered-titles main .section-title { max-width: none; margin-inline: a
   .rrm-media > div > * { order: 3; box-sizing: border-box; width: 100%; }
   .rrm-media .kicker { order: 0; }
   .rrm-media :is(h1, h2) { order: 1; }
-  .rrm-media > img { order: 2; align-self: center; margin-block: 1rem 1.5rem !important; }
+  .rrm-media > :is(img, picture) { order: 2; align-self: center; margin-block: 1rem 1.5rem !important; }
 }
+
+/* A small picture with a lot of words (L10): title, picture, words stacked on every screen
+   size, so a short picture never floats in a tall empty column. */
+.rrm-media--stacked { display: flex; flex-direction: column; align-items: stretch; }
+.rrm-media--stacked > div { display: contents; }
+.rrm-media--stacked > div > * { order: 3; }
+.rrm-media--stacked :is(h1, h2) { order: 1; text-align: center; }
+.rrm-media--stacked > :is(img, picture) { order: 2; align-self: center; margin-block: 0 2rem; }

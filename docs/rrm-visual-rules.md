@@ -166,6 +166,7 @@ The approved symbol assignments and filenames are listed in [`rrm-icon-inventory
 - Every major content section after the hero uses this same padding above and below. Do not add separate section margins, extra internal vertical padding, or one-off spacing overrides.
 - Every major section handoff after the hero uses the approved full-width green divider with its centered gold accent.
 - Section-heading-to-content spacing: `clamp(2rem, 4vw, 3.25rem)`.
+- **Balanced columns (owner, DEC-050; stacked layout proposed, waiting on the owner):** on computers, side-by-side columns are about the same height. A small picture with a lot of words is stacked instead: centered title, picture, then the words in two columns (`rrm-media--stacked`).
 - Card grid gap: `18px`; two-column gap: `20px`; card padding: `24px`.
 
 ## Locked public typography

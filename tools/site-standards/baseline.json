@@ -69,7 +69,8 @@
     "L1": 2,
     "L3": 1,
     "S3": 1,
-    "V2": 292
+    "V2": 292,
+    "L10": 1
   },
   "business-request": {
     "L10": 1,
@@ -206,7 +207,8 @@
   },
   "rebel-ranch-academy": {
     "A1": 1,
-    "V1": 24305
+    "V1": 24305,
+    "L10": 1
   },
   "reset-password": {},
   "roots-boots-animal-poops": {

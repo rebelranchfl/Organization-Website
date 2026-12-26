@@ -82,7 +82,7 @@ function measure(phone) {
     for (const box of document.querySelectorAll('main *')) {
       const s = getComputedStyle(box);
       if (!/^(grid|flex)$/.test(s.display) || !shown(box) || box.getBoundingClientRect().width < 700) continue;
-      if (s.alignItems === 'center') continue; // centered against the taller side on purpose
+      const centered = s.alignItems === 'center';
       const columns = new Map();
       for (const child of box.children) {
         if (!shown(child) || /^(absolute|fixed)$/.test(getComputedStyle(child).position)) continue;
@@ -97,7 +97,9 @@ function measure(phone) {
       // The two must really sit side by side, and each must hold something.
       if (![a, b].every((c) => Number.isFinite(c[0])) || a[1] < b[0] || b[1] < a[0]) continue;
       const [short, tall] = a[1] - a[0] < b[1] - b[0] ? [a, b] : [b, a];
-      const empty = Math.max(tall[1] - short[1], short[0] - tall[0]);
+      // A centered short side splits the same empty space above and below, so count both halves.
+      const below = Math.max(0, tall[1] - short[1]); const above = Math.max(0, short[0] - tall[0]);
+      const empty = centered ? above + below : Math.max(below, above);
       if (empty > 240 && short[1] - short[0] < (tall[1] - tall[0]) * 0.6) out.gaps.push(`${name(box)} ${Math.round(empty)}px empty`);
     }
   }
