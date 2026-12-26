@@ -317,3 +317,11 @@ body.rrm-phase-one .contact-card {
 /* The shared header is added by public-shell.js as the first thing in the body. Until then, keep its place so the page does not jump. */
 body:has(>main:first-child) { padding-top:var(--rrm-header-space,74.6px) !important; }
 @media(max-width:900px){ body:has(>main:first-child) { padding-top:var(--rrm-header-space,83.4px) !important; } }
+
+/* Centered section titles (docs/web-standards.md L11, DEC-053). Put rrm-centered-titles on <body>.
+   .section-title: a title over a full-width section. On phones every main title and the hero line under it center. */
+body.rrm-centered-titles main .section-title { max-width: none; margin-inline: auto; text-align: center; }
+@media (max-width: 850px) {
+  body.rrm-centered-titles main :is(h1, h2),
+  body.rrm-centered-titles main .hero :is(.kicker, .lead, .hero-lead) { max-width: none; margin-inline: auto; text-align: center; }
+}

@@ -320,3 +320,7 @@
 .rb-prices dd strong{font-size:1.5rem;line-height:1.1}
 .rb-prices p{margin:14px 0 0}
 @media(max-width:960px){.rb-ask-grid{grid-template-areas:"prices" "form" "pep";grid-template-rows:none}}
+
+/* Centered section titles (docs/web-standards.md L11, DEC-053): full-width sections always, every section on phones. */
+.rb-why h2,.rb-grow h2,.rb-grow p{text-align:center}.rb-grow p{margin-inline:auto}.rb-grow-actions{justify-content:center}
+@media(max-width:960px){.rb-hero h1,.rb-hero-grid h1+p,.rb-small h2,.rb-small .rb-lead,.rb-ask h2{text-align:center}}

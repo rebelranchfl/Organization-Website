@@ -27,12 +27,12 @@
     @media(max-width:640px){.give-amounts{grid-template-columns:1fr 1fr}}
     /* One left and one right edge for every section (DEC-050). */
     body.rrm-phase-one .support-main>.section,body.rrm-phase-one .support-main>.final-cta{padding-inline:0!important;margin-inline:0!important;width:auto!important;max-width:none!important}
-    .give-box{max-width:none}.give-set,.give-switch,.give-note{margin-inline:auto}.give-set{max-width:44rem}.where-head{text-align:left}.where-head p{margin-left:0}.where-head h2{text-align:left}
+    .give-box{max-width:none}.give-set,.give-switch,.give-note{margin-inline:auto}.give-set{max-width:44rem}
     /* Phones: the six places donations go are a short two-column list, not six stacked cards. */
     @media(max-width:640px){.where-grid{grid-template-columns:1fr 1fr!important;gap:4px 14px;margin-top:1.25rem}.where-item{grid-template-columns:2.4rem 1fr;gap:.6rem;min-height:3.5rem;padding:.35rem 0;border:0;border-radius:0;background:none}.where-item img{width:2.4rem;height:2.4rem}.where-item strong{font-size:1rem}}
   </style>
 </head>
-<body class="rrm-public-rules rrm-phase-one">
+<body class="rrm-public-rules rrm-phase-one rrm-centered-titles">
   <main class="support-main">
     <section class="hero" aria-labelledby="support-title"><div class="wrap"><div class="hero-copy"><p class="kicker">Your Gift Makes the Work Possible.</p><h1 id="support-title">Help Build the Place <span>Families</span> Can Lean On.</h1><p class="lead">Your gift helps fund practical education, food access, animal-based learning, supplies, and community support for families who need stronger foundations.</p><div class="actions"><a class="button" href="#give">Give Toward the Mission →</a><a class="button secondary" href="support-supplies-interest.html">Contribute Supplies →</a></div></div></div></section>
     <!-- One giving box: one time or monthly (DEC-042). Without scripts, both sets of amounts show. -->
@@ -55,7 +55,7 @@
       show(location.hash === '#give-monthly' ? 'monthly' : 'once');
     })();
     </script>
-    <section class="section" aria-labelledby="where-title"><div class="wrap"><div class="where-head"><h2 id="where-title">Where Donations Go</h2><p>Donations are received by Faith Family &amp; Nature Church, Inc. and support Rebel Ranch Ministries programs and community work.</p></div><div class="where-grid">
+    <section class="section" aria-labelledby="where-title"><div class="wrap"><div class="where-head"><h2 class="section-title" id="where-title">Where Donations Go</h2><p>Donations are received by Faith Family &amp; Nature Church, Inc. and support Rebel Ranch Ministries programs and community work.</p></div><div class="where-grid">
       <div class="where-item"><img loading="lazy" src="assets/brand/programs/partnership-educators.svg" alt=""><strong>Professional Expertise</strong></div>
       <div class="where-item"><img loading="lazy" src="assets/brand/programs/partnership-opportunities.svg" alt=""><strong>Program Access</strong></div>
       <div class="where-item"><img loading="lazy" src="assets/brand/programs/giving-technology.svg" alt=""><strong>Technology &amp; Communication</strong></div>
