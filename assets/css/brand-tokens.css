@@ -46,6 +46,16 @@
 
   --rrm-brown:#2A1A0A;  /* deep accent, mostly decorative radial gradients */
 
+  /* old Rebel Ranch colors, from the original May 2026 pages
+     (barbara.html, reconnect.html). Kept at the owner's request on
+     2026-12-26. Not part of the current look and not used on any page
+     yet; do not apply them until the owner decides where they go. */
+  --rrm-old-maroon:#7A1A1A;        /* old main button */
+  --rrm-old-maroon-light:#9B2222;  /* old main button, on hover */
+  --rrm-old-page:#1A0A00;          /* old page background, brownish red */
+  --rrm-old-gold:#C4962A;          /* old headings, lines and borders */
+  --rrm-old-gold-light:#E0B84A;    /* old light gold */
+
   --rrm-shadow:0 18px 55px rgba(5,11,6,.45);
   --rrm-radius:20px;
 }
