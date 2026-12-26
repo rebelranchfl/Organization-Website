@@ -29,7 +29,9 @@ Each rule has a number, a limit you can measure, and how it is checked. **Auto**
 | L2 | Body text at least 16px | USWDS typography | Auto |
 | L3 | Tap targets at least 44 by 44px on phones | Owner, `rrm-visual-rules.md` | Auto |
 | L4 | Pill shapes only on things you can click | Owner, `AGENTS.md` section 10 | Auto |
-| L5 | Lines about 45 to 75 characters, line height about 1.5 | USWDS typography | By eye |
+| L5 | Lines of 45 to 90 characters, about 66 for long text, line height about 1.5 | USWDS typography | By eye |
+| L7 | Design for the phone first; the layout adjusts by itself to every screen from 320 to 1920px. Large screens may show more detail | Owner, DEC-041 | By eye, plus A2 |
+| L8 | Do not overwhelm: one main next step per section, and no long rows of equal choices | Owner, DEC-041; NN/g heuristic 8 | By eye |
 | L6 | On phones, two or more cards in a group use the shared carousel | Owner, `rrm-visual-rules.md` | By eye |
 
 ### Search (Google Search Essentials)

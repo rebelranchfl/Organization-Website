@@ -7,8 +7,8 @@ import { learningAreas } from "./academy-data.js";
 
 export { supabase, learningAreas };
 
-export const LOGO = "/assets/rebel_ranch_academy_logo_transparent-cropped.png";
-export const RRM_LOGO = "/assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png";
+export const LOGO = "/assets/rebel_ranch_academy_logo_transparent-cropped-web.webp";
+export const RRM_LOGO = "/assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white-web.webp";
 const COMMERCE_URL = `${SUPABASE_URL}/functions/v1/academy-commerce`;
 
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -119,7 +119,7 @@ export async function mountShell(active) {
             <a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="legal-disclosures.html">Legal Disclosures</a>
             <a href="https://www.facebook.com/rebelranchministries" rel="noopener">Facebook</a><a href="https://www.instagram.com/rebel_ranch_fl" rel="noopener">Instagram</a><a href="https://www.youtube.com/@RebelRanchMinistries" rel="noopener">YouTube</a>
           </nav>
-          <p>© 2026 Faith, Family &amp; Nature Church, Inc.</p>
+          <p>© 2026 Faith Family &amp; Nature Church, Inc.</p>
         </div>
       </footer>
     </div>`;

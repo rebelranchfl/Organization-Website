@@ -36,7 +36,7 @@ a{color:inherit}
 .lx-brand img{object-fit:contain}
 .lx-brand span{display:flex;flex-direction:column;line-height:1.1}
 .lx-brand strong{font-family:var(--serif);font-size:19px;font-weight:400;letter-spacing:.03em}
-.lx-brand small{color:var(--gold-bright);font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+.lx-brand small{color:var(--gold-bright);font-size:14px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;margin-top:3px}
 
 /* Sidebar — dark navy frame */
 .lx-sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:28px;padding:26px 18px;background:var(--r-black);border-right:1px solid var(--r-line);color:#fff}
@@ -123,13 +123,13 @@ a{color:inherit}
 .lx-footAcademy{display:flex;align-items:center;gap:12px}
 .lx-footAcademy div{display:flex;flex-direction:column}
 .lx-footAcademy strong{font-family:var(--serif);font-size:19px;font-weight:400}
-.lx-footAcademy span{color:var(--r-muted);font-size:13px}
+.lx-footAcademy span{color:var(--r-muted);font-size:14px}
 .lx-footParent{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
-.lx-footRrm img{display:block;height:36px;width:auto}
-.lx-footParent nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end}
-.lx-footParent nav a{color:var(--r-muted);font-size:13px;text-decoration:none}
+.lx-footRrm img{display:block;height:44px;width:auto}
+.lx-footParent nav{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:flex-end}
+.lx-footParent nav a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--r-muted);font-size:14px;text-decoration:none}
 .lx-footParent nav a:hover{color:var(--gold-bright)}
-.lx-footParent p{margin:0;color:var(--r-muted);font-size:12px}
+.lx-footParent p{margin:0;color:var(--r-muted);font-size:14px}
 
 .lx-app a:focus-visible,.lx-app button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
@@ -166,3 +166,4 @@ video.lx-player{min-height:0;background:#000}
 @media (max-width:860px){.lx-receiptRow{grid-template-columns:1fr;gap:4px}}
 [hidden]{display:none!important}
 .lx-h2{line-height:1.15}
+.lx-topbar .lx-brand{min-height:44px}

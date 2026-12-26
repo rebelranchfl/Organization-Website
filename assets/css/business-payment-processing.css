@@ -207,15 +207,15 @@ body.business-payment-page {
   .business-payment-page .rrm-public-brand { gap: .45rem; }
   .business-payment-page .rrm-public-brand img { width: 2rem; height: 2rem; }
   .business-payment-page .rrm-public-brand strong { font-size: 1rem; }
-  .business-payment-page .rrm-public-brand small { margin-top: .08rem; font-size: .75rem; }
-  .business-payment-page .rrm-public-menu { width: 2.25rem; height: 2.25rem; border-radius: .45rem; }
+  .business-payment-page .rrm-public-brand small { margin-top: .08rem; font-size: .875rem; }
+  .business-payment-page .rrm-public-menu { width: 2.75rem; height: 2.75rem; border-radius: .45rem; }
   .business-payment-page .rrm-public-footer { padding: .85rem .75rem; font-size: .875rem; }
   .business-payment-page .rrm-public-footer-inner { display: grid; grid-template-columns: 1fr; gap: .55rem; width: 100%; text-align: center; }
   .business-payment-page .rrm-footer-brand,
   .business-payment-page .rrm-footer-links { justify-content: center; }
-  .business-payment-page .rrm-footer-links { flex-wrap: wrap; gap: .5rem; font-size: .875rem; }
+  .business-payment-page .rrm-footer-links { flex-wrap: wrap; gap: 0 .5rem; font-size: .875rem; }
   .business-payment-page .rrm-footer-bottom { grid-column: 1; flex-direction: row; justify-content: center; gap: .4rem; }
-  .business-payment-page .rrm-footer-legal { grid-column: 1 / -1; margin: 0; font-size: .75rem; line-height: 1.3; text-align: center; }
+  .business-payment-page .rrm-footer-legal { grid-column: 1 / -1; margin: 0; font-size: .875rem; line-height: 1.3; text-align: center; }
   .pp-hero,
   .pp-hero-inner { min-height: 34rem; }
   .business-payment-page .pp-hero-media { object-position: 58% center; }
