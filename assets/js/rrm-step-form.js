@@ -3,7 +3,7 @@
 //   <form class="rrm-form" data-steps> with two or more <fieldset class="rrm-step"> a
 //   <p class="rrm-step-count" aria-live="polite">Step 1 of N</p> before them, and a .rrm-form-buttons row holding the submit button.
 // Without this script the whole form shows and still works. Sending is left to branded-forms.js.
-//   <button data-open-dialog="dialog-id"> opens a pop-up; data-set-field="name" data-set-value="…" fills a field in it.
+//   <button data-open-dialog="dialog-id"> opens a pop-up; data-set-field="name" data-set-value="…" fills a field (or ticks a box) in it.
 (function () {
   document.querySelectorAll('form[data-steps]').forEach((form) => {
     const steps = [...form.querySelectorAll('.rrm-step')];
@@ -57,7 +57,11 @@
     const opener = event.target.closest('[data-open-dialog]');
     if (opener) {
       const dialog = document.getElementById(opener.dataset.openDialog);
-      if (opener.dataset.setField) dialog.querySelector(`[name="${opener.dataset.setField}"]`).value = opener.dataset.setValue;
+      if (opener.dataset.setField) {
+        const fields = [...dialog.querySelectorAll(`[name="${opener.dataset.setField}"]`)];
+        if (fields[0]?.type === 'checkbox') fields.forEach((f) => { f.checked = f.checked || f.value === opener.dataset.setValue; });
+        else if (fields[0]) fields[0].value = opener.dataset.setValue;
+      }
       dialog.showModal();
       return;
     }
