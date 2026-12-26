@@ -1,0 +1,83 @@
+# Website Standards
+
+**Status:** Draft for owner approval (2026-12-26). It becomes the controlling list when its pull request is merged.
+**Applies to:** every page a visitor can open on rebelranchministries.org, in every program.
+**Read this first** before changing any public page. Program documents still decide colors, fonts, logos and wording.
+
+Each rule has a number, a limit you can measure, and how it is checked. **Auto** means a check runs by itself on every pull request and every week on the live site. **By eye** means a person must look, because software can't judge it.
+
+## 1. The rules
+
+### Accessibility (W3C WCAG 2.2, Level AA)
+
+| Rule | Limit | Source | Checked |
+|---|---|---|---|
+| A1 | No problems found by axe-core: contrast 4.5:1 for text and 3:1 for large text, text alternatives, labels, correct markup, tap targets 24px | WCAG 1.1.1, 1.3.1, 1.4.3, 2.5.3, 2.5.8, 4.1.2 | Auto |
+| A2 | No sideways scrolling at any width from 320 to 1920px | WCAG 1.4.10 | Auto |
+| A3 | Name, email and phone boxes set `autocomplete` | WCAG 1.3.5 | Auto |
+| A4 | Text on a photo or color fade also meets 4.5:1 (large text 3:1) at its hardest spot | WCAG 1.4.3 | By eye, with a contrast tool: axe-core can't measure these |
+| A5 | No text cut off, at 200% text size or with wider letter spacing | WCAG 1.4.4, 1.4.12 | By eye |
+| A6 | Everything works with the keyboard alone, and the selected item is always visible | WCAG 2.1.1, 2.4.7, 2.4.11 | By eye |
+| A7 | Anything that moves by itself stops within 5 seconds or has a pause button, and stays still for visitors who turn motion off | WCAG 2.2.2, 2.3.3 | By eye |
+| A8 | Form box edges have 3:1 contrast, required boxes are marked, and errors say what to fix beside the box | WCAG 1.4.11, 3.3.1, 3.3.2; USWDS forms | By eye |
+
+### Layout and type (USWDS and owner rules)
+
+| Rule | Limit | Source | Checked |
+|---|---|---|---|
+| L1 | No text smaller than 14px, including fine print, header and footer | Owner, handoff document 66 | Auto |
+| L2 | Body text at least 16px | USWDS typography | Auto |
+| L3 | Tap targets at least 44 by 44px on phones | Owner, `rrm-visual-rules.md` | Auto |
+| L4 | Pill shapes only on things you can click | Owner, `AGENTS.md` section 10 | Auto |
+| L5 | Lines about 45 to 75 characters, line height about 1.5 | USWDS typography | By eye |
+| L6 | On phones, two or more cards in a group use the shared carousel | Owner, `rrm-visual-rules.md` | By eye |
+
+### Search (Google Search Essentials)
+
+| Rule | Limit | Checked |
+|---|---|---|
+| S1 | Exactly one main heading (H1) shown, and it names the page | Auto (count) |
+| S2 | A title and a search description | Auto |
+| S3 | Every public page is in `sitemap.xml` and not blocked from search | Auto |
+
+### Speed
+
+| Rule | Limit | Source | Checked |
+|---|---|---|---|
+| V1 | Main content shows within 2.5 seconds on a phone (LCP) | Core Web Vitals | Auto |
+| V2 | Layout shift 0.1 or less (CLS) | Core Web Vitals | Auto |
+| V3 | Reacts within 200 milliseconds (INP) | Core Web Vitals | Needs real visitor data; not measurable in a test |
+| W1 | Page weight at most 1,500 KB | Owner, handoff document 66 | Auto |
+| W2 | No picture over 250 KB | Owner, handoff document 66 | Auto |
+| W3 | No logo over 30 KB | Owner, handoff document 66 | Auto |
+
+### Names, money and offerings (owner decisions)
+
+| Rule | Limit | Source | Checked |
+|---|---|---|---|
+| N1 | "RRM Local", never "Rebel Ranch Local". Never "Rebel Ranch" alone. Academy, Rescue and "Rebel Ranch Marketplace" as the legal name are allowed | DEC-037 | Auto |
+| N2 | The church is "Faith Family & Nature Church, Inc." (no comma after Faith) | Owner, 2026-12-23 | Auto |
+| N3 | No picnic or gift certificate wording on public pages | Owner, 2026-12-26 | Auto |
+| N4 | Taglines never mix: RRM "Faith, Family & Freedom"; the church "Faith, Family & Nature" | DEC-021 | By eye |
+| M1 | Anywhere money is collected, the page says beside the button that it goes to the church | DEC-021 | By eye |
+| O1 | Every price and booking link sits inside a `data-offer` switch | Owner, 2026-12-24 | Auto on pages that sell visits, classes and labs |
+| E1 | No script errors and no missing files | `site-design-system.md` | Auto |
+
+## 2. How the checks work
+
+- `tools/site-standards/pages.json` lists every page as public, utility or excluded. A new page that is not listed fails.
+- `tools/site-standards/baseline.json` holds the number of problems each page had on 2026-12-26. **A pull request fails when any number goes up.** This lets work continue while the old problems are being fixed. The goal for every number is zero.
+- A problem fails a pull request only when a second look finds it too, because loading order can change what one visit downloads.
+- After fixing a page, run `node check.mjs --update` (and `node speed.mjs --update`). It only lowers numbers. A raised number fails on its own.
+- Breaking a rule on purpose needs an owner decision (a DEC-### row in `rrm_operations.compliance_decisions`), listed in `tools/site-standards/exceptions.json` as `{ "page", "rule", "limit", "decision" }`. Never edit the baseline up.
+- Pull requests are checked without the database, so the same files always give the same answer. The weekly run checks the live site with the database, so it also sees wording, prices and photos changed in the back office.
+
+Run it: `cd tools/site-standards && npm ci && npx playwright install chromium && node check.mjs`
+
+## 3. What the checks can't do
+
+They don't judge whether a page is clear, honest, persuasive or on brand, and they don't replace the owner's approval of a preview. Passing them is the floor. The visual review in `docs/site-design-system.md` section 10 and the evidence gate in `docs/verification-gates.md` still apply.
+
+## 4. Adding a rule
+
+When the owner decides something no standard covers, give it the next number here with its DEC-### source. If it can be measured, add it to `tools/site-standards/check.mjs` in the same pull request.

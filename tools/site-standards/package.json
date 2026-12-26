@@ -1,0 +1,16 @@
+{
+  "name": "rrm-site-standards",
+  "private": true,
+  "type": "module",
+  "description": "Automatic checks for docs/web-standards.md",
+  "scripts": {
+    "check": "node check.mjs",
+    "speed": "node speed.mjs"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.1",
+    "playwright": "1.63.0"
+  }
+}
