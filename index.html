@@ -28,24 +28,16 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 @media(max-width:700px){h1{font-size:clamp(3rem,15vw,4.6rem)}.section{padding-block:4.5rem}body.rrm-phase-one .hero{min-height:auto;padding-top:clamp(19rem,86vw,24rem);align-items:start;background-color:var(--page)!important;background-size:auto clamp(19rem,86vw,24rem)!important;background-position:center top!important;background-repeat:no-repeat!important}.hero::before{inset:0 0 auto;height:clamp(19rem,86vw,24rem);background:linear-gradient(0deg,rgba(26,54,32,.12),transparent 55%)}.hero-inner{padding-block:2.75rem 4.5rem}.hero .button-row{display:grid}.button{width:100%;min-height:3.5rem}.section-head{text-align:left;margin-left:0}.story-trigger{grid-template-columns:1fr auto;gap:0}.story-image{grid-column:1/3;height:150px}.story-copy{padding:18px}.chevron{margin-right:18px}.story-panel{padding:0 18px 20px}.bridge-layout{gap:2rem;padding:3rem 0 2.5rem}.bridge-photo{order:-1;min-height:0;aspect-ratio:16/9}.program-grid{grid-template-columns:1fr}.program-trigger{grid-template-columns:3.25rem 1fr 3rem;padding:16px}.program-panel{padding:0 16px 18px 5rem}.join-heading{gap:12px}.join-photo{border-radius:16px;min-height:240px;object-position:center}.join-content{text-align:left}.pledge{margin-left:0}.join-action .button{width:100%}.dialog-inner{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}}
 .home-hero{padding-block:clamp(2rem,5vw,4rem)}
-.home-hero h1{font-size:clamp(2.4rem,7.7vw,6.5rem)}
-.home-hero h1 span,.meaning-copy h3{color:var(--gold-bright)}
-.home-hero-photo{width:100%;height:auto;margin-bottom:clamp(1.5rem,4vw,3rem)}
-.home-hero h2{margin-bottom:.7rem;font-size:clamp(1.8rem,4vw,3.15rem)}
-.home-hero .hero-lead{color:var(--muted)}
-.meaning-copy{max-width:790px}
-.meaning-copy h3{line-height:1.35}
-.home-hero > .wrap{display:grid;justify-items:center;align-items:center;text-align:center;gap:clamp(1.5rem,4vw,3rem)}
-.home-hero h1{margin:0}
-.home-hero h1,.meaning-copy h2{color:var(--gold-bright)}
-.meaning-copy h3,.meaning-copy p{color:#fff}
-.home-hero .button-row{justify-content:center}
-@media(min-width:56rem){
-.home-hero > .wrap{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
-.home-hero h1{grid-column:1/-1}
-.home-hero .hero-copy{grid-area:2/1}
-.home-hero picture{grid-area:2/2}
-}
+.home-hero h1{margin:0 0 1rem;font-size:clamp(2.6rem,5.6vw,4.6rem)}
+.home-hero > .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}
+/* Title centered, words in two even columns on computers (L10, L11). Gold is for the key line only (L13). */
+.meaning-copy p{color:#fff}
+.meaning-copy .standout{color:var(--gold-bright);font-size:clamp(1.3rem,2.4vw,1.6rem);line-height:1.35}
+.meaning-words{columns:2;column-gap:clamp(28px,4vw,56px)}
+.meaning-words>*{break-inside:avoid}.meaning-words h3{break-after:avoid}
+.meaning-action{margin:1.6rem 0 0;text-align:center}
+@media(max-width:850px){.meaning-words{columns:auto}.section-head{text-align:center;margin-inline:auto}.join-heading::before,.join-heading::after{display:none}.home-hero .hero-lead{text-align:center}}
+@media(min-width:851px){.meaning-copy p{font-size:1.15rem}}
 
 /* Home page 2026-12-20 (DEC-029/030/031). Cards use the shared .card.rrm-choice-card and the
    shared carousel (assets/css/rrm-carousel.css). Hero photo replaces the large logo; logo stays in the header. */
@@ -59,12 +51,11 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 .rrm-carousel{--carousel-btn-bg:var(--support);--carousel-btn-fg:var(--cream);--carousel-btn-border:var(--support-border);--carousel-btn-focus:var(--gold-bright)}
 </style>
 </head>
-<body class="rrm-phase-one"><main>
+<body class="rrm-phase-one rrm-centered-titles"><main>
 <section class="home-hero" aria-labelledby="hero-title">
-<div class="wrap">
-<h1 id="hero-title">Build A Life That Works for <span>YOU!</span></h1>
+<div class="wrap rrm-media">
+<div class="hero-copy"><h1 id="hero-title">Build A Life That Works for YOU!</h1><p class="hero-lead">We help people escape the rat race. Find your tribe. Join a community you can trust.<br><strong>Rebel Responsibly.</strong></p><div class="button-row"><a class="button rebellion" href="#join">Join the Rebellion</a><a class="button secondary" href="#experience-rebel-ranch">Find Your Path</a></div></div>
 <picture><source srcset="assets/images/home/home-hero-pond-walk-web.webp" type="image/webp"><img class="home-hero-photo" src="assets/images/home/home-hero-pond-walk.jpg" alt="A person in a red hoodie and two dogs standing at the edge of a still pond among tall pines" width="2000" height="1614" fetchpriority="high"></picture>
-<div class="hero-copy"><p class="hero-lead">We help people escape the rat race. Find your tribe. Join a community you can trust.<br><strong>Rebel Responsibly.</strong></p><div class="button-row"><a class="button rebellion" href="#join">Join the Rebellion</a><a class="button secondary" href="#experience-rebel-ranch">Find Your Path</a></div></div>
 </div>
 </section>
 
@@ -90,7 +81,7 @@ Acceptance: test every slide and expansion, both arrows/wrap, pagination, keyboa
 -->
 <section class="section" id="experience-rebel-ranch" aria-labelledby="experience-title">
 <div class="wrap">
-<div class="section-head"><h2 id="experience-title">Experience Rebel Ranch</h2></div>
+<div class="section-head"><h2 class="section-title" id="experience-title">Experience Rebel Ranch</h2></div>
 <div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Ways to experience Rebel Ranch">
 <div class="rrm-carousel__track">
 <article class="card rrm-choice-card" data-offer="visit" hidden><img class="rrm-choice-card__mark" src="assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white-web.webp" alt="" width="96" height="96" loading="lazy"><h3>Catch a Break</h3><p class="rrm-choice-card__line">For yourself, your partner, your family, your friends.</p><a class="button" href="experiences.html">See Experiences <span aria-hidden="true">&rarr;</span></a></article>
@@ -104,22 +95,24 @@ Acceptance: test every slide and expansion, both arrows/wrap, pagination, keyboa
 
 <section class="section meaning" id="responsible-rebellion">
 <div class="wrap meaning-copy">
-<h2>What’s Responsible Rebellion?</h2>
+<h2 class="section-title">What’s Responsible Rebellion?</h2>
+<div class="meaning-words">
 <p>We rebel against the systems and services that no longer serve us: the work week that eats your life, the food you can’t trust, the noise you can’t escape. We built something different. We call it Responsible Rebellion.</p>
-<h3>Be Different. Be You. Be a Rebel.</h3>
+<h3 class="standout">Be Different. Be You. Be a Rebel.</h3>
 <p>We were done working 40-plus hours a week and still coming up short on rent, food, and gas. We wanted fresh food and meat without wondering what chemicals or toxins came with it. We wanted our kids educated, not indoctrinated. And we wanted a life worth living, one we didn’t need drugs or alcohol to escape from.</p>
 <p>We reconnected with our faith, our families, and nature. We questioned the systems we’d been told to live by and decided to make our lives work for us. We started growing food, raising animals, and sharing what we learned.</p>
 <p>That’s Responsible Rebellion. Now we’re building a community for people from all walks of life who want more say in what they eat, what their kids learn, and how they spend their lives.</p>
-<p><a class="button secondary" href="about.html">See What We Mean</a></p>
+</div>
+<p class="meaning-action"><a class="button secondary" href="about.html">See What We Mean</a></p>
 </div>
 </section>
 
 
-<section class="section programs" id="programs"><div class="wrap"><div class="section-head"><p class="eyebrow">Our Programs</p><h2>More Ways to Rebel</h2><p>Explore the programs, community, and support designed to help you create your own way forward.</p></div><div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Our programs">
+<section class="section programs" id="programs"><div class="wrap"><div class="section-head"><p class="eyebrow">Our Programs</p><h2 class="section-title">More Ways to Rebel</h2><p>Explore the programs, community, and support designed to help you create your own way forward.</p></div><div class="rrm-carousel" data-desktop="grid" aria-roledescription="carousel" aria-label="Our programs">
 <div class="rrm-carousel__track program-grid">
 <article class="program-card" data-program="academy"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p1"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/learn.svg" alt=""></span><span><span class="program-title">Rebel Ranch Academy</span><span class="program-summary">Practical education for real life.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p1" hidden><p>Learn real-world skills for life, independence, and everyday problem-solving.</p><a class="card-link" href="rebel-ranch-academy.html">Open the Academy →</a></div></article>
 <article class="program-card" data-program="business-freedom"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p2"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/business.svg" alt=""></span><span><span class="program-title">Business Freedom</span><span class="program-summary">A business that supports your life.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p2" hidden><p>Find what is draining your time, money, energy, and capacity.</p><a class="card-link" href="business-fixes.html">Get Business Support →</a></div></article>
-<article class="program-card" data-program="local"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p3"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/local.svg" alt=""></span><span><span class="program-title">Rebel Ranch Local</span><span class="program-summary">Real people. Real community.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p3" hidden><p>Find and support local people, small businesses, farmers, services, and resources.</p><a class="card-link" href="marketplace.html">Visit Rebel Ranch Local →</a></div></article>
+<article class="program-card" data-program="local"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p3"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/local.svg" alt=""></span><span><span class="program-title">RRM Local</span><span class="program-summary">Real people. Real community.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p3" hidden><p>Find and support local people, small businesses, farmers, services, and resources.</p><a class="card-link" href="marketplace.html">Visit RRM Local →</a></div></article>
 <article class="program-card" data-program="creation-station"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p4"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/create.svg" alt=""></span><span><span class="program-title">Creation Station</span><span class="program-summary">Create, connect, and grow.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p4" hidden><p>A wholesome creative space for children, teens, and adults.</p><a class="card-link" href="creation.html">Open Creation Station →</a></div></article>
 <article class="program-card" data-program="roots-boots"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p5"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/grow.svg" alt=""></span><span><span class="program-title">Roots, Boots &amp; Animal Poops</span><span class="program-summary">People, animals, and nature.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p5" hidden><p>Connect children with food, animals, nature, and the living systems around them.</p><a class="card-link" href="roots-boots-animal-poops.html">Explore the Program →</a></div></article>
 <article class="program-card" data-program="rescue"><button class="program-trigger" type="button" aria-expanded="false" aria-controls="p6"><span class="icon-disk"><img loading="lazy" src="assets/brand/programs/rescue.svg" alt=""></span><span><span class="program-title">Rebel Ranch Rescue</span><span class="program-summary">Care, connection, and second chances.</span></span><img loading="lazy" class="expand-icon" src="assets/brand/programs/expand-chevron.svg" alt=""></button><div class="program-panel" id="p6" hidden><p>Care, connection, healing, and purpose through animals.</p><a class="card-link" href="programs.html#rescue">Help Build the Rescue →</a></div></article>
