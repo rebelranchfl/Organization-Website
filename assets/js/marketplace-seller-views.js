@@ -610,7 +610,7 @@ export function kpis(state){
   </div>
   <section class="panel" style="margin-top:18px">
     <h2>A note on accuracy</h2>
-    <p>Order and fulfillment counts come directly from your own dashboard activity and are accurate. Revenue is based on the totals you enter when accepting orders — Rebel Ranch Local doesn't process payment, so this is your own estimate, not a verified figure. Declined orders this period: ${declined.length}.</p>
+    <p>Order and fulfillment counts come directly from your own dashboard activity and are accurate. Revenue is based on the totals you enter when accepting orders — RRM Local doesn't process payment, so this is your own estimate, not a verified figure. Declined orders this period: ${declined.length}.</p>
   </section>
   <section class="panel" style="margin-top:18px">
     <div class="panel-header"><h2>Storefront traffic</h2></div>

@@ -1,0 +1,140 @@
+{
+ "about": {},
+ "academy": {
+  "A1": 1,
+  "L1": 6,
+  "L12": 3,
+  "L3": 12,
+  "N2": 4,
+  "S2": 1
+ },
+ "academy-learning-interest": {},
+ "academy-library": {},
+ "account": {
+  "A1": 2,
+  "L3": 1
+ },
+ "align-interest": {
+  "L10": 1,
+  "V2": 36
+ },
+ "auth-confirm": {
+  "L1": 2,
+  "S2": 1
+ },
+ "book": {},
+ "book-manage": {},
+ "business-ai-workforce": {
+  "V2": 40
+ },
+ "business-fixes": {
+  "L12": 2,
+  "V2": 1
+ },
+ "business-leads": {
+  "L12": 1,
+  "V1": 15505,
+  "V2": 44
+ },
+ "business-money-leaks": {
+  "L12": 2,
+  "V1": 13330,
+  "V2": 178
+ },
+ "business-payment-processing": {
+  "L10": 1,
+  "V2": 292
+ },
+ "business-request": {
+  "L10": 1,
+  "V2": 163
+ },
+ "business-time": {
+  "V1": 19403,
+  "V2": 1
+ },
+ "business-visibility": {
+  "L12": 1
+ },
+ "contact": {
+  "L13": 1,
+  "V2": 103
+ },
+ "creation": {
+  "L12": 5,
+  "V1": 22713
+ },
+ "creation-station-account": {
+  "L1": 1,
+  "L3": 3,
+  "W2": 1,
+  "W3": 1
+ },
+ "creation-station-disclaimer": {},
+ "creation-station-experience": {
+  "L2": 1,
+  "V1": 6204
+ },
+ "creation-station-live-classes": {
+  "V1": 16110
+ },
+ "creation-station-membership": {
+  "L12": 2,
+  "V1": 13182
+ },
+ "creation-station-studio": {},
+ "experiences": {
+  "S3": 2,
+  "V1": 7580,
+  "V2": 89
+ },
+ "index": {
+  "V1": 8080
+ },
+ "legal-disclosures": {},
+ "marketplace": {
+  "L12": 3,
+  "V1": 3285
+ },
+ "marketplace-seller-page": {},
+ "membership-status": {},
+ "merch": {
+  "V1": 5981,
+  "V2": 51
+ },
+ "movement": {
+  "A1": 1,
+  "A2": 1,
+  "L1": 6,
+  "L12": 2,
+  "L13": 1,
+  "L2": 3,
+  "L3": 2,
+  "W2": 1,
+  "W3": 1
+ },
+ "privacy-policy": {
+  "V2": 77
+ },
+ "programs": {
+  "V1": 3204
+ },
+ "rebel-ranch-academy": {
+  "L10": 1,
+  "V1": 24305
+ },
+ "reset-password": {},
+ "roots-boots-animal-poops": {
+  "V1": 2680
+ },
+ "small-space-growing": {
+  "V1": 2907
+ },
+ "support": {
+  "V1": 43182,
+  "V2": 1
+ },
+ "support-supplies-interest": {
+  "V2": 86
+ }
+}

@@ -26,7 +26,7 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Primary headings use cream `#F0EDD8`.
 - Body text on green surfaces uses `#D7D1B3`.
 - Small labels and approved highlights use bright gold `#EF9F27`.
-- Responsible Rebellion headline accents and red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
+- Titles are one color (owner, 2026-12-26, DEC-055). Red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
 - Do not introduce another surface color or gradient without approval.
 
 ## Hero
@@ -91,7 +91,7 @@ Every RRM public page must adapt automatically to any screen size, and keep adap
 
 - **Mobile card rule (owner decision 2026-12-23):** on a phone, any group of two or more cards side by side (choices, offerings, programs, skills, steps) must use the shared carousel. Cards are never stacked one under another on phones. This keeps phone pages short.
 
-- **Phone:** about one card (≈85% of the screen width) shows at a time, with the edge of the next card visible so visitors can tell there is more. Cards snap into place when swiped (`scroll-snap`).
+- **Phone (owner decision 2026-12-26, DEC-056):** one full card shows at a time, centered, with the same space on both sides and no slice of the next card. The arrows under the cards show there is more. Cards snap to the center when swiped (`scroll-snap`).
 - **Tablet:** about two and a half cards show.
 - **Desktop:** when the cards fit, show them all in a grid with no sliding. When they do not fit, show previous/next arrow buttons; arrows hide or disable at the ends.
 - Card width is set by the screen width and recalculates live as the window changes size (see Responsive behavior). Never fixed card widths.
@@ -166,6 +166,7 @@ The approved symbol assignments and filenames are listed in [`rrm-icon-inventory
 - Every major content section after the hero uses this same padding above and below. Do not add separate section margins, extra internal vertical padding, or one-off spacing overrides.
 - Every major section handoff after the hero uses the approved full-width green divider with its centered gold accent.
 - Section-heading-to-content spacing: `clamp(2rem, 4vw, 3.25rem)`.
+- **Balanced columns (owner, DEC-057):** on computers, side-by-side columns are about the same height. A small picture with a lot of words is stacked instead: centered title, picture, then the words in two columns (`rrm-media--stacked`).
 - Card grid gap: `18px`; two-column gap: `20px`; card padding: `24px`.
 
 ## Locked public typography

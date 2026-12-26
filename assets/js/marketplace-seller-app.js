@@ -34,7 +34,7 @@ function connectOrderAlerts(userId){
 function updateHeaderAuthLinks(){
   const joinLink=$('header-join-link');
   if(!state.identity){
-    joinLink.textContent='Join Rebel Ranch Local';
+    joinLink.textContent='Join RRM Local';
     joinLink.href='marketplace-seller-dashboard.html';
     joinLink.classList.remove('hidden','rust');
     joinLink.classList.add('primary');
@@ -54,7 +54,7 @@ function updateHeaderAuthLinks(){
       joinLink.classList.add('hidden');
     }
   }else{
-    joinLink.textContent=sp?'Application Status':'Join Rebel Ranch Local';
+    joinLink.textContent=sp?'Application Status':'Join RRM Local';
     joinLink.href='marketplace-seller-dashboard.html';
     joinLink.classList.remove('hidden','rust');
     joinLink.classList.add('primary');

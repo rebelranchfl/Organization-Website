@@ -74,6 +74,9 @@ export function applyCatalog(cat) {
   const intro = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 1)).map((o) => o.price_cents);
   if (intro.length) for (const node of document.querySelectorAll('[data-rbap-from-price]')) node.textContent = money(Math.min(...intro));
 
+  const course = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 4)).map((o) => o.price_cents);
+  if (course.length) for (const node of document.querySelectorAll('[data-rbap-course-price]')) node.textContent = money(Math.min(...course));
+
   const st = cat.settings;
   if (st.picnic_active) {
     const price = `${money(st.picnic_base_cents)} per group (up to ${st.picnic_included_guests} guests)`
@@ -89,7 +92,8 @@ export function applyCatalog(cat) {
       el('h3', {}, s.name),
       paragraphs(s.description)[0] && !cat.hidden.has('card_details') ? el('details', { class: 'rb-course-more' }, el('summary', {}, copyText(cat, 'card_details', 'Details')), el('p', {}, paragraphs(s.description)[0])) : null,
       el('p', { class: 'rb-course-price' }, 'From ', el('strong', {}, money(from)), ' ' + unit),
-      el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, copyText(cat, 'card_button', 'Choose Dates') + ' ', el('span', { 'aria-hidden': 'true' }, '→')));
+      // Classes are not booked online (DEC-033, DEC-040): until dates are set the button asks for information.
+      el('a', { class: 'rb-button', href: 'contact.html?about=' + encodeURIComponent(s.name) }, copyText(cat, 'card_button', 'Request Info') + ' ', el('span', { 'aria-hidden': 'true' }, '→')));
   }));
 
   const links = (name) => el('div', { class: 'rb-learning-links' },

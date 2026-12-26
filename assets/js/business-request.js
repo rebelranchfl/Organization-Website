@@ -43,7 +43,7 @@
     'get-paid-faster': {
       name: 'Get Paid Faster — Set Up Your Payment Links',
       price: '$49.99 flat',
-      description: 'We help you set up PayPal, Stripe, Zelle, or another payment method and add it to your Rebel Ranch Local seller listing, so buyers can pay you right away instead of waiting on cash or a check.'
+      description: 'We help you set up PayPal, Stripe, Zelle, or another payment method and add it to your RRM Local seller listing, so buyers can pay you right away instead of waiting on cash or a check.'
     }
   };
 

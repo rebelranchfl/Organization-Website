@@ -21,6 +21,22 @@
   ].join('');
   document.head.appendChild(style);
 
+  // data-signup="join|visits|local-buy|local-sell|program" also saves the person to the one sign-up list the back
+  // office counts (rbap_waitlist). The email to the owner has already gone out, so a failure here loses nothing.
+  async function saveSignup(form) {
+    const value = (key) => (form.elements[key] && form.elements[key].value || '').trim();
+    const picked = new FormData(form).getAll('interests[]').join(', ');
+    const person = {
+      kind: form.dataset.signup, name: value('name'), email: value('email'),
+      wanted: [value('wanted'), value('who'), picked, value('message')].filter(Boolean).join(' · '),
+      offering_label: form.dataset.signupLabel || '',
+    };
+    try {
+      const { supabase } = await import(new URL('assets/js/supabase-client.js', document.baseURI).href);
+      await supabase.rpc('rbap_waitlist_add', { p: person });
+    } catch { /* the emailed copy is enough */ }
+  }
+
   document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement)) return;
@@ -52,6 +68,8 @@
       (button || form.lastElementChild || form).after(error);
       return;
     }
+
+    if (form.dataset.signup) saveSignup(form);
 
     const name = (form.elements.name && form.elements.name.value || '').trim().split(/\s+/)[0];
     const panel = document.createElement('div');

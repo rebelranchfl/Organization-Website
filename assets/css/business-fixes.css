@@ -135,7 +135,7 @@ body {
 .service-type {
   margin: 0 0 .85rem;
   color: var(--rrm-gold-bright);
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 900;
   letter-spacing: .16em;
   line-height: 1.35;
@@ -283,7 +283,7 @@ li::marker { color: var(--rrm-green); }
   min-height: 2.8em;
   margin: 0 0 .75rem;
   color: var(--rrm-green);
-  font-size: .85rem;
+  font-size: .875rem;
   font-weight: 800;
   line-height: 1.35;
 }
@@ -301,7 +301,7 @@ li::marker { color: var(--rrm-green); }
 
 .price span {
   color: var(--rrm-muted);
-  font-size: .86rem;
+  font-size: .875rem;
   font-weight: 700;
 }
 
@@ -479,7 +479,7 @@ li::marker { color: var(--rrm-green); }
   background: var(--rrm-brown);
   border: 1px solid var(--rrm-gold);
   border-radius: .55rem;
-  font-size: .75rem;
+  font-size: .875rem;
   font-weight: 900;
 }
 
@@ -532,7 +532,7 @@ li::marker { color: var(--rrm-green); }
   padding: 30px 0 60px;
   color: #88836d;
   border-top: 1px solid #1d321e;
-  font-size: 13px;
+  font-size: .875rem;
   text-align: center;
 }
 
@@ -557,7 +557,7 @@ li::marker { color: var(--rrm-green); }
 .standard-footer .ftag {
   margin-bottom: 20px;
   color: var(--rrm-gold-bright);
-  font-size: 12px;
+  font-size: .875rem;
   font-weight: 800;
   letter-spacing: .18em;
   text-transform: uppercase;
@@ -567,7 +567,7 @@ li::marker { color: var(--rrm-green); }
   max-width: 880px;
   margin: 0 auto;
   color: #88836d;
-  font-size: 13px;
+  font-size: .875rem;
   line-height: 1.7;
 }
 

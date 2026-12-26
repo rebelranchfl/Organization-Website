@@ -19,7 +19,7 @@ const PAGES = [
   ["index.html", "Home"], ["programs.html", "Programs"], ["experiences.html", "Experiences"], ["roots-boots-animal-poops.html", "Roots, Boots & Animal Poops"],
   ["small-space-growing.html", "Small Space Growing"], ["rebel-ranch-academy.html", "Rebel Ranch Academy"],
   ["creation.html", "Creation Station"], ["creation-station-experience.html", "Creation Station: experience"], ["creation-station-live-classes.html", "Creation Station: live classes"], ["creation-station-membership.html", "Creation Station: membership"],
-  ["marketplace.html", "Rebel Ranch Local"], ["business-fixes.html", "Business Freedom"], ["business-time.html", "Business: time"], ["business-leads.html", "Business: leads"], ["business-money-leaks.html", "Business: money leaks"],
+  ["marketplace.html", "RRM Local"], ["business-fixes.html", "Business Freedom"], ["business-time.html", "Business: time"], ["business-leads.html", "Business: leads"], ["business-money-leaks.html", "Business: money leaks"],
   ["business-visibility.html", "Business: visibility"], ["business-payment-processing.html", "Business: payments"], ["business-ai-workforce.html", "Business: AI workforce"],
   ["movement.html", "Movement"], ["support.html", "Support"], ["merch.html", "Merch"],
 ];

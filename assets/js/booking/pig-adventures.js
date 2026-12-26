@@ -30,7 +30,6 @@ function requestError(error) {
   if (text.includes('rbap:party')) return 'Please check the number of people (1 to 4).';
   if (text.includes('rbap:snacks')) return 'Please check the number of snack jars.';
   if (text.includes('rbap:times') || text.includes('rbap:count')) return 'Please choose your date.';
-  if (text.includes('rbap:membership')) return 'Please tick the membership box to continue (it’s free).';
   if (text.includes('rbap:offering')) return 'Online booking is closed right now. Please contact us to book.';
   return null;
 }
@@ -116,8 +115,6 @@ async function start() {
       party_size: Math.max(1, count(people, cfg.visit_max_people)),
       snack_jars: count(jars, cfg.snack_jar_max),
       preferred_starts: [...chosen.keys()],
-      membership_accepted: !!form.elements.membership_ok?.checked,
-      membership_role: form.elements.membership_role?.value === 'member' ? 'member' : 'associate',
     } });
     if (error) {
       const problem = requestError(error);
