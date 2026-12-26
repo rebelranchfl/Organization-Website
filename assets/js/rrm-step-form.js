@@ -1,6 +1,7 @@
 // AI-Agent: Claude (claude-opus-5-6) · Session: Audit public website against standards (2026-12-26)
 // Long forms, one short step at a time (owner, 2026-12-26). Styles: "Shared RRM form" in assets/css/public-surface.css.
-//   <form class="rrm-form" data-steps> with two or more <fieldset class="rrm-step"> and a .rrm-form-buttons row holding the submit button.
+//   <form class="rrm-form" data-steps> with two or more <fieldset class="rrm-step"> a
+//   <p class="rrm-step-count" aria-live="polite">Step 1 of N</p> before them, and a .rrm-form-buttons row holding the submit button.
 // Without this script the whole form shows and still works. Sending is left to branded-forms.js.
 //   <button data-open-dialog="dialog-id"> opens a pop-up; data-set-field="name" data-set-value="…" fills a field in it.
 (function () {
@@ -11,10 +12,8 @@
     if (steps.length < 2) return;
     let at = 0;
 
-    const count = document.createElement('p');
-    count.className = 'rrm-step-count';
-    count.setAttribute('aria-live', 'polite');
-    steps[0].before(count);
+    const count = form.querySelector('.rrm-step-count');
+    form.dataset.ready = '';
     const button = (text, key) => {
       const b = document.createElement('button');
       b.type = 'button';
