@@ -6,8 +6,8 @@
 
   const componentUrl = new URL('footer.html', script.src);
   const stylesheetUrl = new URL('footer.css', script.src);
-  componentUrl.searchParams.set('v', '20260921-1');
-  stylesheetUrl.searchParams.set('v', '20260921-1');
+  componentUrl.searchParams.set('v', '20261226-1');
+  stylesheetUrl.searchParams.set('v', '20261226-1');
 
   if (!document.querySelector('link[data-creation-station-footer-styles]')) {
     const stylesheet = document.createElement('link');
