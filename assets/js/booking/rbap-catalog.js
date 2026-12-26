@@ -89,7 +89,8 @@ export function applyCatalog(cat) {
       el('h3', {}, s.name),
       paragraphs(s.description)[0] && !cat.hidden.has('card_details') ? el('details', { class: 'rb-course-more' }, el('summary', {}, copyText(cat, 'card_details', 'Details')), el('p', {}, paragraphs(s.description)[0])) : null,
       el('p', { class: 'rb-course-price' }, 'From ', el('strong', {}, money(from)), ' ' + unit),
-      el('button', { class: 'rb-button', type: 'button', 'data-rb-enroll': s.name }, copyText(cat, 'card_button', 'Choose Dates') + ' ', el('span', { 'aria-hidden': 'true' }, '→')));
+      // Classes are not booked online (DEC-033, DEC-040): until dates are set the button asks for information.
+      el('a', { class: 'rb-button', href: 'contact.html?about=' + encodeURIComponent(s.name) }, copyText(cat, 'card_button', 'Request Info') + ' ', el('span', { 'aria-hidden': 'true' }, '→')));
   }));
 
   const links = (name) => el('div', { class: 'rb-learning-links' },

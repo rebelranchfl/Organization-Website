@@ -1120,6 +1120,7 @@ footer .ftag{color:var(--gold2);font-weight:800;letter-spacing:.18em;text-transf
         <label>Reason for message
           <select name="reason" required>
             <option value="">Select one</option>
+            <option value="Class or Program Information">Class or program information</option>
             <option value="General Question">General question</option>
             <option value="Website Issue">Website issue</option>
             <option value="Media or Social">Media / social</option>
@@ -1135,6 +1136,18 @@ footer .ftag{color:var(--gold2);font-weight:800;letter-spacing:.18em;text-transf
         <button class="btn gold" type="submit">Send Message</button>
         <p class="contact-note">This form is for general contact only. Submitting this form does not create membership, registration, approval, a scheduled visit, a session, or a service relationship.</p>
       </form>
+      <script>
+      // A program page can send people here with ?about=<topic>.
+      (() => {
+        const about = (new URLSearchParams(location.search).get("about") || "").slice(0, 80);
+        if (!about) return;
+        const form = document.querySelector(".contact-form");
+        form.reason.value = "Class or Program Information";
+        form.message.value = `I would like more information about ${about}.`;
+        form._subject.value = `Information request: ${about}`;
+        form.scrollIntoView();
+      })();
+      </script>
     </div>
   </div>
 </section>
