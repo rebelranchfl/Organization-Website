@@ -101,6 +101,32 @@ function measure(phone) {
       if (empty > 240 && short[1] - short[0] < (tall[1] - tall[0]) * 0.6) out.gaps.push(`${name(box)} ${Math.round(empty)}px empty`);
     }
   }
+  // Neighboring sections must not blend together: a clear change of background, or the standard divider line (L12).
+  out.blends = [];
+  const rgb = (c) => (c.match(/[\d.]+/g) || []).map(Number);
+  const solid = (e) => { // the section's own color, or the one showing through from behind it
+    for (let n = e; n; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (/url\(/.test(s.backgroundImage)) return null; // a picture never blends in
+      const c = rgb(s.backgroundImage.match(/rgba?\([^)]+\)/)?.[0] || s.backgroundColor);
+      if (c.length === 3 || c[3] > 0.5) return c.slice(0, 3);
+    }
+    return [255, 255, 255];
+  };
+  const light = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const lined = (e) => parseFloat(getComputedStyle(e).borderTopWidth) >= 1 || ['::before', '::after'].some((p) => {
+    const s = getComputedStyle(e, p);
+    return s.content !== 'none' && s.display !== 'none' && s.position === 'absolute' && parseFloat(s.top) <= 1 && parseFloat(s.height) <= 6 && parseFloat(s.width) >= e.clientWidth * 0.9;
+  });
+  const sections = [...document.querySelectorAll('main > section')].filter((e) => shown(e) && e.offsetHeight > 60);
+  sections.slice(1).forEach((e, i) => {
+    const [a, b] = [solid(sections[i]), solid(e)];
+    if (!a || !b || lined(e)) return;
+    const [x, y] = [light(a), light(b)].sort((p, q) => q - p);
+    if ((x + 0.05) / (y + 0.05) < 3) out.blends.push(`${name(e)} looks like the section above it`);
+  });
+  // A title is one color (L13).
+  out.twoTone = [...document.querySelectorAll('main h1, main h2')].filter((e) => shown(e) && [...e.querySelectorAll('*')].some((c) => c.innerText?.trim() && getComputedStyle(c).color !== getComputedStyle(e).color)).map((e) => `"${words(e)}"`);
   out.h1 = [...document.querySelectorAll('h1')].filter(shown).length;
   out.text = document.body.innerText;
   out.title = document.title.trim();
@@ -147,6 +173,8 @@ async function checkPage(browser, base, page) {
     m.body.forEach((x) => found.L2.add(x));
     m.taps.forEach((x, i) => found.L3.add(`${i}: ${x}`));
     m.pills.forEach((x) => found.L4.add(x));
+    m.blends.forEach((x) => found.L12.add(x));
+    m.twoTone.forEach((x) => found.L13.add(x));
     m.gaps.forEach((x, i) => found.L10.add(`${i}: ${x}`));
     weight = Math.max(weight, bytes);
     await tab.evaluate(axeSource);

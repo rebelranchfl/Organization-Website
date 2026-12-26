@@ -26,7 +26,7 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Primary headings use cream `#F0EDD8`.
 - Body text on green surfaces uses `#D7D1B3`.
 - Small labels and approved highlights use bright gold `#EF9F27`.
-- Responsible Rebellion headline accents and red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
+- Titles are one color (owner, 2026-12-26, DEC-055). Red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
 - Do not introduce another surface color or gradient without approval.
 
 ## Hero

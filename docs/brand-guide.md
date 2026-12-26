@@ -25,6 +25,14 @@ The official RRM organization mark is the barbed-wire-and-skull emblem: "REBEL R
 
 Both are square, transparent-background, high resolution (6250×6250). Scale proportionally only. Do not recreate, approximate, or substitute the RRM logo.
 
+### Responsible Rebellion logo (owner decision 2026-12-26, DEC-054)
+
+The old-school rectangular stamp reading "RESPONSIBLE REBELLION" is the official Responsible Rebellion logo. Use it wherever Responsible Rebellion is represented.
+
+- Files: `assets/brand/Responsible Rebellion/responsible-rebellion-logo-red.png`, `-gold.png`, `-cream.png`, `-black.png`, and `-gold-web.webp` for web pages.
+- The color may change to suit the background. The words, lettering, border, stars, wear marks and tilt stay as drawn. Use one color at a time.
+- Red or black on light backgrounds; gold or cream on dark ones. Let it stand alone, not on top of a photo.
+
 Known program logo assets currently present in the repository include:
 
 - Creation Station: `assets/Creation Station Logo.png` / `assets/creation-station-logo.png`

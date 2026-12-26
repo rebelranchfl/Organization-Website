@@ -34,6 +34,8 @@ Each rule has a number, a limit you can measure, and how it is checked. **Auto**
 | L8 | Do not overwhelm: one main next step per section, and no long rows of equal choices | Owner, DEC-041; NN/g heuristic 8 | By eye |
 | L9 | One left edge and one right edge for every section on a page. Text lines up on the left edge, and grids and pictures reach the right edge | Owner, DEC-050 | By eye |
 | L11 | Section titles are centered. On computers, a title that belongs to one column of a two-column section stays over that column's words. On phones every main title is centered. Paragraphs and lists stay left so they are easy to read | Owner, DEC-053 | By eye |
+| L12 | You can always see where one section ends and the next begins. On light program pages, neighboring sections switch between light and dark green, and each opens with the line and centered gold accent. On forest-green RRM pages, the standard divider line does this job. One topic, one section | Owner, DEC-055; `rrm-visual-rules.md` | Auto |
+| L13 | A title is one color. Gold is for key lines in the text, not for part of a title | Owner, DEC-055 | Auto |
 | L10 | No big empty gap: when two columns sit side by side, both are filled to about the same height. With nothing to put in the second column, use one column | Owner, DEC-050 | Auto (over 240px empty) |
 | L6 | On phones, two or more cards in a group use the shared carousel | Owner, `rrm-visual-rules.md` | By eye |
 

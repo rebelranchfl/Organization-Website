@@ -7,6 +7,8 @@
   "L3": "Tap targets at least 44px on phones",
   "L4": "Pill shapes only on clickable things",
   "L10": "No side-by-side column that ends far above the one next to it",
+  "L12": "Sections that blend into the one above (no background change or divider line)",
+  "L13": "Titles in more than one color",
   "S1": "Exactly one main heading (H1) shown",
   "S2": "Has its own title and search description",
   "S3": "Public pages are in sitemap.xml and not blocked from search",
