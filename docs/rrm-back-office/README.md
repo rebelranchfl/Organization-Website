@@ -28,7 +28,7 @@ Shared code: `assets/js/back-office/ui.js`. Do not write tab-specific versions.
 7. Status is always a written label as well as a colour; tap targets are at least 40 px.
 
 ### Quick actions
-- `rrm_bo_done` closes a task without hours; for a rotation it saves the move date (today, or the day tapped). `rrm_bo_undo` reverses it. `rrm_bo_flag`, `rrm_bo_reschedule`, `rrm_bo_rotation_log`, `rrm_bo_reminder_move`, `rrm_bo_log_done` support the board. A flagged task is never closed automatically. Escalate moves a card to the top in red and emails the owner once (see `docs/booking-system.md`, 2026-12-24).
+- `rrm_bo_done` closes a task without hours; for a rotation it saves the move date (today, or the day tapped). `rrm_bo_undo` reverses it. `rrm_bo_flag`, `rrm_bo_reschedule`, `rrm_bo_rotation_log`, `rrm_bo_reminder_move`, `rrm_bo_log_done` support the board. A flagged task is never closed automatically. Escalate moves a card to the top in red; it does not send a message.
 - Migration: `20261224160000_rrm_back_office_quick_actions.sql`.
 
 ### Site photos

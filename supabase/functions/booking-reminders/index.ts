@@ -8,7 +8,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   serviceClient, loadEmailContext, visitorReminderEmail, visitorUnpaidCancelledEmail, ownerEmail, sendEmail,
-  visitorPaymentWarningEmail, ownerPaymentWarningEmail, ownerAlertEmail, loadSettings,
 } from "../_shared/booking.ts";
 
 const plain = (body: unknown, status = 200) =>
@@ -20,26 +19,6 @@ Deno.serve(async (req: Request) => {
   const secret = req.headers.get("x-booking-cron-secret") ?? "";
   const { data: ok } = await admin.rpc("booking_verify_cron_secret", { p_secret: secret });
   if (ok !== true) return plain({ error: "Unauthorized" }, 401);
-
-  // Warn before cancelling (2026-12-24). The owner is told first: if that email cannot be sent the
-  // warning is withdrawn and tried again next hour, and booking_cancel_unpaid leaves the booking alone.
-  let warned = 0;
-  const { data: warnings, error: warnErr } = await admin.rpc("booking_claim_payment_warnings");
-  if (warnErr) console.error(warnErr);
-  for (const w of (warnings ?? []) as { id: string; cancels_at: string }[]) {
-    try {
-      const ctx = await loadEmailContext(admin, w.id);
-      const told = await sendEmail(admin, {
-        bookingId: w.id, type: "owner_payment_warning", to: ctx.settings.notification_email, ...ownerPaymentWarningEmail(ctx, w.cancels_at),
-      });
-      if (!told) throw new Error("Owner payment warning did not send");
-      await sendEmail(admin, { bookingId: w.id, type: "payment_warning", to: ctx.booking.email, ...visitorPaymentWarningEmail(ctx, w.cancels_at) });
-      warned++;
-    } catch (e) {
-      console.error(e);
-      await admin.from("booking_bookings").update({ payment_warning_sent_at: null }).eq("id", w.id);
-    }
-  }
 
   // Owner-approved 2026-09-25: unpaid bookings of payment-required types cancel themselves
   // after the owner's deadline (booking_settings.unpaid_cancel_hours). Runs before reminders
@@ -86,22 +65,5 @@ Deno.serve(async (req: Request) => {
       await admin.from("booking_bookings").update({ reminder_sent_at: null }).eq("id", b.id);
     }
   }
-
-  // Everything new that is waiting on the owner, in one email.
-  let alerts = 0;
-  const { data: waiting, error: alertErr } = await admin.rpc("owner_alerts_claim");
-  if (alertErr) console.error(alertErr);
-  const items = (waiting ?? []) as { alert_key: string; headline: string; detail: string; link: string }[];
-  if (items.length) {
-    let ok = false;
-    try {
-      const settings = await loadSettings(admin);
-      ok = await sendEmail(admin, { bookingId: null, type: "owner_alert", to: settings.notification_email, ...ownerAlertEmail(items) });
-    } catch (e) {
-      console.error(e);
-    }
-    if (ok) alerts = items.length;
-    else await admin.rpc("owner_alerts_release", { p_keys: items.map((a) => a.alert_key) });
-  }
-  return plain({ ok: true, warned, auto_cancelled: autoCancelled, claimed: (due ?? []).length, sent, failed, alerts });
+  return plain({ ok: true, auto_cancelled: autoCancelled, claimed: (due ?? []).length, sent, failed });
 });
