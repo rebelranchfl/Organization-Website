@@ -260,23 +260,48 @@
 .rb-warning { padding: .6rem .7rem; border: 1px solid var(--rb-line); background: #fff; font-size: .92rem; }
 .rb-gift { margin: .9rem 0 0; }
 .rb-gift a { color: var(--rb-paper); font-weight: 700; text-underline-offset: 3px; }
-/* 2026-12-26, DEC-039 to DEC-041: all-ages opening, three parts, slim closing row. */
-.rb-parts-lead{max-width:40rem;margin:0 0 28px;font-size:1.1rem}
-.rb-why h2{margin:0 0 14px;font-size:clamp(2.1rem,3.6vw,3.2rem);line-height:1.05}
-.rb-kicker{font-size:.875rem}
-.rb-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;border-top:1px solid var(--rb-line)}
-.rb-parts>div{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-content:start;padding:22px 0}
-.rb-parts img{grid-row:1/3;padding:6px;border-radius:12px;background:var(--rb-deep);width:52px;height:52px}
-.rb-parts h3{margin:0 0 4px;font:700 1.35rem/1.15 Georgia,"Times New Roman",serif}
+/* 2026-12-26, DEC-039 to DEC-041, DEC-049, DEC-050: all-ages page. Every section shares the .rb-shell left and right edges. */
+.rb-hero{min-height:0;background:var(--rb-paper-deep)}
+.rb-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center;padding:48px 0}
+.rb-hero-grid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.rb-hero h1{margin:0 0 18px;color:var(--rb-ink);font-size:clamp(2.8rem,5.6vw,5rem);line-height:1;text-align:left;text-shadow:none}
+.rb-hero p{max-width:34rem;margin:0 0 26px;font-size:1.15rem}
+.rb-why,.rb-small,.rb-ask,.rb-grow{padding:64px 0;border:0}
+.rb-small{background:var(--rb-paper-deep)}
+.rb-why h2,.rb-small h2,.rb-ask h2,.rb-grow h2{margin:0 0 18px;font:700 clamp(2.1rem,3.6vw,3.2rem)/1.05 Georgia,"Times New Roman",serif;text-align:left;text-wrap:balance}
+.rb-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 36px;margin:28px 0 0;padding:0;list-style:none}
+.rb-parts li{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center}
+.rb-parts img{width:76px;height:76px;padding:9px;border-radius:16px;background:var(--rb-deep)}
+.rb-parts h3{margin:0 0 2px;font:700 1.4rem/1.15 Georgia,"Times New Roman",serif}
 .rb-parts p{margin:0}
+.rb-small .rb-facts{display:block;margin:22px 0 0}
+.rb-small .rb-facts li{font-size:1.05rem}
+.rb-ask-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:56px;align-items:start}
+.rb-request fieldset{margin:0 0 24px;padding:0;border:0}
+.rb-request legend{margin-bottom:10px;padding:0;font-weight:800}
+.rb-who{display:flex;flex-wrap:wrap;gap:10px}.rb-who legend{float:left;width:100%}
+.rb-who label,.rb-topics label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.rb-who label{padding:0 20px 0 14px;border:1px solid var(--rb-line);border-radius:10px;background:#fffaf0;font-weight:700}
+.rb-topics label{padding:10px 0;border-top:1px solid var(--rb-line)}
+.rb-topics label:last-child{border-bottom:1px solid var(--rb-line)}
+.rb-topics strong{display:block;font-size:1.1rem}
+.rb-request input[type=radio],.rb-request input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--rb-rust)}
+.rb-who label:has(:checked){border-color:var(--rb-rust);box-shadow:inset 0 0 0 1px var(--rb-rust)}
+.rb-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.rb-fields label{font-weight:700}
+.rb-fields input{display:block;width:100%;min-height:48px;margin-top:6px;padding:0 12px;border:1px solid #8d7f5f;border-radius:8px;background:#fff;color:var(--rb-ink);font:inherit;font-weight:400}
+.rb-home-ed{padding-top:8px}
+.rb-home-ed h3{margin:0 0 10px;font:700 1.5rem/1.15 Georgia,"Times New Roman",serif}
+.rb-home-ed p{margin:0 0 12px;font-size:1rem}
+.rb-home-ed .rb-learning-links a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem}
+.rb-grow p{max-width:42rem;margin:0 0 24px;font-size:1.1rem}
+.rb-grow-actions{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:flex-start;margin:0}
+.rb-text-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.rb-print{min-height:44px;margin:0 0 14px;padding:0 16px;border:1px solid var(--rb-rust-dark);border-radius:8px;background:none;color:var(--rb-rust-dark);font:700 1rem inherit;cursor:pointer}
 .rb-closer-slim .rb-shell{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px;padding:22px 0}
 .rb-slim-links{display:flex;flex-wrap:wrap;gap:0 24px}
 .rb-slim-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .rb-closer-slim p{flex-basis:100%;margin:0;color:#e9dcc3;font-size:1rem}
-.rb-why{padding-bottom:20px}.rb-why+.rb-classes{padding-top:40px}
-@media(max-width:960px){.rb-parts{grid-template-columns:1fr}.rb-parts>div+div{border-top:1px solid var(--rb-line)}.rb-parts>div{padding:16px 0}}
-@media(max-width:700px){.rb-hero h1{position:static;margin:0 0 14px;color:var(--rb-ink);font-size:clamp(2.4rem,11vw,3.4rem);text-shadow:none}.rb-hero-picture{aspect-ratio:4/3}.rb-closer-slim .rb-shell{justify-content:center;text-align:center}.rb-closer-slim .rb-button{width:100%}}
-.rb-visit{max-width:44rem;margin:48px auto 0;padding-top:36px;border-top:1px solid var(--rb-line);text-align:center}
-.rb-visit h3{margin:0 0 10px;font:700 clamp(1.6rem,2.6vw,2.2rem)/1.1 Georgia,"Times New Roman",serif}
-.rb-visit p{margin:0 0 18px;font-size:1.05rem}
-.rb-visit .rb-visit-note{margin:12px 0 0;font-size:1rem}
+@media(max-width:960px){.rb-hero-grid{gap:28px}.rb-parts{grid-template-columns:1fr;gap:18px}.rb-ask-grid{grid-template-columns:1fr;gap:32px}.rb-home-ed{padding-top:28px;border-top:1px solid var(--rb-line)}}
+@media(max-width:700px){.rb-hero-grid{grid-template-columns:minmax(0,1fr);gap:22px;padding:0 0 36px}.rb-hero-grid img{order:-1;width:100vw;max-width:none;margin-left:-14px;border-radius:0;aspect-ratio:3/2}.rb-hero h1{position:static;font-size:clamp(2.6rem,12vw,3.6rem)}.rb-hero .rb-button,.rb-request .rb-button,.rb-grow .rb-button,.rb-closer-slim .rb-button{width:100%}.rb-why,.rb-small,.rb-ask,.rb-grow{padding:40px 0}.rb-small .rb-split-img{display:block;aspect-ratio:16/10}.rb-fields{grid-template-columns:1fr}.rb-who{gap:8px}.rb-who label{padding:0 14px 0 10px;gap:8px}}
+@media print{body.rb-printing>*:not(main):not(dialog),body.rb-printing main,.rb-print,.rb-learning-dialog .rb-learning-links,dialog form[method=dialog]{display:none!important}body.rb-printing dialog[open]{position:static;max-width:none;max-height:none;width:auto;border:0;box-shadow:none;overflow:visible}}
