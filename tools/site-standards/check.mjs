@@ -83,6 +83,9 @@ function measure(phone) {
       const s = getComputedStyle(box);
       if (!/^(grid|flex)$/.test(s.display) || !shown(box) || box.getBoundingClientRect().width < 700) continue;
       const centered = s.alignItems === 'center';
+      // A banner with only its buttons centered beside the words is a normal layout, not an empty column.
+      const onlyButtons = (e) => { const c = e.cloneNode(true); c.querySelectorAll('a, button').forEach((x) => x.remove()); return !!e.querySelector('a, button') && !c.textContent.trim() && !c.querySelector('img, picture, video, svg'); };
+      if (centered && [...box.children].some((c) => shown(c) && onlyButtons(c))) continue;
       const columns = new Map();
       for (const child of box.children) {
         if (!shown(child) || /^(absolute|fixed)$/.test(getComputedStyle(child).position)) continue;
