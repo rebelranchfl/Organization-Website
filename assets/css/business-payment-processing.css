@@ -200,6 +200,7 @@ body.business-payment-page {
   .pp-outcome-card { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(14rem, .92fr); align-items: stretch; }
   .pp-outcome-card img { height: 100%; min-height: 19rem; aspect-ratio: auto; }
   .pp-outcome-card > div { align-self: center; }
+  .business-payment-page .pp-outcome-card h2 { font-size: 1.45rem !important; }
 }
 
 @media (max-width: 600px) {

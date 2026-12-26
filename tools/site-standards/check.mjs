@@ -64,6 +64,43 @@ function measure(phone) {
     const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('');
     if ((/\$\d/.test(own) || e.matches('a[href*="book.html?type="]')) && !e.closest('[data-offer], script, style')) out.offers.push(`${name(e)} "${own.trim().slice(0, 40)}"`);
   }
+  // Two columns side by side where one stops far above the other leave a big empty space (L10).
+  out.gaps = [];
+  if (!phone) {
+    const filled = (e) => { const s = getComputedStyle(e); return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || parseFloat(s.borderTopWidth) > 0; };
+    const extent = (e) => {
+      if (filled(e) || /^(IMG|PICTURE|VIDEO|SVG|INPUT|SELECT|TEXTAREA|BUTTON|IFRAME)$/i.test(e.tagName)) { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }
+      let top = Infinity; let bottom = -Infinity;
+      for (const node of e.childNodes) {
+        let part = null;
+        if (node.nodeType === 3 && node.nodeValue.trim()) { const range = document.createRange(); range.selectNodeContents(node); const r = range.getBoundingClientRect(); part = [r.top, r.bottom]; }
+        else if (node.nodeType === 1 && shown(node)) part = extent(node);
+        if (part) { top = Math.min(top, part[0]); bottom = Math.max(bottom, part[1]); }
+      }
+      return [top, bottom];
+    };
+    for (const box of document.querySelectorAll('main *')) {
+      const s = getComputedStyle(box);
+      if (!/^(grid|flex)$/.test(s.display) || !shown(box) || box.getBoundingClientRect().width < 700) continue;
+      if (s.alignItems === 'center') continue; // centered against the taller side on purpose
+      const columns = new Map();
+      for (const child of box.children) {
+        if (!shown(child) || /^(absolute|fixed)$/.test(getComputedStyle(child).position)) continue;
+        if (child.getBoundingClientRect().width > box.getBoundingClientRect().width * 0.7) continue; // a full-width row
+        const left = Math.round(child.getBoundingClientRect().left / 8);
+        const [top, bottom] = extent(child);
+        const was = columns.get(left) || [Infinity, -Infinity];
+        columns.set(left, [Math.min(was[0], top), Math.max(was[1], bottom)]);
+      }
+      if (columns.size !== 2) continue;
+      const [a, b] = [...columns.values()];
+      // The two must really sit side by side, and each must hold something.
+      if (![a, b].every((c) => Number.isFinite(c[0])) || a[1] < b[0] || b[1] < a[0]) continue;
+      const [short, tall] = a[1] - a[0] < b[1] - b[0] ? [a, b] : [b, a];
+      const empty = Math.max(tall[1] - short[1], short[0] - tall[0]);
+      if (empty > 240 && short[1] - short[0] < (tall[1] - tall[0]) * 0.6) out.gaps.push(`${name(box)} ${Math.round(empty)}px empty`);
+    }
+  }
   out.h1 = [...document.querySelectorAll('h1')].filter(shown).length;
   out.text = document.body.innerText;
   out.title = document.title.trim();
@@ -110,6 +147,7 @@ async function checkPage(browser, base, page) {
     m.body.forEach((x) => found.L2.add(x));
     m.taps.forEach((x, i) => found.L3.add(`${i}: ${x}`));
     m.pills.forEach((x) => found.L4.add(x));
+    m.gaps.forEach((x, i) => found.L10.add(`${i}: ${x}`));
     weight = Math.max(weight, bytes);
     await tab.evaluate(axeSource);
     const problems = await tab.evaluate(async () => {

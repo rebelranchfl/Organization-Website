@@ -23,6 +23,7 @@
  },
  "align-interest": {
   "A3": 3,
+  "L10": 1,
   "V2": 36
  },
  "auth-confirm": {
@@ -67,6 +68,7 @@
   "V2": 292
  },
  "business-request": {
+  "L10": 1,
   "L3": 1,
   "V2": 163
  },

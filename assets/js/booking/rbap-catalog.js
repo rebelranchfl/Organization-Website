@@ -74,6 +74,9 @@ export function applyCatalog(cat) {
   const intro = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 1)).map((o) => o.price_cents);
   if (intro.length) for (const node of document.querySelectorAll('[data-rbap-from-price]')) node.textContent = money(Math.min(...intro));
 
+  const course = cat.subjects.flatMap((s) => s.offerings.filter((o) => o.sessions === 4)).map((o) => o.price_cents);
+  if (course.length) for (const node of document.querySelectorAll('[data-rbap-course-price]')) node.textContent = money(Math.min(...course));
+
   const st = cat.settings;
   if (st.picnic_active) {
     const price = `${money(st.picnic_base_cents)} per group (up to ${st.picnic_included_guests} guests)`

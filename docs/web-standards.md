@@ -33,6 +33,7 @@ Each rule has a number, a limit you can measure, and how it is checked. **Auto**
 | L7 | Design for the phone first; the layout adjusts by itself to every screen from 320 to 1920px. Large screens may show more detail | Owner, DEC-041 | By eye, plus A2 |
 | L8 | Do not overwhelm: one main next step per section, and no long rows of equal choices | Owner, DEC-041; NN/g heuristic 8 | By eye |
 | L9 | One left edge and one right edge for every section on a page. Headings and text line up on the left edge, and grids and pictures reach the right edge. Center only a short stand-alone message, such as a giving box or a coming-soon notice | Owner, DEC-050 | By eye |
+| L10 | No big empty gap: when two columns sit side by side, both are filled to about the same height. With nothing to put in the second column, use one column | Owner, DEC-050 | Auto (over 240px empty) |
 | L6 | On phones, two or more cards in a group use the shared carousel | Owner, `rrm-visual-rules.md` | By eye |
 
 ### Search (Google Search Essentials)
