@@ -325,3 +325,14 @@ body.rrm-centered-titles main .section-title { max-width: none; margin-inline: a
   body.rrm-centered-titles main :is(h1, h2),
   body.rrm-centered-titles main .hero :is(.kicker, .lead, .hero-lead) { max-width: none; margin-inline: auto; text-align: center; }
 }
+
+/* Phone order for a section with a picture (docs/web-standards.md L14, DEC-056): title, picture, words, button.
+   Markup: <div class="… rrm-media"><div>title, words, button</div><img></div>. Computers keep the two columns. */
+@media (max-width: 850px) {
+  .rrm-media { display: flex !important; flex-direction: column; align-items: stretch; gap: 0 !important; }
+  .rrm-media > div { display: contents; }
+  .rrm-media > div > * { order: 3; box-sizing: border-box; width: 100%; }
+  .rrm-media .kicker { order: 0; }
+  .rrm-media :is(h1, h2) { order: 1; }
+  .rrm-media > img { order: 2; align-self: center; margin-block: 1rem 1.5rem !important; }
+}

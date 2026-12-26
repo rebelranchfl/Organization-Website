@@ -91,7 +91,7 @@ Every RRM public page must adapt automatically to any screen size, and keep adap
 
 - **Mobile card rule (owner decision 2026-12-23):** on a phone, any group of two or more cards side by side (choices, offerings, programs, skills, steps) must use the shared carousel. Cards are never stacked one under another on phones. This keeps phone pages short.
 
-- **Phone:** about one card (≈85% of the screen width) shows at a time, with the edge of the next card visible so visitors can tell there is more. Cards snap into place when swiped (`scroll-snap`).
+- **Phone (owner decision 2026-12-26, DEC-056):** one full card shows at a time, centered, with the same space on both sides and no slice of the next card. The arrows under the cards show there is more. Cards snap to the center when swiped (`scroll-snap`).
 - **Tablet:** about two and a half cards show.
 - **Desktop:** when the cards fit, show them all in a grid with no sliding. When they do not fit, show previous/next arrow buttons; arrows hide or disable at the ends.
 - Card width is set by the screen width and recalculates live as the window changes size (see Responsive behavior). Never fixed card widths.

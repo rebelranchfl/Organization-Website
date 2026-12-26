@@ -338,3 +338,5 @@ main>section:not(.rb-hero){position:relative}
 main>section:not(.rb-hero)::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:4px;background:linear-gradient(90deg,transparent,#ef9f27,transparent) center top/min(10rem,28vw) 4px no-repeat,linear-gradient(#d39a48,#d39a48) center top/100% 1px no-repeat}
 @media(max-width:700px){.rb-home-ed{padding:40px 0}}
 @media(min-width:961px){.rb-topics{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.rb-topics label{align-items:flex-start;border-bottom:0!important}.rb-topics legend{grid-column:1/-1}}
+/* Phone order (docs/web-standards.md L14, DEC-056): title, picture, words, button. */
+@media(max-width:700px){.rb-media{display:flex!important;flex-direction:column;gap:0!important}.rb-media>div{display:contents}.rb-media>div>*{order:3;width:100%}.rb-media :is(h1,h2){order:1}.rb-media>img{order:2!important;margin-block:6px 22px!important}.rb-hero-grid{padding-top:32px!important}.rb-hero-grid>img{align-self:stretch;width:calc(100% + 28px)!important;height:auto!important;margin-inline:-14px!important}.rb-media .rb-facts{margin-inline:0!important}}

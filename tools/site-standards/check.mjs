@@ -136,6 +136,8 @@ function measure(phone) {
   return out;
 }
 
+// Programs with their own title styles (owner, DEC-056); L13 is for RRM's own pages.
+const OWN_STYLE = /^(creation|business|academy|rebel-ranch-academy|marketplace)/;
 const OFFER_PAGES = new Set(['experiences', 'roots-boots-animal-poops', 'small-space-growing', 'rebel-ranch-academy', 'index', 'programs']);
 
 async function checkPage(browser, base, page) {
@@ -174,7 +176,7 @@ async function checkPage(browser, base, page) {
     m.taps.forEach((x, i) => found.L3.add(`${i}: ${x}`));
     m.pills.forEach((x) => found.L4.add(x));
     m.blends.forEach((x) => found.L12.add(x));
-    m.twoTone.forEach((x) => found.L13.add(x));
+    if (!OWN_STYLE.test(page)) m.twoTone.forEach((x) => found.L13.add(x));
     m.gaps.forEach((x, i) => found.L10.add(`${i}: ${x}`));
     weight = Math.max(weight, bytes);
     await tab.evaluate(axeSource);
