@@ -48,8 +48,8 @@ body.business-visibility-page {
 .bv-section-number { margin-bottom: .3rem; color: var(--bv-cyan); font-size: clamp(.875rem, 2vw, 1rem); letter-spacing: .03em; }
 
 .bv-button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .7rem 1rem; border: 2px solid transparent; border-radius: .4rem; font-size: 1rem; font-weight: 900; line-height: 1.15; text-align: center; text-decoration: none; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
-.bv-button-primary { color: #fff; background: var(--bv-orange); box-shadow: 0 10px 24px rgba(255, 101, 0, .28); }
-.bv-button-primary:hover { color: #fff; background: #ff7922; transform: translateY(-2px); }
+.bv-button-primary { color: #fff; background: #c24d00; box-shadow: 0 10px 24px rgba(255, 101, 0, .28); }
+.bv-button-primary:hover { color: #fff; background: #a84200; transform: translateY(-2px); }
 .bv-button:focus-visible,
 .bv-channel:focus-visible,
 .bv-text-link:focus-visible,
@@ -205,6 +205,7 @@ body.business-visibility-page {
 .bv-secondary-link { display: block; width: fit-content; margin-top: .5rem; color: var(--bv-muted); font-size: .875rem; font-weight: 800; text-underline-offset: .18rem; }
 
 @media (max-width: 600px) {
+  .business-visibility-page { --rrm-header-space: 55.4px; }
   .business-visibility-page .rrm-public-nav { min-height: 3.4rem; }
   .business-visibility-page .rrm-public-brand { gap: .45rem; }
   .business-visibility-page .rrm-public-brand img { width: 2rem; height: 2rem; }

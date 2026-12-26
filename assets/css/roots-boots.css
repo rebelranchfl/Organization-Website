@@ -276,3 +276,7 @@
 .rb-why{padding-bottom:20px}.rb-why+.rb-classes{padding-top:40px}
 @media(max-width:960px){.rb-parts{grid-template-columns:1fr}.rb-parts>div+div{border-top:1px solid var(--rb-line)}.rb-parts>div{padding:16px 0}}
 @media(max-width:700px){.rb-hero h1{position:static;margin:0 0 14px;color:var(--rb-ink);font-size:clamp(2.4rem,11vw,3.4rem);text-shadow:none}.rb-hero-picture{aspect-ratio:4/3}.rb-closer-slim .rb-shell{justify-content:center;text-align:center}.rb-closer-slim .rb-button{width:100%}}
+.rb-visit{max-width:44rem;margin:48px auto 0;padding-top:36px;border-top:1px solid var(--rb-line);text-align:center}
+.rb-visit h3{margin:0 0 10px;font:700 clamp(1.6rem,2.6vw,2.2rem)/1.1 Georgia,"Times New Roman",serif}
+.rb-visit p{margin:0 0 18px;font-size:1.05rem}
+.rb-visit .rb-visit-note{margin:12px 0 0;font-size:1rem}

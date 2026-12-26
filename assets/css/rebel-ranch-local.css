@@ -27,7 +27,7 @@ body.rrl-page{font-size:16px;line-height:1.65}.rrl-shell{width:min(1160px,92vw)}
 /* Marketplace homepage correction: program identity stays RRL; navigation,
    mobile composition, and the organization footer stay connected to RRM. */
 .rrl-menu-toggle,.rrl-mobile-account,.rrl-door-summary,.rrl-hero-media{display:none}
-.rrl-choice-heading{margin-bottom:2rem}.rrl-choice-heading>div>span{display:block;margin-bottom:.5rem;color:var(--rust);font-size:.8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.rrl-choice-heading h2{margin:0;color:var(--olive);font:800 clamp(2.15rem,5vw,4rem)/1.08 Georgia,'Times New Roman',serif}
+.rrl-choice-heading{margin-bottom:2rem}.rrl-choice-heading>div>span{display:block;margin-bottom:.5rem;color:var(--rust-2);font-size:.8rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}.rrl-choice-heading h2{margin:0;color:var(--olive);font:800 clamp(2.15rem,5vw,4rem)/1.08 Georgia,'Times New Roman',serif}
 .rrl-door-detail{display:contents}.rrl-door-copy button{padding:0;border:0;background:transparent;color:var(--olive);font-size:1rem;font-weight:900;cursor:pointer}.rrl-door-copy button:hover,.rrl-door-copy button:focus-visible{color:var(--rust)}
 .rrl-why-grid{grid-template-columns:repeat(3,1fr)}
 .rrl-seller-cta{grid-template-columns:1fr auto;min-height:0}.rrl-cta-action a{border-radius:.55rem}

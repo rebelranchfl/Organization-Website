@@ -307,7 +307,10 @@ import { buildCatalog, resolveType } from './assets/js/merch-taxonomy.js?v=20260
     if (c.logo_url) {
       const img = document.createElement('img');
       img.className = 'collection-card-image';
-      img.src = c.logo_url;
+      // Use the light copy of a site logo when there is one; fall back to the original.
+      const light = /^assets\/.*\.(png|jpe?g)$/i.test(c.logo_url) ? c.logo_url.replace(/\.\w+$/, '-web.webp') : c.logo_url;
+      img.onerror = () => { img.onerror = null; img.src = c.logo_url; };
+      img.src = light;
       img.alt = '';
       button.appendChild(img);
     }

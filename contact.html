@@ -1139,11 +1139,13 @@ footer .ftag{color:var(--gold2);font-weight:800;letter-spacing:.18em;text-transf
       <script>
       // A program page can send people here with ?about=<topic>.
       (() => {
-        const about = (new URLSearchParams(location.search).get("about") || "").slice(0, 80);
+        const params = new URLSearchParams(location.search);
+        const about = (params.get("about") || "").slice(0, 80);
         if (!about) return;
         const form = document.querySelector(".contact-form");
         form.reason.value = "Class or Program Information";
         form.message.value = `I would like more information about ${about}.`;
+        if (params.has("visit")) form.message.value = `I would like to schedule a visit: ${about}.\n\nWhat I want to learn: \nDays and times that work for me: \nHow many people (4 at most): `;
         form._subject.value = `Information request: ${about}`;
         form.scrollIntoView();
       })();

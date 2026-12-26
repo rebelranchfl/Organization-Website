@@ -313,3 +313,7 @@ body.rrm-phase-one .contact-card {
 .rrm-choice-card__note { margin: 0 0 4px; color: #D7D1B3; font-size: 1rem; }
 .rrm-choice-card > :nth-last-child(2) { margin-bottom: 20px; }
 .rrm-choice-card > :is(.button, .btn):last-child { margin-top: auto; align-self: stretch; }
+
+/* The shared header is added by public-shell.js as the first thing in the body. Until then, keep its place so the page does not jump. */
+body:has(>main:first-child) { padding-top:var(--rrm-header-space,74.6px) !important; }
+@media(max-width:900px){ body:has(>main:first-child) { padding-top:var(--rrm-header-space,83.4px) !important; } }
