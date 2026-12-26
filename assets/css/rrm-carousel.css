@@ -11,7 +11,7 @@
        <button class="rrm-carousel__btn" data-dir="1" aria-label="Next">…</button>
      </div>
    </div>
-   Phone: one card ≈85% wide, next card peeks in. Tablet: ≈2.5 cards. Desktop (≥1024px) with
+   Phone: one full card at a time, centered (owner decision 2026-12-26, DEC-056). Tablet: ≈2.5 cards. Desktop (≥1024px) with
    data-desktop="grid": every card shows in a grid, no sliding. Widths follow the window live. */
 
 .rrm-carousel { --carousel-gap: 16px; position: relative; min-width: 0; }
@@ -19,7 +19,7 @@
 .rrm-carousel__track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 85%;
+  grid-auto-columns: 100%;
   gap: var(--carousel-gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -30,9 +30,10 @@
   scrollbar-width: none;
 }
 .rrm-carousel__track::-webkit-scrollbar { display: none; }
-.rrm-carousel__track > * { scroll-snap-align: start; min-width: 0; height: 100%; }
+.rrm-carousel__track > * { scroll-snap-align: center; min-width: 0; height: 100%; }
 
 @media (min-width: 600px) {
+  .rrm-carousel__track > * { scroll-snap-align: start; }
   .rrm-carousel__track { grid-auto-columns: calc((100% - 2 * var(--carousel-gap)) / 2.5); }
 }
 

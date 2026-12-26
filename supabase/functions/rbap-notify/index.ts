@@ -26,9 +26,9 @@ const DEFAULTS: Record<string, string> = {
   email_signoff: "See you at the ranch! Rebel Ranch Ministries",
   email_received_subject: "We received your request (your date is held)",
   email_received_text: "Thank you, {name}! We received your request and your date is held for you while we confirm. We’ll email you shortly.",
-  email_confirmed_subject: "You’re confirmed at Rebel Ranch",
+  email_confirmed_subject: "You’re confirmed at Rebel Ranch Ministries",
   email_confirmed_text: "Great news, {name}! You’re confirmed. Here are your details:",
-  email_declined_subject: "About your Rebel Ranch request",
+  email_declined_subject: "About your Rebel Ranch Ministries request",
   email_declined_text: "Thank you for your request, {name}. Unfortunately we can’t make the date below work. Please choose another date that suits you:",
 };
 

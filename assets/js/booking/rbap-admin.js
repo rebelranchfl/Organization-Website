@@ -796,6 +796,8 @@ export function registerRbapAdmin(ctx) {
     b.textContent = n ? String(n) : '';
     b.setAttribute('aria-label', n ? `${n} need${n === 1 ? 's' : ''} your attention` : '');
   }
+  // One sign-up list (rbap_waitlist): what each kind means.
+  const SIGNUP_NAMES = { course: 'Class dates', picnic: 'Private Picnic', join: 'Join the Rebellion', visits: 'New experiences', 'local-buy': 'RRM Local: looking for', 'local-sell': 'RRM Local: wants to sell', program: 'Program request' };
   const countNeeds = (n) => n.unpaid.length + n.pending.length + n.onClosed.length + n.emailProblems.length + n.waitlist.length;
   async function updateBadges(needs = null) {
     try {
@@ -850,8 +852,10 @@ export function registerRbapAdmin(ctx) {
     }
     if (n.waitlist.length) {
       sections.push(el('div', { class: 'needs-section' },
-        el('h3', {}, `Waitlist (${n.waitlist.length})`),
-        el('p', { class: 'muted' }, 'Families who wanted a date that was booked. Email them when a date opens, then mark them handled.'),
+        el('h3', {}, `Sign-up list (${n.waitlist.length})`),
+        el('p', {}, Object.entries(n.waitlist.reduce((all, w) => { const k = SIGNUP_NAMES[w.kind] || w.kind; all[k] = (all[k] || 0) + 1; return all; }, {}))
+          .map(([what, count]) => `${what}: ${count}`).join(' · ')),
+        el('p', { class: 'muted' }, 'Everyone who signed up on the website and what they want. Email them when it opens, then mark them handled.'),
         el('ul', { class: 'needs-list' }, ...n.waitlist.map((w) => {
           const done = el('button', { class: 'btn', type: 'button' }, 'Mark handled');
           done.addEventListener('click', async () => {
@@ -861,7 +865,7 @@ export function registerRbapAdmin(ctx) {
             await renderers.needs();
             msg(`${w.name} marked handled.`, 'success');
           });
-          return el('li', {}, el('strong', {}, w.name), ` · ${w.email} · ${w.kind === 'picnic' ? 'Private Picnic' : (w.offering_label || 'Class')} · wants: ${w.wanted} · `,
+          return el('li', {}, el('strong', {}, w.name), ` · ${w.email} · ${SIGNUP_NAMES[w.kind] || w.kind}${w.offering_label ? ': ' + w.offering_label : ''} · wants: ${w.wanted} · `,
             el('span', { class: 'muted' }, new Intl.DateTimeFormat('en-US', { timeZone: tz(), dateStyle: 'medium' }).format(new Date(w.created_at))), ' ', done);
         }))));
     }

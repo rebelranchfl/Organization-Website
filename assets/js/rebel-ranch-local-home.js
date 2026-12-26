@@ -1,6 +1,7 @@
 import {supabase} from './supabase-client.js';
 
 const state={sellers:[],categories:[],regions:[],filter:'all',term:'',categoryId:'',categoriesExpanded:false};
+const OWN_LISTING=/^faith,? family (&|and) nature church/i; // our own listing is shown, not counted
 const $=id=>document.getElementById(id);
 const esc=(v='')=>{const d=document.createElement('div');d.textContent=String(v??'');return d.innerHTML};
 const initials=name=>(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]?.toUpperCase()).join('')||'?';
@@ -41,7 +42,7 @@ function inviteAskPhrase(){
 async function shareLink(text){
   const url=location.href.split('#')[0].split('?')[0];
   if(navigator.share){
-    try{await navigator.share({title:'Rebel Ranch Local',text,url});return false}
+    try{await navigator.share({title:'RRM Local',text,url});return false}
     catch(e){return false}
   }
   try{await navigator.clipboard.writeText(`${text} ${url}`);return true}
@@ -68,8 +69,15 @@ function renderSellers(){
   const rows=state.sellers.filter(sp=>matchDoor(sp,state.filter)&&matchesSearch(sp)&&matchesCategory(sp));
   if(!rows.length){
     const label=activeFilterLabel();
-    const shareText=`I'd love to see this on Rebel Ranch Local — know anyone who ${inviteAskPhrase()}?`;
-    grid.innerHTML=`<div class="rrl-empty"><strong>No sellers yet${label?` for ${esc(label)}`:''}.</strong><p>Know someone who sells this? Send them an invite.</p><button type="button" class="rrl-invite-link" data-share-text="${esc(shareText)}">Send an invite →</button></div>`;
+    const shareText=`I'd love to see this on RRM Local — know anyone who ${inviteAskPhrase()}?`;
+    grid.innerHTML=`<div class="rrl-empty"><strong>Coming soon${label?` in ${esc(label)}`:''}.</strong>
+      <form class="rrl-want" action="https://formspree.io/f/xnjrqydq" method="POST" data-signup="local-buy" data-signup-label="${esc(label||'Any category')}" data-success-title="Got it." data-success-text="We’ll email you when it’s on RRM Local.">
+        <input type="hidden" name="form_type" value="RRM Local: looking for"><input type="hidden" name="_subject" value="RRM Local: looking for something"><input type="hidden" name="category" value="${esc(label||'Any category')}">
+        <label>What are you looking for? <input name="wanted" type="text" maxlength="300" value="${esc(state.term)}" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <button type="submit">Tell me when it’s here</button>
+      </form>
+      <p><a class="rrl-sell-link" href="marketplace-seller-dashboard.html">I sell this</a></p><button type="button" class="rrl-invite-link" data-share-text="${esc(shareText)}">Send an invite →</button></div>`;
     bindShareButtons();
     return;
   }
@@ -117,6 +125,7 @@ async function init(){
   renderCategories();
   renderSellers();
   const status=$('rrl-live-status');
-  if(status){status.textContent=error?'Marketplace listings are temporarily unavailable.':state.sellers.length?`${state.sellers.length} local listing${state.sellers.length===1?'':'s'} currently available.`:'Founding sellers are being added now.'}
+  const others=state.sellers.filter(x=>!OWN_LISTING.test(x.business_name)).length;
+  if(status){status.textContent=error?'Marketplace listings are temporarily unavailable.':others?`${others} local listing${others===1?'':'s'} currently available.`:'Founding sellers are being added now.'}
 }
 init();

@@ -1,1 +1,4 @@
 supabase/.temp/
+tools/site-standards/node_modules/
+tools/site-standards/results.json
+tools/site-standards/speed-results.json

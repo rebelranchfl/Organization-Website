@@ -1,0 +1,89 @@
+# AI-Agent: Claude (claude-opus-5-6) · Session: Audit public website against standards (2026-12-26)
+# Rules: docs/web-standards.md
+name: Public site standards
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "0 11 * * 1" # Mondays, 6 or 7 AM Eastern
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-standards-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tools/site-standards
+
+jobs:
+  standards:
+    name: Website standards
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The baseline may only go down
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git show "$BASE:tools/site-standards/baseline.json" > /tmp/main-baseline.json 2>/dev/null || echo '{}' > /tmp/main-baseline.json
+          node ratchet.mjs /tmp/main-baseline.json
+      - name: Check every public page
+        run: node check.mjs
+
+  speed:
+    name: Website speed
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Mobile speed of every public page
+        run: node speed.mjs
+
+  weekly:
+    name: Weekly check of the live website
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Check the live site
+        id: check
+        continue-on-error: true
+        run: node check.mjs --live
+      - name: Speed of the live site
+        id: speed
+        continue-on-error: true
+        run: node speed.mjs --live
+      - name: Write the results to the back office list
+        env:
+          WEB_STANDARDS_TOKEN: ${{ secrets.WEB_STANDARDS_TOKEN }}
+        run: node report.mjs
+      - name: Show a failed run when something got worse
+        if: steps.check.outcome == 'failure' || steps.speed.outcome == 'failure'
+        run: exit 1

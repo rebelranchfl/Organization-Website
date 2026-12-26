@@ -26,7 +26,7 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Primary headings use cream `#F0EDD8`.
 - Body text on green surfaces uses `#D7D1B3`.
 - Small labels and approved highlights use bright gold `#EF9F27`.
-- Responsible Rebellion headline accents and red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
+- Titles are one color (owner, 2026-12-26, DEC-055). Red action buttons use the single approved red `#7A1E1E`. Do not substitute lighter, pinker, darker, or gradient red variants.
 - Do not introduce another surface color or gradient without approval.
 
 ## Hero
@@ -55,15 +55,17 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Cards are reserved for services, paths, programs, and real choices.
 - Approved RRM card and form surfaces use `linear-gradient(180deg, #1D4024 0%, #122A18 100%)`.
 - Standard card structure remains a `1px solid #284A29` border, a `3px` `#C17F24` to `#97C459` top accent, `20px` corners, and `24px` padding.
-- Form-specific borders, corner radii, fields, and spacing remain as established unless separately approved; only the form surface uses the standard fade.
+- RRM forms use one shared style, `rrm-form-card` and `rrm-form` in `assets/css/public-surface.css` (owner, 2026-12-26, DEC-058). Long forms show one short step at a time with `data-steps` and `assets/js/rrm-step-form.js`. Program-branded pages keep their own form colors.
 - All approved RRM cards use the same surface fade unless an owner-approved program-specific rule explicitly says otherwise.
 - Card-shadow treatment is intentionally deferred pending visual review; do not change it as part of this standard.
 
 ### Card content standard (owner decision 2026-12-20)
 
+Everything inside a card is centered: mark, title, words, and button (owner, 2026-12-26, DEC-060).
+
 Cards that sit side by side as choices (paths, programs, offerings) must be built the same way. A card that is missing a part, or adds an extra part, fails.
 
-1. **Mark** — the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).
+1. **Mark** — on the home page's Find Your Path row, always the RRM icon, never a program logo (owner, 2026-12-26, DEC-058). Elsewhere, the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).
 2. **Title** — short, using the card heading size.
 3. **One-line description — required on every card.** One sentence, about 15 words or fewer. No card in a row may be missing it.
 4. **One action button** — its label says what happens next and does not repeat the title (for example "See Experiences", not a second "Catch a Break").
@@ -91,7 +93,7 @@ Every RRM public page must adapt automatically to any screen size, and keep adap
 
 - **Mobile card rule (owner decision 2026-12-23):** on a phone, any group of two or more cards side by side (choices, offerings, programs, skills, steps) must use the shared carousel. Cards are never stacked one under another on phones. This keeps phone pages short.
 
-- **Phone:** about one card (≈85% of the screen width) shows at a time, with the edge of the next card visible so visitors can tell there is more. Cards snap into place when swiped (`scroll-snap`).
+- **Phone (owner decision 2026-12-26, DEC-056):** one full card shows at a time, centered, with the same space on both sides and no slice of the next card. The arrows under the cards show there is more. Cards snap to the center when swiped (`scroll-snap`).
 - **Tablet:** about two and a half cards show.
 - **Desktop:** when the cards fit, show them all in a grid with no sliding. When they do not fit, show previous/next arrow buttons; arrows hide or disable at the ends.
 - Card width is set by the screen width and recalculates live as the window changes size (see Responsive behavior). Never fixed card widths.
@@ -166,6 +168,7 @@ The approved symbol assignments and filenames are listed in [`rrm-icon-inventory
 - Every major content section after the hero uses this same padding above and below. Do not add separate section margins, extra internal vertical padding, or one-off spacing overrides.
 - Every major section handoff after the hero uses the approved full-width green divider with its centered gold accent.
 - Section-heading-to-content spacing: `clamp(2rem, 4vw, 3.25rem)`.
+- **Balanced columns (owner, DEC-057):** on computers, side-by-side columns are about the same height. A small picture with a lot of words is stacked instead: centered title, picture, then the words in two columns (`rrm-media--stacked`).
 - Card grid gap: `18px`; two-column gap: `20px`; card padding: `24px`.
 
 ## Locked public typography

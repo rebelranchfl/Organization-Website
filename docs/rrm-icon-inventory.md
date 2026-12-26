@@ -50,6 +50,19 @@ The icon circle does not imply interaction. The surrounding card, row, or button
 | Local Goods | Storefront | `partnership-local-goods.svg` |
 | Opportunities | Open door with outward arrow | `partnership-opportunities.svg` |
 
+### Giving page: where donations go
+
+All six use the complete disk file at the same size.
+
+| Place | Symbol | File |
+|---|---|---|
+| Professional Expertise | Person teaching at a board | `partnership-educators.svg` |
+| Program Access | Open door with outward arrow | `partnership-opportunities.svg` |
+| Technology & Communication | Laptop with speech bubble | `giving-technology.svg` |
+| Animal Care | Paw with heart | `giving-animal-care.svg` |
+| Food & Community Support | Storefront | `partnership-local-goods.svg` |
+| Infrastructure & Supplies | Hand supporting a gear | `partnership-service-providers.svg` |
+
 ### Interface controls
 
 | Control | Approved symbol | File |

@@ -1,40 +1,122 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Partner With Us | Rebel Ranch Ministries</title>
-  <meta name="description" content="Partner with Rebel Ranch Ministries — bring a skill, resource, product, or service to help support or grow our mission and the Marketplace.">
-  <style>
-    :root{--ink:#f0edd8;--muted:#d0cab0;--green:#4a7c59;--gold:#c17f24;--gold-bright:#ef9f27;--dark:#050806;--panel:#0b1710}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top left,#152a18 0,#07120a 35%,#050b06 100%);color:var(--ink);font-family:Arial,Helvetica,sans-serif;line-height:1.5}a{color:inherit;text-decoration:none}.site-header{position:sticky;top:0;z-index:10;background:rgba(5,8,6,.98);border-bottom:1px solid #1e3a20}.site-nav{width:min(1160px,92vw);min-height:5.15rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1.25rem}.brand{display:flex;align-items:center;gap:.8rem}.brand img{width:3.2rem;height:3.2rem;object-fit:contain}.brand strong,.brand small{display:block}.brand strong{font-size:1rem;line-height:1.05}.brand small{margin-top:.2rem;color:var(--gold-bright);font-size:.72rem;font-weight:700}.nav-menu{display:flex;align-items:center;gap:1.25rem;color:#c9c5a7;font-size:.9rem;font-weight:700}.nav-menu a:hover{color:var(--gold-bright)}.nav-menu .contact{padding:.68rem .95rem;border-radius:999px;background:linear-gradient(135deg,#c17f24,#7b4b13);color:#fff7de}main{width:min(860px,92vw);margin:auto;padding:68px 0 64px}.eyebrow{color:var(--gold-bright);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}h1{font-size:clamp(38px,6vw,64px);line-height:1;margin:10px 0 18px}p{color:var(--muted)}.intro{max-width:720px;font-size:18px}.form-card{margin-top:30px;padding:28px;border:1px solid var(--green);border-radius:22px;background:linear-gradient(180deg,#102315,#0a160d)}form{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}label{display:grid;gap:7px;color:var(--ink);font-weight:700}label.full{grid-column:1/-1}input,select,textarea{width:100%;padding:12px;border:1px solid #385d33;border-radius:10px;background:#07120a;color:var(--ink);font:inherit}textarea{min-height:140px;resize:vertical}.check{grid-column:1/-1;display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-weight:400}.check input{width:auto;margin-top:4px}.btn{justify-self:start;padding:14px 19px;border:1px solid var(--gold);border-radius:999px;background:linear-gradient(135deg,#c17f24,#7b4b13);color:#fff7de;font-weight:800;font:inherit;cursor:pointer}.site-footer{padding:24px 0;background:var(--dark);border-top:1px solid #1d321e;text-align:center;color:#88836d;font-size:13px}.footer-inner{width:min(1160px,92vw);margin:auto}.footer-top{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:12px}.footer-brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:900;letter-spacing:.06em;text-transform:uppercase}.footer-brand img{width:42px;height:42px;object-fit:contain}.footer-tag{color:var(--gold-bright);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}.footer-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:10px}.footer-links a{color:#c7c1a6;font-weight:700}.footer-links a:hover{color:var(--gold-bright)}.footer-legal,.copyright{margin:0}.copyright{font-size:12px;margin-top:4px}@media(max-width:760px){.nav-menu{display:none}form{grid-template-columns:1fr}.btn{grid-column:1/-1}.footer-top{flex-direction:column;gap:8px}}
-  </style>
-  <link rel="stylesheet" href="assets/css/public-surface.css">
-  <script src="assets/js/public-shell.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner With Us | Rebel Ranch Ministries</title>
+<meta name="description" content="Partner with Rebel Ranch Ministries. Businesses, educators, organizations, service providers and community members can bring a skill, resource or service.">
+<link rel="stylesheet" href="assets/css/public-surface.css">
+<link rel="stylesheet" href="assets/css/rrm-carousel.css">
+<style>
+:root{--cream:#F0EDD8;--muted:#D7D1B3;--gold:#C17F24;--gold-bright:#EF9F27;--border:#284A29;--support:#28502F;--support-border:#4A7C59}
+*{box-sizing:border-box}body{margin:0;color:var(--cream);font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.6}img{display:block;max-width:100%;height:auto}
+.wrap{width:min(1160px,92vw);margin-inline:auto}h1,h2,p{margin-top:0}h1,h2{line-height:1.08;letter-spacing:-.025em}p{color:var(--muted)}
+.eyebrow{margin-bottom:.8rem;color:var(--gold-bright);font-size:.875rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:3.25rem;padding:.9rem 1.4rem;border:1px solid var(--gold);border-radius:.8rem;background:linear-gradient(135deg,#A2661A,#7B4B13);color:#fff;font:inherit;font-weight:900;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer}
+.button.secondary{border-color:var(--support-border);background:var(--support)}
+body.rrm-phase-one main>.hero{padding-block:clamp(2.25rem,5vw,3.5rem) clamp(2.75rem,5vw,4rem)!important}
+.hero h1{margin-bottom:1rem;font-size:clamp(2.6rem,5.6vw,4.6rem)}.hero .lead{font-size:clamp(1.08rem,1.7vw,1.3rem)}
+.hero-photo{width:100%;aspect-ratio:4/3;border-radius:20px;object-fit:cover}
+@media(min-width:851px){.hero .rrm-media{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}}
+.section{position:relative;padding-block:clamp(3.5rem,7vw,5.5rem)}.section::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:rgba(151,196,89,.62)}.section::after{content:"";position:absolute;top:-1px;left:50%;width:min(10rem,28vw);height:3px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--gold-bright),transparent)}
+.section h2{margin-bottom:1rem;font-size:clamp(2.05rem,4.5vw,3.6rem)}.center{max-width:54rem;margin-inline:auto;text-align:center}.center p{font-size:1.1rem}
+.rrm-carousel{--desktop-cols:3;--carousel-btn-bg:var(--support);--carousel-btn-fg:var(--cream);--carousel-btn-border:var(--support-border);--carousel-btn-focus:var(--gold-bright);margin-top:2.25rem}
+.rrm-choice-card__mark:not([src*="partnership-"]){padding:16px;border:2px solid var(--support-border);border-radius:50%;background:#173A26}
+@media(min-width:851px){.section .rrm-media{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:center}}
+.section .lead{font-size:1.15rem}.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,36px);margin:3rem 0 0;padding:0;list-style:none;counter-reset:n;text-align:center}.how li{counter-increment:n}.how li::before{content:counter(n);display:grid;place-items:center;width:56px;height:56px;margin:0 auto 14px;border:2px solid var(--gold-bright);border-radius:50%;color:var(--gold-bright);font-size:1.4rem;font-weight:900}.how strong{display:block;font-size:1.25rem}.how span{color:var(--muted)}
+.hero .tagline{margin-bottom:.8rem;color:var(--cream);font-size:clamp(1.25rem,2vw,1.6rem);font-weight:800;line-height:1.3}.pair.left{justify-content:flex-start}@media(max-width:850px){.tagline{text-align:center}}
+.building{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(24px,5vw,64px);max-width:960px;margin:1.5rem auto 0;padding:0;list-style:none;text-align:center}.building strong{display:block;color:var(--gold-bright);font-size:1.3rem}.building span{color:var(--muted);font-size:1.05rem}@media(max-width:700px){.building{grid-template-columns:minmax(0,1fr);gap:20px}}
+.pair{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}.how li{display:grid;grid-template-columns:56px 1fr;gap:0 16px;text-align:left}.how li::before{grid-row:1/3;margin:0}}
+@media(max-width:640px){.section .rrm-media .button,.hero .button,.center .button{width:100%}}
+</style>
 </head>
-<body class="rrm-phase-one">
-  <main>
-    <p class="eyebrow">Rebel Ranch Ministries</p>
-    <h1>Partner With Us</h1>
-    <p class="intro">Bring a skill, resource, product, service, or connection that can help support or grow our mission. Tell us what you have in mind, and Rebel Ranch Ministries will review your interest and follow up if there is a fit.</p>
-    <div class="form-card">
-      <form action="https://formspree.io/f/xnjrqydq" method="POST">
-        <input type="hidden" name="form_type" value="Rebel Ranch Partnership Interest">
-        <input type="hidden" name="_subject" value="Rebel Ranch Partnership Interest Form">
-        <label>Full Name<input name="name" type="text" required></label>
-        <label>Email Address<input name="email" type="email" required></label>
-        <label>Phone Number (optional)<input name="phone" type="tel"></label>
-        <label>Business or Organization (optional)<input name="organization" type="text"></label>
-        <label class="full">How would you like to partner?<select name="partnership_type" required><option value="">Select one</option><option>Teach or share a skill</option><option>Provide a product, service, or resource</option><option>Support a local program or event</option><option>Help build the Marketplace</option><option>Donate time, materials, or expertise</option><option>Other</option></select></label>
-        <label class="full">Tell us about your idea or what you can contribute<textarea name="details" required></textarea></label>
-        <label class="check"><input type="checkbox" name="interest_acknowledgment" required><span>I understand this is an interest form only. It does not create employment, a vendor relationship, membership, a contract, or approval to participate.</span></label>
-        <button class="btn" type="submit">Submit Partnership Interest</button>
-      </form>
+<body class="rrm-phase-one rrm-centered-titles">
+<!-- PAGE DECISION RECORD / 2026-12-26. AI-Agent: Claude (claude-opus-5-6). Plan agreed by the owner at 6:47 PM ET: the opening uses the community partnerships words; the ministry says what it is building and where people fit; volunteers and community service hours get their own part and form. Replaces the record below where they differ. -->
+<!-- PAGE DECISION RECORD / 2026-12-26. AI-Agent: Claude (claude-opus-5-6). Owner message 5:49 PM ET: the community partnerships section moves here from programs.html, and the form opens from a button instead of filling the page. 6:07 PM: cards like the other pages, a volunteers section, and a fuller page. -->
+<main>
+<section class="hero"><div class="wrap rrm-media"><div><p class="eyebrow kicker">Community Partnerships</p><h1>Partner With Us</h1><p class="tagline">Bringing the right people and the right resources together.</p><p class="lead">Progress happens when useful knowledge, trusted services, funding, and real opportunities reach the people who need them most.</p><p class="pair left"><a class="button" href="#partners">Become a Partner</a><a class="button secondary" href="#volunteer">Volunteer</a></p></div><img class="hero-photo" src="assets/images/support/08_monthly_support_community_companions-web.webp" width="1495" height="841" fetchpriority="high" alt="Three people standing arm in arm, looking over a garden at sunset"></div></section>
+<section class="section" id="partners" aria-labelledby="build-title"><div class="wrap">
+<div class="center"><h2 class="section-title" id="build-title">Here’s What We’re Building</h2></div>
+<ul class="building"><li><strong>More room to grow</strong><span>A new property or partner location for Roots, Boots &amp; Animal Poops.</span></li><li><strong>Rebel Ranch Rescue</strong><span>Care, recovery, and a second chance for animals.</span></li><li><strong>Real-life learning</strong><span>Workshops, labs, and field trips for kids and adults.</span></li><li><strong>RRM Local</strong><span>A free place to buy, sell, and find help close to home.</span></li></ul>
+</div></section>
+<section class="section" aria-labelledby="who-title"><div class="wrap">
+<div class="center"><h2 class="section-title" id="who-title">Here’s Where You Fit</h2></div>
+<div class="rrm-carousel" data-desktop="grid" style="--desktop-cols:4" aria-roledescription="carousel" aria-label="Ways to partner"><div class="rrm-carousel__track">
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-businesses.svg" alt="" width="96" height="96" loading="lazy"><h3>Businesses</h3><p class="rrm-choice-card__line">Fund a project, lend equipment, or send people our way.</p><button class="button" type="button" data-open-dialog="partner-dialog" data-set-field="partner_as" data-set-value="Business">Partner With Us</button></article>
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-educators.svg" alt="" width="96" height="96" loading="lazy"><h3>Educators</h3><p class="rrm-choice-card__line">Teach a workshop, run a lab, or lead a field trip.</p><button class="button" type="button" data-open-dialog="partner-dialog" data-set-field="partner_as" data-set-value="Educator">Teach With Us</button></article>
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-organizations.svg" alt="" width="96" height="96" loading="lazy"><h3>Organizations</h3><p class="rrm-choice-card__line">Bring your group, share space, or run a program with us.</p><button class="button" type="button" data-open-dialog="partner-dialog" data-set-field="partner_as" data-set-value="Organization">Team Up With Us</button></article>
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-service-providers.svg" alt="" width="96" height="96" loading="lazy"><h3>Service Providers</h3><p class="rrm-choice-card__line">Put your trade to work on something that matters.</p><button class="button" type="button" data-open-dialog="partner-dialog" data-set-field="partner_as" data-set-value="Service provider">Offer a Service</button></article>
+</div><div class="rrm-carousel__controls"><button class="rrm-carousel__btn" type="button" data-dir="-1" aria-label="Previous">&larr;</button><button class="rrm-carousel__btn" type="button" data-dir="1" aria-label="Next">&rarr;</button></div></div>
+</div></section>
+<section class="section" id="volunteer" aria-labelledby="volunteer-title"><div class="wrap">
+<div class="center"><p class="eyebrow">Volunteers</p><h2 class="section-title" id="volunteer-title">Need Community Service Hours? Get Them Here.</h2><p>For school, scholarships, clubs, church groups, or court-ordered hours. Don’t need hours? We’d still love your help.</p></div>
+<div class="rrm-carousel" data-desktop="grid" style="--desktop-cols:3" aria-roledescription="carousel" aria-label="Volunteer jobs"><div class="rrm-carousel__track">
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/grow.svg" alt="" width="96" height="96" loading="lazy"><h3>Yard Cleanup</h3><p class="rrm-choice-card__line">Pick up branches and sticks, rake, and haul it off.</p><button class="button" type="button" data-open-dialog="volunteer-dialog" data-set-field="help_with" data-set-value="Yard cleanup">I Can Help</button></article>
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-service-providers.svg" alt="" width="96" height="96" loading="lazy"><h3>Property Maintenance</h3><p class="rrm-choice-card__line">Basic upkeep and small repairs that always need doing.</p><button class="button" type="button" data-open-dialog="volunteer-dialog" data-set-field="help_with" data-set-value="Property maintenance">I Can Help</button></article>
+<article class="card rrm-choice-card"><img class="rrm-choice-card__mark" src="assets/brand/programs/partnership-local-goods.svg" alt="" width="96" height="96" loading="lazy"><h3>Drive and Pick Up</h3><p class="rrm-choice-card__line">Got wheels? We really need them. Pick up feed, animals, and supplies for our programs.</p><button class="button" type="button" data-open-dialog="volunteer-dialog" data-set-field="help_with" data-set-value="Driving and pickups">I Can Help</button></article>
+</div><div class="rrm-carousel__controls"><button class="rrm-carousel__btn" type="button" data-dir="-1" aria-label="Previous">&larr;</button><button class="rrm-carousel__btn" type="button" data-dir="1" aria-label="Next">&rarr;</button></div></div>
+<ol class="how"><li><strong>Contact us.</strong><span>Tell us what you can do.</span></li><li><strong>We schedule a time.</strong><span>We’ll find a day that works.</span></li><li><strong>Show up.</strong><span>Do the work, and we sign your hours.</span></li></ol>
+</div></section>
+<section class="section" aria-labelledby="give-title"><div class="wrap center"><h2 class="section-title" id="give-title">Short on Time? Give Instead.</h2><p>Every gift helps keep our programs free or affordable.</p><p class="pair"><a class="button" href="https://www.paypal.com/ncp/payment/QM7MMH9V4LDBY">Donate</a><a class="button secondary" href="support-supplies-interest.html">See What We Need</a></p><p>Gifts go to the General Mission Fund of Faith Family &amp; Nature Church, Inc.</p></div></section>
+</main>
+<dialog class="rrm-dialog" id="partner-dialog" aria-labelledby="partner-title"><div class="rrm-form-card">
+<button class="rrm-dialog-close" type="button" aria-label="Close form">×</button>
+<h2 id="partner-title">Partner With Us</h2>
+<form action="https://formspree.io/f/xnjrqydq" class="rrm-form" data-steps method="POST" data-success-text="We’ll follow up by email.">
+  <input type="hidden" name="form_type" value="Rebel Ranch Partnership Interest">
+  <input type="hidden" name="_subject" value="Rebel Ranch Partnership Interest Form">
+  <p class="rrm-step-count" aria-live="polite">Step 1 of 3</p>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">How do we reach you?</legend>
+    <label>Full Name <input name="name" autocomplete="name" type="text" required></label>
+    <label>Email <input name="email" autocomplete="email" type="email" required></label>
+    <label>Phone (optional) <input name="phone" autocomplete="tel" type="tel"></label>
+  </fieldset>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">Who are you?</legend>
+    <label>I’m a… <select name="partner_as" required><option value="">Select one</option><option>Business</option><option>Educator</option><option>Organization</option><option>Service provider</option><option>Other</option></select></label>
+    <label>Business or organization (optional) <input name="organization" autocomplete="organization" type="text"></label>
+    <label>How would you like to partner? <select name="partnership_type" required><option value="">Select one</option><option>Teach or share a skill</option><option>Provide a product, service, or resource</option><option>Support a local program or event</option><option>Help build RRM Local</option><option>Donate materials or expertise</option><option>Other</option></select></label>
+  </fieldset>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">How can you help?</legend>
+    <label>Tell us what you can bring <textarea name="details" required></textarea></label>
+    <label class="rrm-check"><input type="checkbox" name="interest_acknowledgment" required><span>I understand this is an interest form only. It does not create employment, a vendor relationship, membership, a contract, or approval to participate.</span></label>
+  </fieldset>
+  <div class="rrm-form-buttons"><button type="submit">Send</button></div>
+</form>
+</div></dialog>
+<dialog class="rrm-dialog" id="volunteer-dialog" aria-labelledby="vol-title"><div class="rrm-form-card">
+<button class="rrm-dialog-close" type="button" aria-label="Close form">×</button>
+<h2 id="vol-title">Volunteer</h2>
+<form action="https://formspree.io/f/xnjrqydq" class="rrm-form" data-steps method="POST" data-success-text="We’ll contact you to schedule a time.">
+  <input type="hidden" name="form_type" value="Volunteer">
+  <input type="hidden" name="_subject" value="New Volunteer">
+  <p class="rrm-step-count" aria-live="polite">Step 1 of 2</p>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">How do we reach you?</legend>
+    <label>Full Name <input name="name" autocomplete="name" type="text" required></label>
+    <label>Email <input name="email" autocomplete="email" type="email" required></label>
+    <label>Phone (optional) <input name="phone" autocomplete="tel" type="tel"></label>
+  </fieldset>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">What can you do?</legend>
+    <div class="rrm-checks">
+      <label class="rrm-check"><input type="checkbox" name="help_with" value="Yard cleanup"> Yard cleanup</label>
+      <label class="rrm-check"><input type="checkbox" name="help_with" value="Property maintenance"> Property maintenance</label>
+      <label class="rrm-check"><input type="checkbox" name="help_with" value="Driving and pickups"> Driving and pickups</label>
+      <label class="rrm-check"><input type="checkbox" name="help_with" value="Something else"> Something else</label>
     </div>
-  </main>
-<script src="assets/js/branded-forms.js?v=1" defer></script>
+    <label>Need hours signed? How many, and by when? (optional) <input name="hours_needed" type="text"></label>
+    <label>What days work for you? (optional) <input name="days" type="text"></label>
+  </fieldset>
+  <div class="rrm-form-buttons"><button type="submit">Send</button></div>
+</form>
+</div></dialog>
+<script src="assets/js/public-shell.js"></script>
+<script src="assets/js/rrm-carousel.js" defer></script>
+<script src="assets/js/rrm-step-form.js"></script>
+<script src="assets/js/branded-forms.js?v=2" defer></script>
 </body>
 </html>
-
-
-
-

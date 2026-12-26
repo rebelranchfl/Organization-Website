@@ -7,8 +7,8 @@ import { learningAreas } from "./academy-data.js";
 
 export { supabase, learningAreas };
 
-export const LOGO = "/assets/rebel_ranch_academy_logo_transparent-cropped.png";
-export const RRM_LOGO = "/assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white.png";
+export const LOGO = "/assets/rebel_ranch_academy_logo_transparent-cropped-web.webp";
+export const RRM_LOGO = "/assets/brand/Rebel%20Ranch%20Ministries/rrm-logo-white-web.webp";
 const COMMERCE_URL = `${SUPABASE_URL}/functions/v1/academy-commerce`;
 
 export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -96,11 +96,11 @@ export async function mountShell(active) {
   app.className = "lx-app";
   app.innerHTML = `
     <header class="lx-topbar">
-      <a class="lx-brand" href="academy-library.html" aria-label="Rebel Ranch Academy Library"><img src="${LOGO}" alt="" width="40" height="40"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
+      <a class="lx-brand" href="academy-library.html"><img src="${LOGO}" alt="" width="40" height="40"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
       <button class="lx-menuBtn" type="button" aria-expanded="false" aria-controls="lx-nav">${icon.menu()}<span class="lx-srOnly">Open menu</span></button>
     </header>
     <aside id="lx-nav" class="lx-sidebar">
-      <a class="lx-brand lx-sideBrand" href="academy-library.html" aria-label="Rebel Ranch Academy Library"><img src="${LOGO}" alt="" width="56" height="56"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
+      <a class="lx-brand lx-sideBrand" href="academy-library.html"><img src="${LOGO}" alt="" width="56" height="56"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
       <nav class="lx-nav" aria-label="Learner area">
         ${items.map((i) => `<a href="${i.href}" ${i.key === active ? 'class="lx-navActive" aria-current="page"' : ""}>${i.ic}<span>${i.label}</span></a>`).join("")}
       </nav>
@@ -119,7 +119,7 @@ export async function mountShell(active) {
             <a href="contact.html">Contact</a><a href="privacy-policy.html">Privacy Policy</a><a href="legal-disclosures.html">Legal Disclosures</a>
             <a href="https://www.facebook.com/rebelranchministries" rel="noopener">Facebook</a><a href="https://www.instagram.com/rebel_ranch_fl" rel="noopener">Instagram</a><a href="https://www.youtube.com/@RebelRanchMinistries" rel="noopener">YouTube</a>
           </nav>
-          <p>© 2026 Faith, Family &amp; Nature Church, Inc.</p>
+          <p>© 2026 Faith Family &amp; Nature Church, Inc.</p>
         </div>
       </footer>
     </div>`;
