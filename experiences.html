@@ -160,7 +160,8 @@ dialog{width:min(620px,92vw);max-height:90vh;padding:0;border:1px solid var(--bo
 /* Hidden until visits are switched on (assets/js/offer-visibility.js, data-page-offer) */
 body[data-page-offer]:not([data-page-state="on"]):not([data-page-state="preview"]) main{display:none}
 .page-off,.page-preview{display:none}
-body[data-page-state="off"] .page-off{display:block;min-height:55vh;padding:clamp(4.5rem,10vw,8rem) 0;text-align:center}
+body[data-page-offer]:not([data-page-state]) .page-off{display:block;visibility:hidden}
+body[data-page-offer]:not([data-page-state]) .page-off,body[data-page-state="off"] .page-off{display:block;min-height:55vh;padding:clamp(4.5rem,10vw,8rem) 0;text-align:center}
 .page-off .button-row{justify-content:center}
 body[data-page-state="preview"] .page-preview{display:block;padding:12px 4vw;background:#C17F24;color:#050806;font-weight:700;text-align:center}</style>
 <noscript><style>.page-off{display:block!important}</style></noscript>
@@ -176,7 +177,7 @@ REJECTED, do not revive: Pause headline button; "Reconnect with yourself again."
 Status: live but noindex. Owner 2026-12-24: hide this page until visits are ready, while the owner can still see it. It follows the Pig Adventures switch (Booking admin > Picnic & Groups).
 -->
 <p class="page-preview" role="status">Only you can see this page. Visits are switched off, so visitors see “Coming soon.”</p>
-<section class="page-off" aria-labelledby="page-off-title"><div class="wrap"><h1 id="page-off-title">Coming soon</h1><p>We’re still getting this ready.</p><div class="button-row"><a class="button" href="index.html">Back to home</a></div></div></section>
+<section class="page-off" aria-labelledby="page-off-title"><div class="wrap"><h1 id="page-off-title">New experiences are coming.</h1><p>Be the first to know.</p><div class="button-row"><a class="button" href="contact.html?about=new%20experiences">Keep Me Posted</a></div></div></section>
 <main>
 <section class="exp-hero" aria-labelledby="exp-title"><div class="wrap exp-hero-grid" id="exp-hero">
 <h1 id="exp-title"><span class="sr-only">Find your peace. Catch your break. Reconnect with what matters.</span><span class="cycle-stack" aria-hidden="true"><span class="cycle-line">Find your peace.</span><span class="cycle-line">Catch your break.</span><span class="cycle-line is-on">Reconnect with what matters.</span></span></h1>
@@ -313,7 +314,7 @@ window.addEventListener('scroll',onScroll,{passive:true});window.addEventListene
 <h2 id="closer-title">You’ll come to get away.<br>You won’t want to go home.</h2>
 <p>Then you’ll start asking how to live like this every day.</p>
 <div class="button-row"><a class="button" href="#book" data-offer="visit">Book now</a></div>
-<a class="exp-more" href="index.html#responsible-rebellion">How we live like this <span aria-hidden="true">&rarr;</span></a>
+<a class="exp-more" href="about.html">What’s Responsible Rebellion? <span aria-hidden="true">&rarr;</span></a>
 </div></section>
 </main><script src="assets/js/public-shell.js"></script>
 <script type="module" src="assets/js/site-photos.js?v=1"></script>

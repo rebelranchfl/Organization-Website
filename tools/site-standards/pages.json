@@ -2,6 +2,7 @@
   "note": "Every .html page in the site root must be listed here. public = open to visitors and expected in search. utility = open but not for search (sign-in, email links, on-hold pages). excluded = drafts, private tools and test pages. A page that is not listed fails the check.",
   "public": [
     "index",
+    "about",
     "programs",
     "experiences",
     "roots-boots-animal-poops",
@@ -45,7 +46,6 @@
     "marketplace-seller-page"
   ],
   "excluded": [
-    "about",
     "academy-checkout-return",
     "academy-interaction-library",
     "academy-item",
