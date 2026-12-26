@@ -55,7 +55,7 @@ Every agent must read this document before starting visual, layout, or public-pa
 - Cards are reserved for services, paths, programs, and real choices.
 - Approved RRM card and form surfaces use `linear-gradient(180deg, #1D4024 0%, #122A18 100%)`.
 - Standard card structure remains a `1px solid #284A29` border, a `3px` `#C17F24` to `#97C459` top accent, `20px` corners, and `24px` padding.
-- Form-specific borders, corner radii, fields, and spacing remain as established unless separately approved; only the form surface uses the standard fade.
+- RRM forms use one shared style, `rrm-form-card` and `rrm-form` in `assets/css/public-surface.css` (owner, 2026-12-26, DEC-058). Long forms show one short step at a time with `data-steps` and `assets/js/rrm-step-form.js`. Program-branded pages keep their own form colors.
 - All approved RRM cards use the same surface fade unless an owner-approved program-specific rule explicitly says otherwise.
 - Card-shadow treatment is intentionally deferred pending visual review; do not change it as part of this standard.
 
@@ -63,7 +63,7 @@ Every agent must read this document before starting visual, layout, or public-pa
 
 Cards that sit side by side as choices (paths, programs, offerings) must be built the same way. A card that is missing a part, or adds an extra part, fails.
 
-1. **Mark** — the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).
+1. **Mark** — on the home page's Find Your Path row, always the RRM icon, never a program logo (owner, 2026-12-26, DEC-058). Elsewhere, the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).
 2. **Title** — short, using the card heading size.
 3. **One-line description — required on every card.** One sentence, about 15 words or fewer. No card in a row may be missing it.
 4. **One action button** — its label says what happens next and does not repeat the title (for example "See Experiences", not a second "Catch a Break").

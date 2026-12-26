@@ -15,7 +15,6 @@
   "L3": 1
  },
  "align-interest": {
-  "L10": 1,
   "V2": 36
  },
  "auth-confirm": {
@@ -57,7 +56,6 @@
   "L12": 1
  },
  "contact": {
-  "L13": 1,
   "V2": 103
  },
  "creation": {
@@ -120,7 +118,6 @@
   "V1": 3204
  },
  "rebel-ranch-academy": {
-  "L10": 1,
   "V1": 24305
  },
  "reset-password": {},

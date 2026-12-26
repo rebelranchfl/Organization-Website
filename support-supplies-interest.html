@@ -15,80 +15,48 @@ main{padding-block:clamp(2.5rem,6vw,4.5rem)}
 h1,h2{color:var(--cream);line-height:1.15;letter-spacing:-.02em;text-align:center}
 h1{margin:0 0 1rem;font-size:clamp(2.1rem,5vw,3.6rem)}h2{margin:0 0 .6rem;font-size:clamp(1.5rem,3vw,2.1rem)}
 .supply-intro{max-width:44rem;margin:0 auto clamp(1.75rem,4vw,2.75rem);color:var(--muted);font-size:1.1rem;text-align:center}
-.supply-card{max-width:860px;margin-inline:auto;padding:clamp(18px,4vw,40px);border:1px solid var(--border);border-radius:20px;background:linear-gradient(180deg,var(--surface),var(--surface-dark))}
-.supply-card>p{margin:0 0 1.5rem;color:var(--muted);text-align:center}
-.supply-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.supply-form>*{min-width:0}.supply-form label{display:grid;gap:.4rem;align-content:start;font-weight:700}
-.supply-form .full,.supply-types,.supply-form .button,.supply-note{grid-column:1/-1}
-.supply-form :is(input:not([type=checkbox]),textarea){width:100%;min-height:48px;padding:.7rem .85rem;border:1px solid #7FA88C;border-radius:.65rem;background:#122817;color:var(--cream);font:inherit}
-.supply-form textarea{min-height:7rem;resize:vertical}.supply-form ::placeholder{color:#B9B596;opacity:1}
-.supply-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:0;padding:0;border:0}.supply-types legend{margin-bottom:.4rem;padding:0;font-weight:700}
-.supply-types label{display:flex;align-items:center;gap:.7rem;min-height:44px;font-weight:400}.supply-types input{flex:none;width:22px;height:22px;accent-color:var(--gold)}
-.supply-form .button{justify-self:center;min-width:min(22rem,100%);min-height:3.25rem;padding:.9rem 1.4rem;border:1px solid var(--gold);border-radius:.8rem;background:linear-gradient(135deg,#A2661A,#7B4B13);color:#fff;font:inherit;font-weight:900;cursor:pointer}
-.supply-form :focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
-.supply-note{margin:0;color:var(--muted);text-align:center}
-@media(max-width:640px){.supply-form,.supply-types{grid-template-columns:minmax(0,1fr)}.supply-form .button{width:100%}}
 </style>
 </head>
 <body class="rrm-phase-one rrm-centered-titles">
 <main><div class="wrap">
 <h1>Contribute Supplies</h1>
-<p class="supply-intro">Support the village. Use this form to contribute materials, tools, feed, food access items, educational supplies, equipment, or other physical goods.</p>
-<div class="supply-card">
+<p class="supply-intro">Have tools, feed, materials, or other goods to give? Tell us in three short steps.</p>
+<div class="rrm-form-card">
 <h2>Supply Contribution Form</h2>
-<p>This helps us route your offer and respond as quickly as possible.</p>
-<form action="https://formspree.io/f/xnjrqydq" class="supply-form" method="POST">
-        <input name="form_type" type="hidden" value="Supply Contribution Interest"/>
-        <input name="_subject" type="hidden" value="Supply Contribution Interest Form"/>
-
-        <label>Full Name
-          <input name="name" autocomplete="name" required type="text"/>
-        </label>
-
-        <label>Email
-          <input name="email" autocomplete="email" required type="email"/>
-        </label>
-
-        <label>Phone
-          <input name="phone" autocomplete="tel" type="tel"/>
-        </label>
-
-        <label>Location / general area
-          <input name="location" type="text" placeholder="City / county / state"/>
-        </label>
-
-        <fieldset class="supply-types"><legend>What type of supplies are you offering?</legend>
-          <label><input type="checkbox" name="supply_type" value="Educational supplies"/> Educational supplies</label>
-          <label><input type="checkbox" name="supply_type" value="Tools / equipment"/> Tools / equipment</label>
-          <label><input type="checkbox" name="supply_type" value="Food access items"/> Food access items</label>
-          <label><input type="checkbox" name="supply_type" value="Animal feed / care supplies"/> Animal feed / care supplies</label>
-          <label><input type="checkbox" name="supply_type" value="Building materials"/> Building materials</label>
-          <label><input type="checkbox" name="supply_type" value="Program materials"/> Program materials</label>
-          <label><input type="checkbox" name="supply_type" value="Other"/> Other</label>
-        </fieldset>
-
-        <label class="full">What supplies do you want to contribute?
-          <textarea name="supply_details" required placeholder="List the items, approximate quantity, condition, and anything else we should know."></textarea>
-        </label>
-
-        <label>Estimated value
-          <input name="estimated_value" type="text" placeholder="Optional"/>
-        </label>
-
-        <label>Pickup / drop-off situation
-          <input name="logistics" type="text" placeholder="Tell us generally what would be needed"/>
-        </label>
-
-        <label class="full">Anything else we should know?
-          <textarea name="notes"></textarea>
-        </label>
-
-        <button class="button" type="submit">Submit Supply Contribution</button>
-        <p class="supply-note">Thank you for sharing what is on your heart. Your details help us connect you with the right next step and follow up with care.</p>
-      </form>
+<form action="https://formspree.io/f/xnjrqydq" class="rrm-form" data-steps method="POST" data-success-text="We got your offer and will follow up by email.">
+  <input name="form_type" type="hidden" value="Supply Contribution Interest">
+  <input name="_subject" type="hidden" value="Supply Contribution Interest Form">
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">How do we reach you?</legend>
+    <label>Full Name <input name="name" autocomplete="name" required type="text"></label>
+    <label>Email <input name="email" autocomplete="email" required type="email"></label>
+    <label>Phone (optional) <input name="phone" autocomplete="tel" type="tel"></label>
+  </fieldset>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">What type of supplies are you offering?</legend>
+    <div class="rrm-checks">
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Educational supplies"> Educational supplies</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Tools / equipment"> Tools / equipment</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Food access items"> Food access items</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Animal feed / care supplies"> Animal feed / care supplies</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Building materials"> Building materials</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Program materials"> Program materials</label>
+      <label class="rrm-check"><input type="checkbox" name="supply_type" value="Other"> Other</label>
+    </div>
+  </fieldset>
+  <fieldset class="rrm-step">
+    <legend class="rrm-step-title">What supplies do you want to contribute?</legend>
+    <label>The items, how many, and their condition <textarea name="supply_details" required></textarea></label>
+    <label>Where are they? <input name="location" type="text" placeholder="City / county / state"></label>
+    <label>Pickup or drop-off (optional) <input name="logistics" type="text"></label>
+    <label>Estimated value (optional) <input name="estimated_value" type="text"></label>
+  </fieldset>
+  <div class="rrm-form-buttons"><button type="submit">Send My Offer</button></div>
+</form>
 </div>
 </div></main>
 <script src="assets/js/public-shell.js"></script>
+<script src="assets/js/rrm-step-form.js"></script>
 <script src="assets/js/branded-forms.js?v=2" defer></script>
 </body>
 </html>

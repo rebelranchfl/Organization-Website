@@ -106,7 +106,12 @@
   .product-group-more{display:block;min-height:44px;margin-top:18px;padding:11px 18px;border:1px solid var(--green-dark);border-radius:999px;background:#142617;color:var(--gold-bright);font:800 14px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;text-align:center}
   .product-group-more:hover,.product-group-more:focus-visible{background:#1B341F}
   .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .product-card{display:flex;flex-direction:column}
+  .product-card{display:flex;flex-direction:column;transition:.2s transform,.2s border-color,.2s box-shadow}
+  /* Same reaction as the collection cards; the whole card opens the product. */
+  .product-card:hover,.product-card:focus-within{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 22px 60px rgba(0,0,0,.4)}
+  .product-card .btn::after{content:"";position:absolute;inset:0}
+  .product-card .btn:hover{transform:none}
+  .product-card:hover .btn.gold{background:linear-gradient(135deg,#A2661A,#8d5718)}
   .product-image{aspect-ratio:1/1;width:100%;object-fit:cover;background:#122A18}
   .product-copy{display:flex;flex:1;flex-direction:column;padding:24px}
   .product-category{margin:0 0 8px;color:var(--gold-bright);font-size:.875rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
@@ -196,9 +201,9 @@
           <button class="collection-card" type="button" data-collection="marketplace" aria-pressed="false">
             <img loading="lazy" class="collection-card-image" src="assets/brand/Rebel%20Ranch%20Local/interface/rebel-ranch-local-emblem-v2.webp" alt="">
             <span class="collection-card-copy">
-              <strong>Rebel Ranch Marketplace</strong>
+              <strong>RRM Local</strong>
               <span>Gear for local makers, sellers, and the buy-local movement.</span>
-              <small>Shop Marketplace</small>
+              <small>Shop RRM Local</small>
             </span>
           </button>
 
@@ -417,7 +422,7 @@ import { buildCatalog, resolveType } from './assets/js/merch-taxonomy.js?v=20260
       emptyHeading.textContent = 'Roots, Boots & Animal Poops is coming soon.';
       emptyMessage.textContent = 'New ranch-raised designs are being prepared now. Shop another collection today and check back for the first Roots, Boots & Animal Poops release.';
     } else if (visibleCount === 0 && activeCollection === 'marketplace') {
-      emptyHeading.textContent = 'Rebel Ranch Marketplace gear is coming soon.';
+      emptyHeading.textContent = 'RRM Local gear is coming soon.';
       emptyMessage.textContent = 'New designs for local makers and buy-local supporters are being prepared now. Shop another collection today and check back soon.';
     } else if (visibleCount === 0 && activeCollection === 'academy') {
       emptyHeading.textContent = 'Rebel Ranch Academy gear is coming soon.';
