@@ -61,6 +61,8 @@ Every agent must read this document before starting visual, layout, or public-pa
 
 ### Card content standard (owner decision 2026-12-20)
 
+Everything inside a card is centered: mark, title, words, and button (owner, 2026-12-26, DEC-060).
+
 Cards that sit side by side as choices (paths, programs, offerings) must be built the same way. A card that is missing a part, or adds an extra part, fails.
 
 1. **Mark** — on the home page's Find Your Path row, always the RRM icon, never a program logo (owner, 2026-12-26, DEC-058). Elsewhere, the destination program's approved logo (or the approved RRM icon when the card is not a program), in the same size and position on every card in the row. Program logos are logos, not icons: the RRM icon-system color rule does not apply to them, but they keep their exact approved files and are never recolored, redrawn or cropped (see `brand-guide.md`).

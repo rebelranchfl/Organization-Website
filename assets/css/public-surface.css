@@ -1,4 +1,4 @@
-﻿/* Public-site surface language: cards hold choices; sections guide the story. */
+/* Public-site surface language: cards hold choices; sections guide the story. */
 :root {
   --rrm-surface-border: #284a29;
   --rrm-surface-gold: #c17f24;
@@ -285,18 +285,18 @@ body.rrm-phase-one .contact-card {
 .card.rrm-choice-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   height: 100%;
   padding: 24px;
   border-radius: 20px;
   background: linear-gradient(180deg, #1D4024 0%, #122A18 100%);
-  text-align: left;
+  text-align: center;
 }
 .rrm-choice-card__mark {
   display: block;
   width: 96px;
   height: 96px;
-  margin: 0 0 18px;
+  margin: 0 auto 18px;
   object-fit: contain;
 }
 .rrm-choice-card h3 {
