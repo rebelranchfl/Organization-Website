@@ -1200,7 +1200,7 @@
               <div class="club-savings-badge" aria-label="Save $10 with Creation Station Club"><span aria-hidden="true">★</span><strong>Save $10</strong><small>with Club</small></div>
               <h3>Join Creation Station Club</h3>
               <p class="purchase-price"><strong>$49.99</strong><span>recurring Club membership</span></p>
-              <p>For the child who needs a dependable creative rhythm, familiar faces, and a reason to keep showing up for their own ideas.</p>
+              <p>For the child who needs a dependable creative rhythm, familiar faces, and a reason to keep showing up for their own ideas. PayPal charges $49.99 every month until you cancel. Cancel any time on your Creation Station account page or in PayPal.</p>
               <ul>
                 <li>Weekly Live Creative Session access</li>
                 <li>Guided and open-project participation</li>
@@ -1231,7 +1231,7 @@
           <div class="flow-panel" aria-labelledby="flow-title">
             <h3 id="flow-title">What happens after you choose</h3>
             <ol class="flow-steps">
-              <li><span>1</span><div><strong>Complete PayPal checkout</strong><small>Choose recurring Club access or one live session and review the payment terms in PayPal.</small></div></li>
+              <li><span>1</span><div><strong>Sign, then complete PayPal checkout</strong><small>Read and sign the <a href="creation-station-agreement.html">parent notice and agreement</a>, then pay with PayPal.</small></div></li>
               <li><span>2</span><div><strong>Watch for the paperwork link</strong><small>The purchaser will automatically receive a link to the required parent or guardian paperwork.</small></div></li>
               <li><span>3</span><div><strong>Complete forms for every participating minor</strong><small>A child cannot participate until the required information, permissions, and acknowledgments are complete.</small></div></li>
               <li><span>4</span><div><strong>Receive the live-session details</strong><small>After the required participation paperwork is complete, the family receives the live link and any supply information.</small></div></li>
@@ -1246,7 +1246,7 @@
         <div class="paperwork-intro">
           <p class="section-kicker">Required after payment · One form per participating child</p>
           <h1 id="paperwork-title">Parent &amp; Guardian Participation Paperwork</h1>
-          <p>Please complete every step before your child joins a Weekly Live Creative Session. This form collects the same core family information and acknowledgments used by the existing participation process.</p>
+          <p>Please complete every step before your child joins a Weekly Live Creative Session. We use what you enter here only to run the session. Read our <a href="privacy-policy.html#children">children’s privacy notice</a>.</p>
         </div>
 
         <div class="progress-shell" aria-label="Paperwork completion progress">
@@ -1442,7 +1442,7 @@
     showPaperworkIfRequested();
     updateFormStep();
   </script>
-  <script src="assets/js/membership-payments.js"></script>
+  <script src="assets/js/membership-payments.js?v=20261226-1"></script>
   <script type="module">
     import { supabase } from "./assets/js/supabase-client.js";
 
@@ -1454,6 +1454,16 @@
     function setStatus(message) {
       if (statusEl) statusEl.textContent = message || "";
     }
+
+    // These sell only while a live session is on the calendar. They open again by themselves.
+    supabase.rpc("creation_station_agreement").then(({ data }) => {
+      if (!data || data.sessions_open) return;
+      for (const button of [clubButton, sessionButton]) {
+        if (!button) continue;
+        button.disabled = true;
+        button.textContent = "Opens with the next live session";
+      }
+    });
 
     if (clubButton) {
       clubButton.addEventListener("click", async () => {
@@ -1494,6 +1504,10 @@
       })();
 
       sessionButton.addEventListener("click", async () => {
+        if (!creatorSelect?.value) {
+          setStatus("One session is for families who already have a creator profile. Sign in first, or join with a membership above.");
+          return;
+        }
         setStatus("Opening secure PayPal checkout…");
         sessionButton.disabled = true;
         try {

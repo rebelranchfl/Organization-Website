@@ -1,5 +1,6 @@
 import {supabase} from './supabase-client.js';
 import {cleanPhoto} from './creation-station-photo.js';
+import {familyAction} from './creation-station-member-controls.js';
 
 // Keep in step with private.creation_station_tier_rank() in the database, bundles included.
 export const tierNames={1:'Young Creator Family',2:'Creator Development',3:'Creation Station Studio'};
@@ -15,10 +16,12 @@ export async function loadIdentity(){
     supabase.from('user_roles').select('role').eq('user_id',user.id),
     supabase.from('memberships').select('offer_code,membership_status,starts_at,ends_at,created_at').eq('user_id',user.id).eq('program_code','creation_station').order('created_at',{ascending:false}),
     supabase.from('households').select('id,household_name,parent_pin').eq('owner_user_id',user.id).limit(1).maybeSingle(),
-    supabase.from('creator_profiles').select('id,display_name,public_name,creator_type,age_band,profile_status,kid_pin').eq('owner_user_id',user.id).eq('profile_status','active').order('created_at')
-  ]);fail(results);const [profileR,rolesR,membersR,houseR,creatorsR]=results;
+    supabase.from('creator_profiles').select('id,display_name,public_name,creator_type,age_band,profile_status,kid_pin').eq('owner_user_id',user.id).eq('profile_status','active').order('created_at'),
+    supabase.from('creation_agreement_signatures').select('version').eq('user_id',user.id).is('withdrawn_at',null),
+    supabase.rpc('creation_station_agreement')
+  ]);fail(results);const [profileR,rolesR,membersR,houseR,creatorsR,signedR,agreementR]=results;
   const isAdmin=rolesR.data.some(r=>r.role==='admin'),membership=membersR.data.find(membershipIsCurrent)||null;
-  return {user,displayName:profileR.data.display_name,isAdmin,membership,tier:isAdmin?3:(tierRanks[membership?.offer_code]||0),household:houseR.data,creators:creatorsR.data};
+  return {user,displayName:profileR.data.display_name,isAdmin,membership,tier:isAdmin?3:(tierRanks[membership?.offer_code]||0),household:houseR.data,creators:creatorsR.data,signed:signedR.data.some(s=>s.version===agreementR.data.version)};
 }
 
 export async function loadWorkspace(identity){
@@ -56,8 +59,9 @@ export async function loadAdminSummary(){
     supabase.from('creator_projects').select('id,status,completion,owner_user_id'),
     supabase.from('creator_profiles').select('id,age_band,profile_status'),
     supabase.from('live_classes').select('id,title,description,starts_at,ends_at,minimum_tier,capacity,meeting_url,replay_url,supply_list,is_published,registration_link').order('starts_at',{ascending:false}),
-    supabase.from('studio_order_requests').select('id,website_request_id,sender_name,sender_contact,cart_summary,message,is_read,created_at').order('created_at',{ascending:false})
-  ]);fail(results);return {portfolioQueue:results[0].data,websiteQueue:results[1].data,allProjects:results[2].data,allCreators:results[3].data,allClasses:results[4].data,orderRequests:results[5].data};
+    supabase.from('studio_order_requests').select('id,website_request_id,sender_name,sender_contact,cart_summary,message,is_read,created_at').order('created_at',{ascending:false}),
+    supabase.from('creation_page_reports').select('id,website_request_id,reason,details,created_at,creator_website_requests(brand_name,public_slug)').eq('status','new').order('created_at')
+  ]);fail(results);return {portfolioQueue:results[0].data,websiteQueue:results[1].data,allProjects:results[2].data,allCreators:results[3].data,allClasses:results[4].data,orderRequests:results[5].data,reports:results[6].data};
 }
 
 export const actions={
@@ -83,6 +87,8 @@ export const actions={
   async updateSession(id,updates){return supabase.from('live_classes').update(updates).eq('id',id)},
   async registerForClass(identity,creatorId,classId){return supabase.from('class_registrations').insert({owner_user_id:identity.user.id,creator_id:creatorId,class_id:classId})},
   async markOrderRequestRead(id){return supabase.from('studio_order_requests').update({is_read:true,read_at:new Date().toISOString()}).eq('id',id)},
+  async markReportHandled(id){return supabase.from('creation_page_reports').update({status:'handled'}).eq('id',id)},
+  async closeFamily(pageId){return familyAction({action:'close_family',website_request_id:pageId})},
   async saveCompanion(identity,creatorId,payload){return supabase.from('creator_companions').upsert({owner_user_id:identity.user.id,creator_id:creatorId,...payload,updated_at:new Date().toISOString()},{onConflict:'creator_id'})},
   async signOut(){return supabase.auth.signOut()}
 };

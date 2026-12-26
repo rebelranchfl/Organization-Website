@@ -178,7 +178,7 @@
               <li>Private working portfolio</li>
             </ul>
             <button type="button" class="btn paypal-action" data-offer="young_creator_family">Start Studio · $9.99/month</button>
-            <p class="billing-note">Recurring PayPal subscription. Review the payment terms in PayPal before completing checkout.</p>
+            <p class="billing-note">PayPal charges $9.99 every month until you cancel. Cancel any time on your Creation Station account page or in PayPal.</p>
           </article>
 
           <article class="purchase-card">
@@ -192,7 +192,7 @@
               <li>Ordering, payment, fulfillment, contact, and social details</li>
             </ul>
             <button type="button" class="btn paypal-action" data-offer="creator_website">Start Studio + Landing Page · $19.99/month</button>
-            <p class="billing-note">Recurring PayPal subscription. Review the payment terms in PayPal before completing checkout.</p>
+            <p class="billing-note">PayPal charges $19.99 every month until you cancel. Cancel any time on your Creation Station account page or in PayPal.</p>
           </article>
         </div>
 
@@ -213,7 +213,7 @@
               <li>Private working portfolio</li>
             </ul>
             <button type="button" class="btn paypal-action" data-offer="club_studio_bundle">Start Club + Studio · $54.99/month</button>
-            <p class="billing-note">Recurring PayPal subscription. Review the payment terms in PayPal before completing checkout.</p>
+            <p class="billing-note">PayPal charges $54.99 every month until you cancel. Cancel any time on your Creation Station account page or in PayPal.</p>
           </article>
 
           <article class="purchase-card bundle">
@@ -227,7 +227,7 @@
               <li>Your public Creation Station Studio page</li>
             </ul>
             <button type="button" class="btn paypal-action" data-offer="club_all_access_bundle">Start All Access · $59.99/month</button>
-            <p class="billing-note">Recurring PayPal subscription. Review the payment terms in PayPal before completing checkout.</p>
+            <p class="billing-note">PayPal charges $59.99 every month until you cancel. Cancel any time on your Creation Station account page or in PayPal.</p>
           </article>
         </div>
 
@@ -238,9 +238,10 @@
           <h3 id="flow-title">What happens next</h3>
           <ol class="flow-steps">
             <li><span>1</span><div><strong>Sign in or create the adult account</strong><small>The adult account holder manages membership and public permissions.</small></div></li>
-            <li><span>2</span><div><strong>Complete PayPal checkout</strong><small>Review and approve the recurring subscription in PayPal.</small></div></li>
-            <li><span>3</span><div><strong>Open your Creation Station dashboard</strong><small>Create profiles, start projects, use the Companion, and build the private portfolio.</small></div></li>
-            <li><span>4</span><div><strong>Set up the public Studio if included</strong><small>Add the story, products or services, photos, payment/fulfillment choices, and required parent or adult acknowledgement.</small></div></li>
+            <li><span>2</span><div><strong>Read and sign</strong><small>Read the <a href="creation-station-agreement.html#notice">children’s privacy notice</a> and the <a href="creation-station-agreement.html#agreement">member agreement</a>, then sign.</small></div></li>
+            <li><span>3</span><div><strong>Complete PayPal checkout</strong><small>Approve the monthly payment. PayPal charges you every month until you cancel.</small></div></li>
+            <li><span>4</span><div><strong>Open your Creation Station dashboard</strong><small>Create profiles, start projects, use the Companion, and build the private portfolio.</small></div></li>
+            <li><span>5</span><div><strong>Set up the public Studio if included</strong><small>Add the story, products or services, photos, payment/fulfillment choices, and required parent or adult acknowledgement.</small></div></li>
           </ol>
         </aside>
       </div>
@@ -298,13 +299,25 @@
   </main>
 
   <div data-creation-station-footer></div>
-  <script src="assets/components/creation-station-footer/footer.js?v=20260921-1" defer></script>
+  <script src="assets/components/creation-station-footer/footer.js?v=20261226-1" defer></script>
   <script src="assets/js/site-navigation.js" defer></script>
-  <script src="assets/js/membership-payments.js"></script>
+  <script src="assets/js/membership-payments.js?v=20261226-1"></script>
   <script type="module">
     import { supabase } from "./assets/js/supabase-client.js";
     const status = document.getElementById("status");
     const checkoutButtons = document.querySelectorAll("[data-offer]");
+
+    // Club plans sell only while a live session is on the calendar. They open again by themselves.
+    supabase.rpc("creation_station_agreement").then(({ data }) => {
+      if (!data || data.sessions_open) return;
+      checkoutButtons.forEach((button) => {
+        if (!button.dataset.offer.startsWith("club")) return;
+        button.disabled = true;
+        button.dataset.closed = "true";
+        button.textContent = "Opens with the next live session";
+      });
+    });
+
     checkoutButtons.forEach((checkoutButton) => {
       checkoutButton.addEventListener("click", async () => {
         status.textContent = "Opening secure PayPal checkout…";
@@ -313,7 +326,7 @@
           await window.RebelRanchPayments.startCheckout(supabase, checkoutButton.dataset.offer);
         } catch (error) {
           status.textContent = error.message;
-          checkoutButtons.forEach((button) => { button.disabled = false; });
+          checkoutButtons.forEach((button) => { button.disabled = button.dataset.closed === "true"; });
         }
       });
     });
