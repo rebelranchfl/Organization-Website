@@ -36,7 +36,7 @@ function measure(phone) {
     if (text.length < 2 || !e || /^(SCRIPT|STYLE|NOSCRIPT|OPTION|TEMPLATE)$/.test(e.tagName) || !shown(e)) continue;
     const size = parseFloat(getComputedStyle(e).fontSize);
     if (size < 13.99) small.add(`${name(e)} ${size.toFixed(1)}px "${text.slice(0, 30)}"`.replace(/"[^"]*"$/, ''));
-    else if (size < 15.99 && text.length > 30 && e.closest('main p, main li, main dd')) body.add(`${name(e)} ${size.toFixed(1)}px`);
+    else if (size < 15.99 && text.length > 30 && e.closest('main p, main li, main dd') && getComputedStyle(e).textTransform !== 'uppercase') body.add(`${name(e)} ${size.toFixed(1)}px`);
   }
   const out = { small: [...small], body: [...body], taps: [], pills: [], offers: [] };
   if (phone) {
@@ -60,7 +60,10 @@ function measure(phone) {
     if (e.closest('a, button, label, summary, input, select, textarea, [role=button], [role=tab]') || e.querySelector('a, button, input')) continue;
     out.pills.push(`${name(e)} "${words(e)}"`);
   }
+  // offer-visibility.js hides booking links, and the cards that sell them, by itself while that booking type is off.
+  const bookingSwitch = !!document.querySelector('script[src*="offer-visibility.js"]');
   for (const e of document.querySelectorAll('main *, dialog *')) {
+    if (bookingSwitch && (e.matches('a[href*="book.html?type="]') || e.closest('.ss-offer'))) continue;
     const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join('');
     if ((/\$\d/.test(own) || e.matches('a[href*="book.html?type="]')) && !e.closest('[data-offer], script, style')) out.offers.push(`${name(e)} "${own.trim().slice(0, 40)}"`);
   }

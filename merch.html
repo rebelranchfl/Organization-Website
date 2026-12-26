@@ -37,7 +37,7 @@
   .store-hero-inner,
   .store-section-inner{width:min(1160px,92vw);margin:0 auto}
   .store-hero-inner{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}
-  .eyebrow{margin:0 0 14px;color:var(--gold-bright);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+  .eyebrow{margin:0 0 14px;color:var(--gold-bright);font-size:.875rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
   h1{margin:0 0 18px;font-size:clamp(42px,7vw,82px);line-height:.96;letter-spacing:-.045em}
   .lead{max-width:700px;margin:0;color:var(--muted);font-size:clamp(18px,2.3vw,24px)}
   .buttons{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px}
@@ -54,7 +54,7 @@
   }
   .hero-brand{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .hero-brand img{display:block;width:min(430px,100%);height:auto;filter:drop-shadow(0 22px 32px rgba(0,0,0,.34))}
-  .hero-brand p{margin:20px 0 0;color:var(--gold-bright);font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+  .hero-brand p{margin:20px 0 0;color:var(--gold-bright);font-size:.875rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
   .product-card::before{
     content:"";
     position:absolute;
@@ -102,14 +102,14 @@
   .product-group:last-child{margin-bottom:0}
   .product-group-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid rgba(151,196,89,.35)}
   .product-group-heading{margin:0;font-size:clamp(22px,3vw,30px)}
-  .product-group-count{color:var(--muted);font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+  .product-group-count{color:var(--muted);font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
   .product-group-more{display:block;min-height:44px;margin-top:18px;padding:11px 18px;border:1px solid var(--green-dark);border-radius:999px;background:#142617;color:var(--gold-bright);font:800 14px/1.2 Arial,Helvetica,sans-serif;cursor:pointer;text-align:center}
   .product-group-more:hover,.product-group-more:focus-visible{background:#1B341F}
   .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .product-card{display:flex;flex-direction:column}
   .product-image{aspect-ratio:1/1;width:100%;object-fit:cover;background:#122A18}
   .product-copy{display:flex;flex:1;flex-direction:column;padding:24px}
-  .product-category{margin:0 0 8px;color:var(--gold-bright);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .product-category{margin:0 0 8px;color:var(--gold-bright);font-size:.875rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
   .product-copy h3{margin:0 0 10px;font-size:22px}
   .product-copy p{margin:0 0 18px;color:var(--muted)}
   .product-price{margin-top:auto!important;color:var(--ink)!important;font-weight:800}
@@ -158,7 +158,7 @@
       <div class="section-head">
         <p class="eyebrow">Shop the Collection</p>
         <h2>Made to Represent the Mission</h2>
-        <p>Find your new favorite way to represent Rebel Ranch—from everyday apparel to drinkware, bags, and more. Choose what fits your style and carry the mission with you.</p>
+        <p>Find your new favorite way to represent Rebel Ranch Ministries—from everyday apparel to drinkware, bags, and more. Choose what fits your style and carry the mission with you.</p>
       </div>
 
       <div class="collection-browser" aria-labelledby="collection-heading">
@@ -229,7 +229,7 @@
       <div class="store-status" id="store-status">
         <h3 id="store-status-heading">Loading the shop…</h3>
         <p id="store-status-message">Just a moment while we pull in the latest items from our store.</p>
-        <a class="btn gold" href="https://rebel-ranch-store.printify.me" target="_blank" rel="noopener">Visit the Rebel Ranch Store</a>
+        <a class="btn gold" href="https://rebel-ranch-store.printify.me" target="_blank" rel="noopener">Visit the Rebel Ranch Ministries Store</a>
       </div>
 
       <div id="product-groups" hidden></div>
@@ -448,7 +448,7 @@ import { buildCatalog, resolveType } from './assets/js/merch-taxonomy.js?v=20260
       const img = document.createElement('img');
       img.className = 'product-image';
       img.src = image.src;
-      img.alt = image.alt || product.title || 'Rebel Ranch merchandise';
+      img.alt = image.alt || product.title || 'Rebel Ranch Ministries merchandise';
       img.loading = 'lazy';
       card.appendChild(img);
     }
@@ -461,7 +461,7 @@ import { buildCatalog, resolveType } from './assets/js/merch-taxonomy.js?v=20260
     category.textContent = catalog.collectionName(collection);
 
     const title = document.createElement('h3');
-    title.textContent = product.title || 'Rebel Ranch Merchandise';
+    title.textContent = product.title || 'Rebel Ranch Ministries Merchandise';
 
     const price = document.createElement('p');
     price.className = 'product-price';
@@ -551,7 +551,7 @@ import { buildCatalog, resolveType } from './assets/js/merch-taxonomy.js?v=20260
 
     if (!visibleProducts.length) {
       document.getElementById('store-status-heading').textContent = 'The first collection is almost here.';
-      document.getElementById('store-status-message').textContent = 'We’re putting the finishing touches on our first official Rebel Ranch pieces. Check back soon—or visit the store for the latest arrivals.';
+      document.getElementById('store-status-message').textContent = 'We’re putting the finishing touches on our first official Rebel Ranch Ministries pieces. Check back soon—or visit the store for the latest arrivals.';
       return;
     }
     visibleProducts.forEach(({ product, override }) => addProduct(product, override));

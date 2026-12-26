@@ -39,7 +39,7 @@ body.business-payment-page {
 .pp-section { position: relative; padding: 2rem 0; border-top: 1px solid var(--pp-line); }
 .pp-eyebrow,
 .pp-kicker,
-.pp-outcome-label { color: var(--pp-cyan); font-size: .8125rem; font-weight: 900; letter-spacing: .12em; line-height: 1.25; text-transform: uppercase; }
+.pp-outcome-label { color: var(--pp-cyan); font-size: .875rem; font-weight: 900; letter-spacing: .12em; line-height: 1.25; text-transform: uppercase; }
 .pp-eyebrow { margin-bottom: .35rem; }
 .pp-button { display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; padding: .78rem 1.15rem; border: 2px solid transparent; border-radius: .45rem; font-size: 1rem; font-weight: 900; line-height: 1.2; text-align: center; text-decoration: none; transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
 .pp-button-primary { color: #fff; background: #c24d00; box-shadow: 0 10px 24px rgba(255, 101, 0, .28); }
@@ -134,7 +134,7 @@ body.business-payment-page {
 .pp-build-steps article { position: relative; min-width: 0; padding: .85rem; border-left: 1px solid var(--pp-line); text-align: center; }
 .pp-build-steps article > span { display: grid; width: 4.5rem; height: 4.5rem; margin: 0 auto .55rem; place-items: center; border: 2px solid var(--pp-sky); border-radius: 50%; color: var(--pp-sky); background: var(--pp-raised); }
 .pp-build-steps svg { width: 2.35rem; height: 2.35rem; }
-.pp-build-steps article > b { position: absolute; top: .55rem; left: calc(50% + 1.25rem); display: grid; width: 1.55rem; height: 1.55rem; place-items: center; border-radius: 50%; color: var(--pp-ink); background: var(--pp-seafoam); font-size: .8125rem; }
+.pp-build-steps article > b { position: absolute; top: .55rem; left: calc(50% + 1.25rem); display: grid; width: 1.55rem; height: 1.55rem; place-items: center; border-radius: 50%; color: var(--pp-ink); background: var(--pp-seafoam); font-size: .875rem; }
 .pp-build-steps h3 { margin-bottom: .25rem; font-size: 1.2rem; text-transform: uppercase; }
 .pp-build-steps p { max-width: 24rem; margin: 0 auto; color: var(--pp-muted); font-size: 1rem; line-height: 1.45; }
 
@@ -192,7 +192,7 @@ body.business-payment-page {
   .pp-network-line { height: 2px; background: var(--pp-seafoam); box-shadow: 0 0 10px rgba(67, 214, 181, .65); }
   .pp-account { display: grid; min-height: 7rem; place-items: center; align-content: center; border: 2px solid var(--pp-cyan); border-radius: 50%; color: #fff; background: rgba(16, 38, 53, .94); box-shadow: 0 0 24px rgba(25, 191, 230, .32); text-align: center; }
   .pp-account svg { width: 2.5rem; height: 2.5rem; }
-  .pp-account b { margin-top: .2rem; font-size: .75rem; line-height: 1.15; }
+  .pp-account b { margin-top: .2rem; font-size: .875rem; line-height: 1.15; }
   .pp-flow { grid-template-columns: 1.35fr 2rem .82fr 2rem .82fr 2rem 1.2fr; align-items: stretch; }
   .pp-flow-column h3 { min-height: 2.5rem; }
   .pp-flow-arrow { align-self: center; transform: none; }
@@ -223,7 +223,7 @@ body.business-payment-page {
   .business-payment-page .pp-hero-media { object-position: 58% center; }
   .pp-hero::after { background: linear-gradient(90deg, rgba(7, 24, 34, .80) 0%, rgba(7, 24, 34, .54) 52%, rgba(7, 24, 34, .08) 100%); }
   .pp-hero-copy { width: 73%; }
-  .pp-kicker { font-size: .75rem; }
+  .pp-kicker { font-size: .875rem; }
   .pp-close,
   .pp-close-inner { min-height: 30rem; }
   .pp-close-copy { width: 72%; }
@@ -233,3 +233,4 @@ body.business-payment-page {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+.pp-secondary-link{display:inline-flex;align-items:center;min-height:44px}

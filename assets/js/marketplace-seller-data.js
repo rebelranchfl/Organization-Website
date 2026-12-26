@@ -325,7 +325,7 @@ export const adminActions={
     const id=`SPOTLIGHT-${now.toISOString().slice(0,10)}-${sellerProfileId.slice(0,8)}`;
     const contentInsert=await supabase.from('social_content_items').insert({
       id,
-      program:'Rebel Ranch Local',
+      program:'RRM Local',
       campaign:'Shop Spotlight',
       title:`Shop Spotlight — ${businessName}`,
       audience:'Everyone',

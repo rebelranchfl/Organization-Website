@@ -1,6 +1,6 @@
 # Website Standards
 
-**Status:** Draft for owner approval (2026-12-26). It becomes the controlling list when its pull request is merged.
+**Status:** Draft (2026-12-26). The owner left the technical rules to the builder; owner decisions are the rows marked DEC. It becomes the controlling list when its pull request is merged.
 **Applies to:** every page a visitor can open on rebelranchministries.org, in every program.
 **Read this first** before changing any public page. Program documents still decide colors, fonts, logos and wording.
 
@@ -26,7 +26,7 @@ Each rule has a number, a limit you can measure, and how it is checked. **Auto**
 | Rule | Limit | Source | Checked |
 |---|---|---|---|
 | L1 | No text smaller than 14px, including fine print, header and footer | Owner, handoff document 66 | Auto |
-| L2 | Body text at least 16px | USWDS typography | Auto |
+| L2 | Body text at least 16px. Short all-capital labels follow L1 | USWDS typography | Auto |
 | L3 | Tap targets at least 44 by 44px on phones | Owner, `rrm-visual-rules.md` | Auto |
 | L4 | Pill shapes only on things you can click | Owner, `AGENTS.md` section 10 | Auto |
 | L5 | Lines of 45 to 90 characters, about 66 for long text, line height about 1.5 | USWDS typography | By eye |

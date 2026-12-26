@@ -61,7 +61,7 @@ body.rrm-site-standard main :is(.btn,.button,button[type="submit"]) {
   min-height: 3rem;
 }
 body.rrm-site-standard main :is(.fine-print,.legal-note,.form-note,small) {
-  font-size: .8rem;
+  font-size: .875rem;
   line-height: 1.5;
 }
 

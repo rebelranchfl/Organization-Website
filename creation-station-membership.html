@@ -47,7 +47,7 @@
     }
     .purchase-card::before { content: ""; position: absolute; inset: 0 0 auto; height: .45rem; background: var(--rainbow); }
     .purchase-card.bundle::before { background: linear-gradient(90deg, var(--teal), var(--aqua)); }
-    .purchase-label { margin: .25rem 0 .45rem; color: var(--pink); font-size: .74rem; font-weight: 950; letter-spacing: .09em; text-transform: uppercase; }
+    .purchase-label { margin: .25rem 0 .45rem; color: var(--pink); font-size: .875rem; font-weight: 950; letter-spacing: .09em; text-transform: uppercase; }
     .purchase-card.bundle .purchase-label { color: var(--teal); }
     .purchase-card h3 { margin: 0; color: var(--purple-900); font-size: clamp(1.65rem, 4vw, 2.45rem); letter-spacing: -.045em; }
     .purchase-price { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: baseline; margin: .8rem 0; }
@@ -58,11 +58,11 @@
     .feature-list { display: grid; gap: .55rem; margin: 1rem 0; padding: 0; list-style: none; }
     .feature-list li { position: relative; padding-left: 1.45rem; color: var(--purple-900); font-weight: 800; line-height: 1.42; }
     .feature-list li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 950; }
-    .savings-note { margin: -.2rem 0 .65rem; color: var(--teal); font-size: .84rem; font-weight: 900; }
+    .savings-note { margin: -.2rem 0 .65rem; color: var(--teal); font-size: .875rem; font-weight: 900; }
     .paypal-action { width: 100%; margin-top: auto; color: #2f1634; background: var(--primary); border: 0; }
     .paypal-action:hover,
     .paypal-action:focus-visible { color: #fff; background: var(--purple-gradient); }
-    .billing-note { margin: .65rem 0 0; color: #75647d; font-size: .78rem; font-weight: 700; line-height: 1.45; text-align: center; }
+    .billing-note { margin: .65rem 0 0; color: #75647d; font-size: .875rem; font-weight: 700; line-height: 1.45; text-align: center; }
     .bundle-heading { max-width: 68rem; margin: 2.4rem auto 0; text-align: center; }
     .bundle-heading h3 { margin: 0 0 .35rem; color: #fff; font-size: clamp(1.45rem, 3vw, 1.9rem); }
     .bundle-heading p { margin: 0; color: #fff8fd; font-weight: 700; }
@@ -102,7 +102,7 @@
     .local-card { display: grid; gap: 1rem; align-items: center; padding: 1.25rem; background: #fbf6ec; border: 1px solid #d7c8aa; border-radius: 1.25rem; box-shadow: var(--shadow-soft); }
     .local-brand { display: flex; gap: .85rem; align-items: center; }
     .local-brand img { width: 4rem; height: 4rem; object-fit: cover; border-radius: 50%; }
-    .local-brand small { display: block; color: #8a5529; font-size: .7rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+    .local-brand small { display: block; color: #8a5529; font-size: .875rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
     .local-brand strong { display: block; margin-top: .15rem; color: #2f3d1f; font: 800 1.25rem Georgia, "Times New Roman", serif; }
     .local-copy h2 { margin: 0 0 .35rem; color: #2f3d1f; font-size: clamp(1.7rem,4vw,2.4rem); }
     .local-copy p { margin: 0; color: #635c50; font-weight: 700; line-height: 1.55; }
@@ -114,13 +114,15 @@
       .local-card { grid-template-columns: auto 1fr auto; }
     }
   </style>
+<style>main small{font-size:.875rem}p.billing-note,p.savings-note{font-size:1rem}main p>a[href]:only-child{display:inline-flex;align-items:center;min-height:44px}</style>
+<style>main .flow-steps small{font-size:1rem!important}</style>
 </head>
 <body class="studio-membership-page">
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header topbar" data-site-nav>
     <div class="wrap site-nav">
-      <a class="brand" href="creation.html" aria-label="Creation Station home">
+      <a class="brand" href="creation.html">
         <img src="assets/creation-station-logo-web.webp" alt="Creation Station logo" width="220" height="220">
         <span class="brand-text"><strong>Creation Station</strong><small>by Rebel Ranch Ministries</small></span>
       </a>
@@ -150,7 +152,7 @@
           </div>
         </div>
 
-        <a class="hero-visual" href="creation.html#portfolio" aria-label="See the Creation Station Studio example">
+        <a class="hero-visual" href="creation.html#portfolio">
           <span class="visual-tag">See a Studio</span>
           <img src="assets/creation-station-family-hero-web.webp" alt="Creation Station Studio example with creator story, products, and presentation tools" width="1122" height="1402" fetchpriority="high">
           <span class="visual-caption">See what a public Creation Station Studio can look like.</span>
@@ -284,14 +286,14 @@
       <div class="wrap">
         <article class="local-card">
           <div class="local-brand">
-            <img src="assets/brand/Rebel%20Ranch%20Local/interface/rebel-ranch-local-emblem-v2.webp" alt="Rebel Ranch Local emblem" width="120" height="120" loading="lazy">
-            <div><small>Separate RRM program</small><strong>Rebel Ranch Local</strong></div>
+            <img src="assets/brand/Rebel%20Ranch%20Local/interface/rebel-ranch-local-emblem-v2.webp" alt="RRM Local emblem" width="120" height="120" loading="lazy">
+            <div><small>Separate RRM program</small><strong>RRM Local</strong></div>
           </div>
           <div class="local-copy">
             <h2 id="local-title">Want local discovery too?</h2>
-            <p>A public Creation Station Studio can be shared anywhere. Rebel Ranch Local is the separate free local-discovery program for approved sellers.</p>
+            <p>A public Creation Station Studio can be shared anywhere. RRM Local is the separate free local-discovery program for approved sellers.</p>
           </div>
-          <a class="local-action" href="marketplace.html">Explore Rebel Ranch Local</a>
+          <a class="local-action" href="marketplace.html">Explore RRM Local</a>
         </article>
       </div>
     </section>

@@ -14,15 +14,15 @@
   <a class="rb-skip" href="#main">Skip to content</a>
   <header class="rb-header">
     <nav class="rb-nav rb-shell" aria-label="Roots, Boots &amp; Animal Poops navigation">
-      <a class="rb-header-brand" href="#top" aria-label="Roots, Boots and Animal Poops home">
+      <a class="rb-header-brand" href="#top">
         <img src="assets/brand/roots%20boots%20and%20animal%20poops/adult/roots-boots-and-animal-poops-adult%20logo-web.webp" alt="">
         <span>Roots, Boots &amp;<br>Animal Poops<small>A Rebel Ranch Ministries Program</small></span>
       </a>
       <button class="rb-menu" type="button" aria-expanded="false" aria-label="Open navigation">☰</button>
       <div class="rb-links">
-        <a href="#how" data-rbap-copy="nav_how">How It Works</a><a href="#classes" data-rbap-copy="nav_learn">What You Can Learn</a><a href="#picnic" data-offer="picnic" hidden data-rbap-copy="nav_picnic">Private Picnic</a><a href="#grow" data-rbap-copy="nav_next">Grow Your Own</a><a class="rb-mobile-parent" href="index.html">Rebel Ranch Ministries Home</a>
+        <a href="#how" data-rbap-copy="nav_how">How It Works</a><a href="#classes" data-rbap-copy="nav_learn">What You Can Learn</a><a href="#grow" data-rbap-copy="nav_next">Grow Your Own</a><a class="rb-mobile-parent" href="index.html">Rebel Ranch Ministries Home</a>
       </div>
-      <a class="rb-button rb-header-cta" href="#rb-picnic" data-offer="picnic" hidden data-rb-dialog aria-haspopup="dialog" data-rbap-copy="header_cta">Visit Our Animals</a>
+      
       <a class="rb-parent" href="index.html">Rebel Ranch Ministries</a>
     </nav>
   </header>
@@ -64,7 +64,7 @@
 
     <section class="rb-ask rb-paper" id="classes" aria-labelledby="classes-title">
       <div class="rb-shell rb-ask-grid">
-        <form class="rb-request" action="https://formspree.io/f/xnjrqydq" method="POST" data-success-text="We got your request and will email you to talk about what you want to learn and set a date.">
+        <form class="rb-request" data-signup="program" data-signup-label="Roots, Boots &amp; Animal Poops" action="https://formspree.io/f/xnjrqydq" method="POST" data-success-text="We got your request and will email you to talk about what you want to learn and set a date.">
           <h2 id="classes-title" data-rbap-copy="ask_heading">What do you want to learn?</h2>
           <input type="hidden" name="form_type" value="Roots, Boots Request">
           <input type="hidden" name="_subject" value="Roots, Boots &amp; Animal Poops request">
@@ -108,20 +108,6 @@
       </div>
     </section>
 
-    <section class="rb-picnic-band" data-offer="picnic" hidden id="picnic" aria-labelledby="picnic-band-title">
-      <div class="rb-shell rb-split">
-        <img class="rb-split-img" src="assets/brand/roots%20boots%20and%20animal%20poops/web/homepage-concept/land-path.jpg" width="900" height="675" loading="lazy" decoding="async" alt="Open farmland with gardens and animals">
-        <div>
-          <p class="rb-kicker" data-rbap-copy="picnic_band_kicker">Limited reservations</p>
-          <h2 id="picnic-band-title" data-rbap-copy="picnic_band_heading">Private Picnic on the Farm</h2>
-          <p data-rbap-copy="picnic_band_text">The farm is yours. Bring a basket and a blanket. One family or group per reservation, hosted by us, with no crowds and no strangers.</p>
-          <ul class="rb-facts" data-rbap-list="picnic_band_list"><li>Perfect for small birthdays, date picnics, family photos, grandparent days, and homeschool friends</li><li>Add a Rebel Ranch mason jar of animal feed for $5. The jar is yours to keep.</li><li>Weekends are picnic-only, with one private reservation each weekend day</li></ul>
-          <p class="rb-from" data-rbap-picnic-price>$70 per group (up to 4 guests) · $10 each additional guest, up to 6</p>
-          <a class="rb-button" href="#rb-picnic" data-rb-dialog aria-haspopup="dialog"><span data-rbap-copy="picnic_band_button">Reserve a Picnic</span> <span aria-hidden="true">→</span></a>
-          <p class="rb-gift"><a href="https://www.paypal.com/ncp/payment/4XUTKP2356P8W" data-rbap-href="gift_link_url" target="_blank" rel="noopener"><span data-rbap-copy="gift_link_text">Give it as a gift: Private Picnic gift certificates, $70 for up to 4 or $90 for up to 6</span></a></p>
-        </div>
-      </div>
-    </section>
 
     <section class="rb-grow" id="grow" aria-labelledby="grow-title">
       <div class="rb-shell">
@@ -150,125 +136,15 @@
 <details name="rb-course"><summary>Hydroponics</summary><p>Soilless growing, system design, nutrients, chemistry, circulation, assembly and monitoring.</p><div class="rb-learning-links"><a href="#rb-tuition" data-rb-dialog aria-haspopup="dialog">Tuition &amp; Fee Schedule</a><a href="#rb-bios" data-rb-subject="Hydroponics" data-rb-dialog aria-haspopup="dialog" data-rbap-bios hidden>Instructor Bios</a></div></details>
 <details name="rb-course"><summary>Aquaponics</summary><p>Aquatic nutrient cycles, biofiltration, fish/plant biology, system assembly and monitoring, hands-on with our lab system.</p><div class="rb-learning-links"><a href="#rb-tuition" data-rb-dialog aria-haspopup="dialog">Tuition &amp; Fee Schedule</a><a href="#rb-bios" data-rb-subject="Aquaponics" data-rb-dialog aria-haspopup="dialog" data-rbap-bios hidden>Instructor Bios</a></div></details></div>
 </dialog>
-  <dialog class="rb-learning-dialog" id="rb-tuition" aria-labelledby="rb-tuition-title"><form method="dialog"><button autofocus>Close</button></form><button type="button" class="rb-print" data-rb-print>Print or save as PDF</button><h2 id="rb-tuition-title" data-rbap-copy="tuition_heading">Tuition &amp; Fee Schedule</h2><p data-rbap-copy="tuition_note">Per student. All class materials provided.</p><div class="rb-tuition-options" id="rb-tuition-list"><article><h3>Animal Care &amp; Husbandry</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div><div><dt>Four sessions</dt><dd>$250</dd></div></dl></article>
+  <dialog class="rb-learning-dialog" id="rb-tuition" aria-labelledby="rb-tuition-title"><form method="dialog"><button autofocus>Close</button></form><button type="button" class="rb-print" data-rb-print>Print or save as PDF</button><h2 id="rb-tuition-title" data-rbap-copy="tuition_heading">Tuition &amp; Fee Schedule</h2><p data-rbap-copy="tuition_note">Per student. All class materials provided.</p><div class="rb-tuition-options" id="rb-tuition-list" data-offer="level:learn level:hands_on"><article><h3>Animal Care &amp; Husbandry</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div><div><dt>Four sessions</dt><dd>$250</dd></div></dl></article>
 <article><h3>Growing Food: Soil, Seeds &amp; Plants</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div><div><dt>Four sessions</dt><dd>$250</dd></div></dl></article>
 <article><h3>Soil, Water &amp; Natural Systems</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div><div><dt>Four sessions</dt><dd>$250</dd></div></dl></article>
 <article><h3>Farm to Table</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div><div><dt>Four sessions</dt><dd>$250</dd></div></dl></article>
 <article><h3>Hydroponics</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div></dl></article>
 <article><h3>Aquaponics</h3><dl><div><dt>Intro workshop</dt><dd>$75</dd></div></dl></article>
 </div><p data-rbap-copy="tuition_footnote" hidden></p></dialog>
-<dialog class="rb-learning-dialog" id="rb-enrollment" aria-labelledby="rb-enrollment-title">
-  <form method="dialog"><button autofocus>Close</button></form>
-  <h2 id="rb-enrollment-title" data-rbap-copy="enroll_heading">Request Enrollment</h2>
-  <p data-rbap-copy="enroll_small_groups">Small groups for undivided attention, real education, and hands-on learning.</p>
-  <p data-rbap-copy="enroll_weekend_note" data-offer="picnic" hidden>Weekends are reserved for Private Picnic on the Farm.</p>
-  <p data-rbap-copy="enroll_intro">We limit groups to four students so everyone gets hands-on practice and individual guidance. Larger families and groups can request an accommodation.</p>
-  <p data-rbap-copy="session_length">Introductory workshops are about 1 hour. Each session of a four-session course is about 1.5 hours.</p>
-  <form class="rb-enrollment-form" action="https://formspree.io/f/xnjrqydq" method="POST">
-    <input type="hidden" name="form_type" value="RBAP Enrollment Request">
-    <input type="hidden" name="_subject" value="RBAP Enrollment Request">
-    <input type="hidden" name="reason" value="RBAP Enrollment Request">
-    <div id="rb-offering-steps"><h3 tabindex="-1">Choose a subject</h3><div class="rb-offering-grid"><article class="rb-offering-card"><button type="button" data-rb-subject>Animal Care &amp; Husbandry</button></article><article class="rb-offering-card"><button type="button" data-rb-subject>Growing Food: Soil, Seeds &amp; Plants</button></article><article class="rb-offering-card"><button type="button" data-rb-subject>Soil, Water &amp; Natural Systems</button></article><article class="rb-offering-card"><button type="button" data-rb-subject>Farm to Table</button></article><article class="rb-offering-card"><button type="button" data-rb-subject>Hydroponics</button></article><article class="rb-offering-card"><button type="button" data-rb-subject>Aquaponics</button></article></div></div>
-    <label hidden>Subject and format <select name="offering"><option value="">Select an offering</option>
-      <option data-event="02d63acb-48f4-4cbe-abc1-4920a5173311">Animal Care &amp; Husbandry · Introductory workshop ($75 per student)</option>
-      <option data-event="02d63acb-48f4-4cbe-abc1-4920a5173311">Animal Care &amp; Husbandry · Four-session course ($250 per student)</option>
-      <option data-event="09a7b7f0-0fdf-462e-87c8-c1c4a9111b59">Growing Food: Soil, Seeds &amp; Plants · Introductory workshop ($75 per student)</option>
-      <option data-event="09a7b7f0-0fdf-462e-87c8-c1c4a9111b59">Growing Food: Soil, Seeds &amp; Plants · Four-session course ($250 per student)</option>
-      <option data-event="2c7f585d-f84f-425b-8e32-a24e1082d3d3">Soil, Water &amp; Natural Systems · Introductory workshop ($75 per student)</option>
-      <option data-event="2c7f585d-f84f-425b-8e32-a24e1082d3d3">Soil, Water &amp; Natural Systems · Four-session course ($250 per student)</option>
-      <option data-event="b5546d7d-24ae-4f6a-89f2-eedc06c2e8e8">Farm to Table · Introductory workshop ($75 per student)</option>
-      <option data-event="b5546d7d-24ae-4f6a-89f2-eedc06c2e8e8">Farm to Table · Four-session course ($250 per student)</option>
-      <option data-event="05f2884f-a312-4f25-8d0d-3c3acc7d567f">Hydroponics · Introductory workshop ($75 per student)</option>
-      <option data-event="439af823-abfd-4d1e-802d-9c1dacb74e02">Aquaponics · Introductory workshop ($75 per student)</option>
-    </select></label>
-    <div id="rb-enrollment-calendar"></div>
-    <div id="rb-enrollment-selections" aria-live="polite"></div>
-    <label class="rb-addon" id="rb-addon" hidden><input type="checkbox"> <span><span data-rbap-copy="addon_label">Stay for a Private Picnic on the Farm after class (12:00–1:30). Bring a picnic basket and a blanket!</span><span id="rb-addon-price"></span></span></label>
-    <input type="hidden" name="picnic_addon" value="No">
-    <label>Parent or guardian name <input name="name" autocomplete="name" required></label>
-    <label>Email <input name="email" type="email" autocomplete="email" required></label>
-    <p><span data-rbap-copy="accommodation_note">Groups are limited to four students. For a larger family or group,</span> <a href="contact.html" data-rbap-copy="accommodation_link">contact us to request an accommodation</a>.</p>
-    <label>Number of students <input name="students" type="number" min="1" max="4" value="1" required></label>
-    <input type="hidden" name="message">
-    <p data-rbap-copy="enroll_process">Pick your date, or all four dates for a four-session course. Your dates are held for you right away, and we’ll email you to confirm. Pay by PayPal or cash on the day.</p>
-    <fieldset class="rb-membership">
-      <legend data-rbap-copy="membership_heading">Become part of the ranch</legend>
-      <p data-rbap-copy="membership_text">Everything we share on the farm is for our members and associates. Joining is free: no tithes, no dues, no beliefs required, and you keep any church or group you already belong to.</p>
-      <div class="rb-membership-roles" role="radiogroup" aria-label="Membership">
-        <label><input type="radio" name="membership_role" value="associate" checked> <span data-rbap-copy="membership_associate_label">Free Associate (part of the Rebel Ranch community)</span></label>
-        <label><input type="radio" name="membership_role" value="member"> <span data-rbap-copy="membership_member_label">Member (I embrace FFN’s faith and practice)</span></label>
-      </div>
-      <label class="rb-membership-check"><input type="checkbox" name="membership_ok" value="yes" required> <span data-rbap-copy="membership_check">I’m joining Faith Family &amp; Nature Church, Inc. as a free member or associate, for myself and the children I’m bringing, and I accept the terms below.</span></label>
-      <details class="rb-membership-terms"><summary data-rbap-copy="membership_terms_summary">Read the membership terms and the Florida farm warning</summary>
-        <ul data-rbap-list="membership_terms"><li>Joining is free. There are no tithes or dues, and you may belong to any other church or group.</li><li>Members and associates don’t vote in or govern FFN, and you can end your membership at any time.</li><li>On the farm, follow the staff’s instructions, stay with your children, and treat the animals, land and other people with care.</li><li>You’re joining for yourself and for the children you bring, as their parent or legal guardian.</li></ul>
-        <p class="rb-warning"><strong>WARNING</strong><br>Under Florida law, an agritourism operator is not liable for injury or death of, or damage or loss to, a participant in an agritourism activity conducted at this agritourism location if such injury, death, damage, or loss results from the inherent risks of the agritourism activity. Inherent risks of agritourism activities include, among others, risks of injury inherent to land, equipment, and animals, as well as the potential for you to act in a negligent manner that may contribute to your injury, death, damage, or loss. You are assuming the risk of participating in this agritourism activity.</p>
-      </details>
-    </fieldset>
-    <button type="submit" disabled data-rbap-copy="enroll_button">Send enrollment request</button>
-  </form>
-    <details class="rb-waitlist"><summary data-rbap-copy="waitlist_summary">Date you want is booked? Join the waitlist</summary>
-      <form class="rb-enrollment-form" action="https://formspree.io/f/xnjrqydq" method="POST">
-        <input type="hidden" name="form_type" value="RBAP Waitlist"><input type="hidden" name="_subject" value="RBAP Waitlist (Class)"><input type="hidden" name="waitlist_for" value="Class">
-        <label>Your name <input name="name" autocomplete="name" required></label>
-        <label>Email <input name="email" type="email" autocomplete="email" required></label>
-        <label>Date(s) and time you’d like <input name="wanted_dates" required></label>
-        <button type="submit" class="rb-waitlist-button">Join the waitlist</button>
-      </form>
-    </details>
-</dialog>
-<dialog class="rb-learning-dialog" id="rb-picnic" aria-labelledby="rb-picnic-title">
-  <form method="dialog"><button autofocus>Close</button></form>
-  <h2 id="rb-picnic-title" data-rbap-copy="picnic_heading">Private Picnic on the Farm</h2>
-  <p data-rbap-copy="picnic_body">Pack your basket, grab a blanket, and have Rebel Ranch to yourselves. One family per reservation, with no crowds and no strangers. We’ll introduce you to the animals (yes, our pigs race the ATVs), then you can settle in by the pond or stretch out in a hammock under the trees.</p>
-  <p data-rbap-copy="picnic_occasions">Perfect for small birthdays, date picnics, family photos, grandparent days, and homeschool friends meeting up on the weekend.</p>
-  <p data-rbap-copy="picnic_snacks">Add a Rebel Ranch mason jar of animal feed for $5. The jar is yours to keep. Snacks are available too, or bring your own.</p>
-  <p><strong data-rbap-copy="picnic_limited">Limited reservations. Weekends are picnic-only, with one private reservation each weekend day.</strong></p>
-  <p id="rb-picnic-price">$70 per group (up to 4 guests) · $10 each additional guest, up to 6</p>
-  <p id="rb-picnic-fallback"><a href="contact.html?interest=visit-our-animals">Contact us to reserve a private picnic</a>.</p>
-  <form class="rb-enrollment-form rb-picnic-form" action="https://formspree.io/f/xnjrqydq" method="POST" hidden>
-    <input type="hidden" name="form_type" value="RBAP Private Picnic Request">
-    <input type="hidden" name="_subject" value="RBAP Private Picnic Request">
-    <input type="hidden" name="reason" value="RBAP Private Picnic Request">
-    <div id="rb-picnic-calendar"></div>
-    <div id="rb-picnic-selections" aria-live="polite"></div>
-    <label>Your name <input name="name" autocomplete="name" required></label>
-    <label>Email <input name="email" type="email" autocomplete="email" required></label>
-    <label>Number of guests <input name="guests" type="number" min="1" max="6" value="4" required></label>
-    <fieldset class="rb-pizza" hidden>
-      <legend data-rbap-copy="pizza_heading">Add homemade pizza with fresh dough</legend>
-      <p data-rbap-copy="pizza_text" data-rbap-fill>Made fresh for your picnic. Order at least {notice} ahead, up to {max} pizzas.</p>
-      <label><span><span data-rbap-copy="pizza_cheese_label">Cheese pizza</span> <span data-pizza-price="cheese"></span></span> <input name="pizza_cheese" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
-      <label><span><span data-rbap-copy="pizza_pepperoni_label">Pepperoni pizza</span> <span data-pizza-price="pepperoni"></span></span> <input name="pizza_pepperoni" type="number" min="0" max="2" value="0" inputmode="numeric"></label>
-      <p class="rb-pizza-note" data-rbap-copy="pizza_notice_note" data-rbap-fill hidden>Pizza must be ordered at least {notice} ahead. Pick a later date to add pizza.</p>
-    </fieldset>
-    <p id="rb-picnic-total"></p>
-    <input type="hidden" name="message">
-    <p data-rbap-copy="picnic_process">Your date is held for you right away, and we’ll email you to confirm. Pay by PayPal or cash on the day.</p>
-    <fieldset class="rb-membership">
-      <legend data-rbap-copy="membership_heading">Become part of the ranch</legend>
-      <p data-rbap-copy="membership_text">Everything we share on the farm is for our members and associates. Joining is free: no tithes, no dues, no beliefs required, and you keep any church or group you already belong to.</p>
-      <div class="rb-membership-roles" role="radiogroup" aria-label="Membership">
-        <label><input type="radio" name="membership_role" value="associate" checked> <span data-rbap-copy="membership_associate_label">Free Associate (part of the Rebel Ranch community)</span></label>
-        <label><input type="radio" name="membership_role" value="member"> <span data-rbap-copy="membership_member_label">Member (I embrace FFN’s faith and practice)</span></label>
-      </div>
-      <label class="rb-membership-check"><input type="checkbox" name="membership_ok" value="yes" required> <span data-rbap-copy="membership_check">I’m joining Faith Family &amp; Nature Church, Inc. as a free member or associate, for myself and the children I’m bringing, and I accept the terms below.</span></label>
-      <details class="rb-membership-terms"><summary data-rbap-copy="membership_terms_summary">Read the membership terms and the Florida farm warning</summary>
-        <ul data-rbap-list="membership_terms"><li>Joining is free. There are no tithes or dues, and you may belong to any other church or group.</li><li>Members and associates don’t vote in or govern FFN, and you can end your membership at any time.</li><li>On the farm, follow the staff’s instructions, stay with your children, and treat the animals, land and other people with care.</li><li>You’re joining for yourself and for the children you bring, as their parent or legal guardian.</li></ul>
-        <p class="rb-warning"><strong>WARNING</strong><br>Under Florida law, an agritourism operator is not liable for injury or death of, or damage or loss to, a participant in an agritourism activity conducted at this agritourism location if such injury, death, damage, or loss results from the inherent risks of the agritourism activity. Inherent risks of agritourism activities include, among others, risks of injury inherent to land, equipment, and animals, as well as the potential for you to act in a negligent manner that may contribute to your injury, death, damage, or loss. You are assuming the risk of participating in this agritourism activity.</p>
-      </details>
-    </fieldset>
-    <button type="submit" disabled data-rbap-copy="picnic_button">Request a picnic reservation</button>
-  </form>
-    <details class="rb-waitlist"><summary data-rbap-copy="waitlist_summary">Date you want is booked? Join the waitlist</summary>
-      <form class="rb-enrollment-form" action="https://formspree.io/f/xnjrqydq" method="POST">
-        <input type="hidden" name="form_type" value="RBAP Waitlist"><input type="hidden" name="_subject" value="RBAP Waitlist (Private Picnic)"><input type="hidden" name="waitlist_for" value="Private Picnic">
-        <label>Your name <input name="name" autocomplete="name" required></label>
-        <label>Email <input name="email" type="email" autocomplete="email" required></label>
-        <label>Date(s) and time you’d like <input name="wanted_dates" required></label>
-        <button type="submit" class="rb-waitlist-button">Join the waitlist</button>
-      </form>
-    </details>
-</dialog>
+
+
 <dialog class="rb-learning-dialog" id="rb-bios" aria-labelledby="rb-bios-title"><form method="dialog"><button autofocus>Close</button></form><h2 id="rb-bios-title" data-rbap-copy="bios_heading">Instructor Bios</h2><div id="rb-bios-list"><details name="rb-instructor"><summary>Animal Care &amp; Husbandry</summary><p><strong>Brooklyn Ritchie</strong></p><p>Brooklyn&#x27;s experience in animal care began approximately 22 years ago at Safe Harbor Animal Sanctuary &amp; Hospital in Jupiter, Florida, where she managed operations involving animal rescue, boarding, and veterinary care. The nonprofit facility cared for animals in need, and her work brought her into contact with dogs, cats, rabbits, ferrets, and other rescued animals.</p><p>That early experience established a lasting interest in animal welfare, responsible care, and the operational demands of caring for animals with different needs. Since 2023, she has extended that experience into hands-on agricultural work at Rebel Ranch, raising and caring for pigs, rabbits, chickens, and ducks and developing practical feeding, habitat, and foraging systems.</p><p>Brooklyn&#x27;s instruction combines experience in rescue operations with everyday livestock management to explore animal behavior, nutrition, responsible handling, appropriate habitats, and the relationship between animal care and natural systems.</p></details>
 <details name="rb-instructor"><summary>Growing Food: Soil, Seeds &amp; Plants</summary><p><strong>Brooklyn Ritchie</strong></p><p>Brooklyn&#x27;s experience growing food began during the COVID-19 pandemic, when concerns about food availability led her family to develop their own growing practices.</p><p>That experience grew into <em>Permaculture Queen</em>, an educational platform through which she shared gardening knowledge and actively helped others cultivate food, establish pollinator habitats, and understand practical approaches to sustainable growing.</p><p>She also helped initiate a garden program at Thelma B. Pittman Preschool, connecting food cultivation with early childhood learning and on-site food preparation.</p><p>Today, she continues applying these principles at Rebel Ranch through gardening, food production, and soil improvement.</p></details>
 <details name="rb-instructor"><summary>Soil, Water &amp; Natural Systems</summary><p><strong>Brooklyn Ritchie</strong></p><p>Brooklyn combines practical agricultural experience with a professional background in systems engineering, scientific problem-solving, and continuous improvement.</p><p>At Rebel Ranch, her work includes soil improvement, livestock-based nutrient cycles, worm farming, natural resource management, and developing feeding and grazing practices that support the land.</p><p>Her earlier educational work through Permaculture Queen and Thelma B. Pittman Preschool also connects growing food with an understanding of soil, plants, and ecological relationships.</p><p>Brooklyn approaches natural systems through observation and investigation, helping students understand how soil, water, animals, and plants influence one another.</p></details>
@@ -314,7 +190,7 @@
     window.print();
   });
   </script>
-<script type="module" src="assets/js/booking/rbap-enrollment.js?v=science-lab-1"></script>
+<script type="module" src="assets/js/booking/rbap-page.js?v=1"></script>
 <script src="assets/js/branded-forms.js?v=1" defer></script>
 <script type="module" src="assets/js/offer-visibility.js?v=1"></script>
 <script type="module" src="assets/js/site-image-swap.js?v=1"></script>

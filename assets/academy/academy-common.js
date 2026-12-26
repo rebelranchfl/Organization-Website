@@ -96,11 +96,11 @@ export async function mountShell(active) {
   app.className = "lx-app";
   app.innerHTML = `
     <header class="lx-topbar">
-      <a class="lx-brand" href="academy-library.html" aria-label="Rebel Ranch Academy Library"><img src="${LOGO}" alt="" width="40" height="40"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
+      <a class="lx-brand" href="academy-library.html"><img src="${LOGO}" alt="" width="40" height="40"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
       <button class="lx-menuBtn" type="button" aria-expanded="false" aria-controls="lx-nav">${icon.menu()}<span class="lx-srOnly">Open menu</span></button>
     </header>
     <aside id="lx-nav" class="lx-sidebar">
-      <a class="lx-brand lx-sideBrand" href="academy-library.html" aria-label="Rebel Ranch Academy Library"><img src="${LOGO}" alt="" width="56" height="56"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
+      <a class="lx-brand lx-sideBrand" href="academy-library.html"><img src="${LOGO}" alt="" width="56" height="56"><span><strong>Rebel Ranch</strong><small>Academy</small></span></a>
       <nav class="lx-nav" aria-label="Learner area">
         ${items.map((i) => `<a href="${i.href}" ${i.key === active ? 'class="lx-navActive" aria-current="page"' : ""}>${i.ic}<span>${i.label}</span></a>`).join("")}
       </nav>
