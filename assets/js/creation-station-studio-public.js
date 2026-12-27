@@ -1,4 +1,5 @@
 import { supabase, SUPABASE_URL } from './supabase-client.js';
+import { familyAction } from './creation-station-member-controls.js';
 
 const $=id=>document.getElementById(id);
 const esc=(v='')=>{const d=document.createElement('div');d.textContent=String(v??'');return d.innerHTML};
@@ -177,3 +178,15 @@ $('studio-order-form').addEventListener('submit',async e=>{
 });
 
 init().catch(showNotFound);
+
+$('studio-report-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const button=e.submitter,note=$('studio-report-status');
+  button.disabled=true;note.textContent='Sending…';
+  try{
+    await familyAction({action:'report_page',website_request_id:requestId,reason:$('studio-report-reason').value,details:$('studio-report-details').value});
+    $('studio-report-form').reset();
+    note.textContent='Thank you. We will look at this page.';
+  }catch(error){note.textContent=error.message}
+  button.disabled=false;
+});

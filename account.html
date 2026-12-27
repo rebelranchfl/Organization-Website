@@ -1024,6 +1024,7 @@
     const dashboardStatus =
       document.getElementById("dashboard-status");
 
+    const AFTER_SIGNUP_KEY = "rrm-after-signup";
     const CONFIRM_REDIRECT =
       "https://rebelranchministries.org/auth-confirm.html";
 
@@ -1221,7 +1222,7 @@
         document.getElementById("signin-password").value = "";
 
         const returnTarget = safeReturnTarget();
-        if (returnTarget) { window.location.assign(returnTarget); return; }
+        if (returnTarget) { goToReturnTarget(returnTarget); return; }
 
         await loadDashboard(data.user);
       } catch (error) {
@@ -1281,6 +1282,12 @@
       signupButton.disabled = true;
       signupButton.textContent = "Creating Account...";
 
+      // The confirmation email opens a fresh page, so remember where this person was going.
+      const afterSignup = safeReturnTarget();
+      if (afterSignup) {
+        localStorage.setItem(AFTER_SIGNUP_KEY, JSON.stringify({ page: afterSignup, at: Date.now() }));
+      }
+
       try {
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -1301,6 +1308,7 @@
 
         if (data.session) {
           signupForm.reset();
+          if (afterSignup) { goToReturnTarget(afterSignup); return; }
           await loadDashboard(data.user);
           return;
         }
@@ -1484,9 +1492,23 @@
     // Return people to the page that sent them here (e.g. an Academy item they were
     // buying). Accepts ?returnTo= or ?next= and only same-site relative pages.
     // Added 2026-09-28 · AI-Agent: Claude (claude-opus-5-5)
+    function rememberedReturn() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(AFTER_SIGNUP_KEY) || "null");
+        return saved && Date.now() - saved.at < 86400000 ? saved.page : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function goToReturnTarget(target) {
+      localStorage.removeItem(AFTER_SIGNUP_KEY);
+      window.location.assign(target);
+    }
+
     function safeReturnTarget() {
       const params = new URLSearchParams(window.location.search);
-      const raw = params.get("returnTo") || params.get("next") || "";
+      const raw = params.get("returnTo") || params.get("next") || rememberedReturn();
       // Only a plain page on this site, e.g. "academy-item.html?id=x" — no slashes,
       // no leading dot, no scheme — so it can never point to another website.
       if (!/^[A-Za-z0-9_-][A-Za-z0-9._-]*\.html(\?[^#]*)?(#.*)?$/.test(raw)) return "";
@@ -1505,7 +1527,7 @@
 
         if (data.session?.user) {
           const returnTarget = safeReturnTarget();
-          if (returnTarget) { window.location.assign(returnTarget); return; }
+          if (returnTarget) { goToReturnTarget(returnTarget); return; }
           await loadDashboard(data.session.user);
           return;
         }

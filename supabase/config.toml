@@ -33,3 +33,8 @@ verify_jwt = false
 # Back office invoices and receipts email (added 2026-12-23, Claude). Owner sign-in required.
 [functions.billing-email]
 verify_jwt = true
+
+# Creation Station families (added 2026-12-26, Claude Code). Buyers report pages without an account and the
+# daily job has no user, so the function checks each caller itself (sign-in, admin role, or Vault cron secret).
+[functions.creation-station-family]
+verify_jwt = false

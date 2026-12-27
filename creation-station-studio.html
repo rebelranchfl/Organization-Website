@@ -122,6 +122,23 @@
               <div id="studio-links"></div>
             </div>
             <p class="studio-fine-print">Rebel Ranch Ministries provides the Studio page and order-request tools. Payment and fulfillment happen directly with the creator or family.</p>
+            <details class="studio-report">
+              <summary>Report this page</summary>
+              <form id="studio-report-form" class="studio-order-form">
+                <label>What is wrong?
+                  <select id="studio-report-reason" style="width:100%;min-width:0;min-height:2.8rem;font:inherit" required>
+                    <option value="">Choose one</option>
+                    <option value="child_information">It shows private details about a child</option>
+                    <option value="not_allowed">It shows something that should not be here</option>
+                    <option value="copyright">It uses someone else’s work</option>
+                    <option value="other">Something else</option>
+                  </select>
+                </label>
+                <label>Tell us more <span style="font-weight:400">optional</span><textarea id="studio-report-details" maxlength="1000"></textarea></label>
+                <button class="btn preview" type="submit">Send Report</button>
+                <p id="studio-report-status" class="studio-fine-print" role="status"></p>
+              </form>
+            </details>
           </aside>
         </div>
       </article>
@@ -130,7 +147,7 @@
 
   <div data-creation-station-footer></div>
 
-  <script src="assets/components/creation-station-footer/footer.js?v=20260921-1" defer></script>
+  <script src="assets/components/creation-station-footer/footer.js?v=20261226-1" defer></script>
   <script src="assets/js/site-navigation.js" defer></script>
   <script type="module" src="assets/js/creation-station-studio-public.js"></script>
 </body>

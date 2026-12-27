@@ -54,6 +54,7 @@
       <div id="membership" class="status-card">Checking your membership&hellip;</div>
 
       <div class="status-actions">
+        <a class="btn primary" id="setup-link" href="creation-station-account.html" hidden>Set Up My Creation Station</a>
         <a class="btn primary" href="creation-station-membership.html">View Membership Options</a>
         <a class="btn teal" href="account.html">My Account</a>
       </div>
@@ -63,23 +64,27 @@
   <!-- OWNER-LOCKED: Shared Creation Station footer. Maintain the component in assets/components/creation-station-footer/. -->
   <div data-creation-station-footer></div>
 
-  <script src="assets/components/creation-station-footer/footer.js?v=20260921-1" defer></script>
+  <script src="assets/components/creation-station-footer/footer.js?v=20261226-1" defer></script>
   <script src="assets/js/site-navigation.js" defer></script>
-  <script src="assets/js/membership-payments.js"></script>
+  <script src="assets/js/membership-payments.js?v=20261226-1"></script>
   <script type="module">
 import { supabase } from "./assets/js/supabase-client.js";
+import { showMembership } from "./assets/js/creation-station-member-controls.js";
 const panel=document.getElementById("membership");
-if(new URLSearchParams(location.search).get("paypal")==="success") window.RebelRanchPayments.clearCheckoutAttempts();
+const paid=["success","session-success"].includes(new URLSearchParams(location.search).get("paypal"));
+if(paid) window.RebelRanchPayments.clearCheckoutAttempts();
 const {data:{user}}=await supabase.auth.getUser();
-if(!user){panel.textContent="Sign in to view your membership status."}
-else{
- const {data,error}=await supabase.from("memberships").select("membership_status,starts_at,ends_at,cancel_requested_at").eq("user_id",user.id).eq("program_code","creation_station").order("created_at",{ascending:false}).limit(1).maybeSingle();
- if(error) panel.textContent="We could not load your membership right now.";
- else if(!data) panel.textContent="No Creation Station membership is connected to this account.";
- else {
-   const through=data.ends_at?new Date(data.ends_at).toLocaleDateString():null;
-   panel.textContent=data.cancel_requested_at&&through?`Active through ${through}; cancellation is scheduled.`:data.membership_status==="past_due"&&through?`Payment needs attention. Access remains available through ${through}.`:`Membership status: ${data.membership_status}.`;
- }
+if(!user) panel.textContent="Sign in to view your membership status.";
+else {
+  // PayPal tells us about a payment a few seconds after it sends the member back here.
+  let found=await showMembership(panel,user.id);
+  for(let tries=0;!found&&paid&&tries<10;tries++){
+    panel.textContent="PayPal is confirming your payment. This usually takes a few seconds…";
+    await new Promise(done=>setTimeout(done,3000));
+    found=await showMembership(panel,user.id);
+  }
+  if(!found) panel.textContent=paid?"PayPal has not confirmed your payment yet. Check back in a few minutes. If it does not show up, contact us.":"No Creation Station membership is connected to this account.";
+  else document.getElementById("setup-link").hidden=false;
 }
 </script>
 </body>

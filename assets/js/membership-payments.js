@@ -2,7 +2,8 @@ window.RebelRanchPayments = {
   async startCheckout(supabase, offerCode) {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
-      window.location.href = "account.html?returnTo=creation-station-membership.html";
+      const next = `creation-station-agreement.html?offer=${offerCode}#sign`;
+      window.location.href = `account.html?returnTo=${encodeURIComponent(next)}`;
       return;
     }
 
@@ -25,6 +26,11 @@ window.RebelRanchPayments = {
       },
     );
     const result = await response.json();
+    if (result.code === "agreement_required") {
+      sessionStorage.removeItem(storageKey);
+      window.location.assign(`creation-station-agreement.html?offer=${offerCode}`);
+      return;
+    }
     if (!response.ok || !result.approve_url) {
       if (response.status >= 400 && response.status < 500 && response.status !== 408) {
         sessionStorage.removeItem(storageKey);
@@ -60,6 +66,11 @@ window.RebelRanchPayments = {
       },
     );
     const result = await response.json();
+    if (result.code === "agreement_required") {
+      sessionStorage.removeItem(storageKey);
+      window.location.assign("creation-station-agreement.html");
+      return;
+    }
     if (!response.ok || !result.approve_url) {
       if (response.status >= 400 && response.status < 500 && response.status !== 408) {
         sessionStorage.removeItem(storageKey);

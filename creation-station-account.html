@@ -882,7 +882,14 @@
         </div>
 
         <div class="workspace-content">
-          <section>
+          <div id="agreement-reminder" class="status-box" role="status"></div>
+
+          <section class="subsection">
+            <h4>Your membership</h4>
+            <div id="membership-panel"><p>Loading…</p></div>
+          </section>
+
+          <section class="subsection">
             <h3 class="intro-heading">
               What are you setting up?
             </h3>
@@ -938,9 +945,10 @@
             </p>
 
             <p class="privacy-note">
-              We use an age range rather than collecting a child’s exact
-              birthdate. A public creator name is optional and can be a
-              first name, nickname, or creative studio name.
+              Use a nickname or studio name for your child, never a full
+              name. Do not enter a school, address, phone, email, birth
+              date or health information.
+              <a href="privacy-policy.html#children">Children’s privacy notice</a>
             </p>
 
             <div class="subsection">
@@ -962,7 +970,7 @@
                     name="household_name"
                     type="text"
                     maxlength="120"
-                    placeholder="Example: The Ritchie Household"
+                    placeholder="Example: Our Maker Family"
                     required
                   >
                 </div>
@@ -989,7 +997,7 @@
                 <div class="form-grid">
                   <div class="field">
                     <label for="child-display-name">
-                      Creator name
+                      Nickname
                     </label>
 
                     <input
@@ -1143,6 +1151,15 @@
             </div>
 
             <div id="profiles-list" class="profiles-list"></div>
+
+            <p class="profiles-copy">
+              Want your own copy? This saves a file with everything stored
+              about your creators, with links to the photos that work for
+              one hour.
+            </p>
+            <button id="download-button" class="secondary-button" type="button">
+              Download Everything
+            </button>
           </section>
 
           <div
@@ -1173,10 +1190,12 @@
   <!-- OWNER-LOCKED: Shared Creation Station footer. Maintain the component in assets/components/creation-station-footer/. -->
   <div data-creation-station-footer></div>
 
-  <script src="assets/components/creation-station-footer/footer.js?v=20260921-1" defer></script>
+  <script src="assets/components/creation-station-footer/footer.js?v=20261226-1" defer></script>
 
   <script type="module">
     import { supabase } from "./assets/js/supabase-client.js";
+    import { familyAction, showMembership } from "./assets/js/creation-station-member-controls.js";
+    import { loadProjectAssetUrls, loadWorkspace } from "./assets/js/creation-station-data.js";
 
     const loadingPanel =
       document.getElementById("loading-panel");
@@ -1273,7 +1292,7 @@ function showMembershipRequired() {
     "Creation Station membership required.";
 
   accessPanelCopy.textContent =
-    "Your Rebel Ranch Ministries account is active, but this workspace requires an active Young Creator Family, Creator Development, or Creation Station Studio Membership.";
+    "Your Rebel Ranch Ministries account is active, but this workspace needs a Creation Station membership.";
 
   accessPanelLink.href = "creation-station-membership.html";
   accessPanelLink.textContent =
@@ -1347,7 +1366,6 @@ function membershipIsCurrent(membership) {
     : null;
 
   return (
-    membership.membership_status === "active" &&
     (startsAt === null || startsAt <= currentTime) &&
     (endsAt === null || endsAt > currentTime)
   );
@@ -1368,7 +1386,7 @@ async function getCreationStationAccess() {
         )
         .eq("user_id", currentUser.id)
         .eq("program_code", "creation_station")
-        .eq("membership_status", "active")
+        .in("membership_status", ["active", "past_due"])
         .order("created_at", {
           ascending: false
         })
@@ -1721,6 +1739,103 @@ async function getCreationStationAccess() {
       return editArea;
     }
 
+    function createDeleteButton(creator) {
+      const button = createTextElement("button", "text-button", "Delete for Good");
+      button.type = "button";
+      let asked = false;
+
+      button.addEventListener("click", async () => {
+        if (!asked) {
+          asked = true;
+          button.textContent = "Yes, Delete Everything";
+          setStatus(
+            workspaceStatus,
+            `This deletes ${creator.display_name}, every project, photo, and Studio page. It cannot be undone. Press the button again to delete.`,
+            "error"
+          );
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Deleting...";
+
+        try {
+          await familyAction({ action: "delete_child", creator_id: creator.id });
+          await refreshAccountData();
+          setStatus(workspaceStatus, "Deleted.", "success");
+        } catch (error) {
+          setStatus(workspaceStatus, error.message, "error");
+          button.disabled = false;
+          button.textContent = "Yes, Delete Everything";
+        }
+      });
+
+      return button;
+    }
+
+    // Children need a parent or guardian signature. Without one the child form stays closed.
+    async function showAgreementState(isAdmin) {
+      const [agreementResult, signaturesResult] = await Promise.all([
+        supabase.rpc("creation_station_agreement"),
+        supabase
+          .from("creation_agreement_signatures")
+          .select("version, covers_children")
+          .eq("user_id", currentUser.id)
+          .is("withdrawn_at", null)
+      ]);
+
+      if (agreementResult.error || signaturesResult.error || isAdmin) {
+        return;
+      }
+
+      const current = signaturesResult.data.filter(
+        (item) => item.version === agreementResult.data.version
+      );
+      const reminder = document.getElementById("agreement-reminder");
+      const link = createTextElement("a", "", "Read and sign");
+      link.href = "creation-station-agreement.html#sign";
+
+      if (!current.length) {
+        setStatus(reminder, "Please sign the Creation Station agreement to add creators or projects. ", "error");
+        reminder.append(link);
+      } else if (!current.some((item) => item.covers_children)) {
+        setStatus(reminder, "You signed as an adult maker. To add a child, sign as the parent or guardian. ");
+        reminder.append(link);
+      }
+
+      if (!current.some((item) => item.covers_children)) {
+        childForm.hidden = true;
+      }
+    }
+
+    document
+      .getElementById("download-button")
+      .addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+
+        try {
+          const saved = await loadWorkspace({ user: currentUser });
+          const photos = await loadProjectAssetUrls(
+            saved.projectAssets.map((asset) => asset.storage_path)
+          );
+          const { templates, resources, classes, ...mine } = saved;
+          const file = new Blob(
+            [JSON.stringify({ household, creators, ...mine, photo_links: photos }, null, 2)],
+            { type: "application/json" }
+          );
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(file);
+          link.download = "creation-station-my-family.json";
+          link.click();
+          URL.revokeObjectURL(link.href);
+        } catch (error) {
+          setStatus(workspaceStatus, error?.message || "The file could not be made.", "error");
+        } finally {
+          button.disabled = false;
+        }
+      });
+
     function renderCreatorProfiles() {
       profilesList.replaceChildren();
 
@@ -1879,6 +1994,10 @@ async function getCreationStationAccess() {
           editButton,
           archiveButton
         );
+
+        if (creator.creator_type === "child") {
+          actions.append(createDeleteButton(creator));
+        }
 
         card.append(
           top,
@@ -2162,6 +2281,11 @@ async function getCreationStationAccess() {
         }
 
         await refreshAccountData();
+        await showAgreementState(access.isAdmin);
+        const membershipPanel = document.getElementById("membership-panel");
+        if (!(await showMembership(membershipPanel, currentUser.id))) {
+          membershipPanel.textContent = "No paid membership on this account.";
+        }
         showWorkspace();
       } catch (error) {
         loadingPanel.hidden = true;

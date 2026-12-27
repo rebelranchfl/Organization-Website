@@ -46,6 +46,13 @@ Deno.serve(async (req) => {
       const message = reserveError.message || "";
       if (message.includes("unknown_plan")) return response({ error: "Membership plan is unavailable." }, 404, origin);
       if (message.includes("existing_subscription")) return response({ error: "An active membership already exists." }, 409, origin);
+      if (message.includes("agreement_required")) {
+        return response({ error: "Please read and sign the Creation Station agreement first.", code: "agreement_required" }, 403, origin);
+      }
+      if (message.includes("account_closed")) return response({ error: "This account is closed and cannot rejoin Creation Station.", code: "account_closed" }, 403, origin);
+      if (message.includes("sessions_not_scheduled")) {
+        return response({ error: "This opens when the next live session is on the calendar.", code: "sessions_not_scheduled" }, 409, origin);
+      }
       throw reserveError;
     }
 
