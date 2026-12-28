@@ -7,6 +7,7 @@ import { supabase } from "../supabase-client.js";
 import { el, fill, notice, openDialog, closeDialog, group, groupBy, sentence, calendar } from "./ui.js?v=1";
 import { renderRecords } from "./records.js?v=3";
 import { renderBilling } from "./billing.js?v=6";
+import { renderProjects } from "./projects.js?v=1";
 
 const TZ = "America/New_York";
 const $ = (id) => document.getElementById(id);
@@ -56,7 +57,7 @@ function fmtDate(d) {
 
 // ---- Tabs -------------------------------------------------------------------
 function showTab(name) {
-  for (const t of ["today", "board", "reports", "records", "billing", "photos", "settings"]) {
+  for (const t of ["today", "board", "projects", "reports", "records", "billing", "photos", "settings"]) {
     const tab = $("tab-" + t), panel = $("panel-" + t);
     const on = t === name;
     tab.setAttribute("aria-selected", on ? "true" : "false");
@@ -64,6 +65,7 @@ function showTab(name) {
     panel.classList.toggle("hidden", !on);
   }
   if (name === "reports" && !$("panel-reports").dataset.ready) renderReportShell();
+  if (name === "projects" && state.me.is_owner) renderProjects({ rpc });
   if (name === "settings") renderSettings();
   if (name === "records") renderRecords({ el, fill, notice, openDialog, closeDialog, group, groupBy });
   document.body.classList.toggle("print-billing", name === "billing");
@@ -799,8 +801,8 @@ async function start() {
   }
   await loadBoard();
   $("whoami").textContent = `Signed in as ${state.me.name}${state.me.can_confirm ? " · can confirm labor" : " · view only"}${state.me.is_owner ? " · owner" : ""}`;
-  if (state.me.is_owner) { $("tab-settings").classList.remove("hidden"); $("tab-records").classList.remove("hidden"); $("tab-billing").classList.remove("hidden"); $("tab-photos").classList.remove("hidden"); }
-  for (const t of ["today", "board", "reports", "records", "billing", "photos", "settings"]) $("tab-" + t).addEventListener("click", () => showTab(t));
+  if (state.me.is_owner) { $("tab-projects").classList.remove("hidden"); $("tab-settings").classList.remove("hidden"); $("tab-records").classList.remove("hidden"); $("tab-billing").classList.remove("hidden"); $("tab-photos").classList.remove("hidden"); }
+  for (const t of ["today", "board", "projects", "reports", "records", "billing", "photos", "settings"]) $("tab-" + t).addEventListener("click", () => showTab(t));
   $("loading").classList.add("hidden");
   $("content").classList.remove("hidden");
 }

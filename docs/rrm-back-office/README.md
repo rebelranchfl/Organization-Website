@@ -78,6 +78,13 @@ Anything turned off in the back office does not show on the website, and comes b
 - Switches: Booking admin > Picnic & Groups (Private Picnic, Pig Adventures), each course or offering's "Shown" setting, and Booking types.
 - PayPal links (gift certificates) are hidden here, but the PayPal button itself can only be closed in PayPal.
 
+## Projects (proposed 2026-12-28)
+- Project cards group the existing `public.ops_backlog` rows by `area`, with counts of recorded actions, next open action, waiting/blocked reason and collapsed completed actions. Counts are not project-wide percentage or labor.
+- Owner/admin-only Projects tab reads and writes through `rrm_bo_projects_list` and `rrm_bo_projects_save` (security invoker; existing admin RLS plus linked back-office user check). No new task table, no automatic closure, no deletion or changes to labor minutes. A concurrent edit must be refreshed instead of overwritten.
+- Add a project by entering its name and first action. Only those two fields are required; details, assignment and status are under More. Done is one tap with Undo. No new due-date field (the current backlog has none). Existing backlog rows remain authoritative.
+- The FFN Property & Capital Expansion action group was seeded in Supabase on 2026-12-28. Strategy evidence is in rrm_operations.documents #38–45, #50, #53, #55–57. The Projects tab requires migration and branch review/approval before release. Current backlog has no immutable mutation history; this change does not change or replace the separate labor audit.
+- AI-Agent: ChatGPT · Session: FFN property and capital expansion (2026-12-28).
+
 ## Lean Six Sigma sweep
 The owner asked on 2026-12-24 for a full sweep of the back office by another agent. The assignment, current facts, strategy and guardrails are in the Master Handoff Register in Supabase, key `back_office_lean_six_sigma_sweep_2026_12_24` (owner copy: https://claude.ai/artifact/2bvHDaDQgnS2zFE4RV58Cj)
 
